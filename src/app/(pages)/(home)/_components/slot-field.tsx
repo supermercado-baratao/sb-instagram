@@ -455,9 +455,13 @@ export const SlotField = ({
               aria-label={`Arrastar ${product.description}`}
               aria-describedby={dragHintId}
               className="cursor-grab touch-none"
+              // The sensor prevents the press, which would leave the focus, and the arrows, elsewhere
+              onPointerDown={(event) => event.currentTarget.focus()}
               onKeyDown={(event) => {
                 const move = keyboardMoves[event.key]
-                if (!move) return
+                // With a modifier, the arrows are shortcuts of the browser, such as Alt+Left
+                const { altKey, ctrlKey, metaKey, shiftKey } = event
+                if (!move || altKey || ctrlKey || metaKey || shiftKey) return
                 // The arrows would scroll the page too
                 event.preventDefault()
                 onKeyboardMove(move)

@@ -54,7 +54,7 @@ const slotGridColumns: Record<PosterLayoutConfig['columns'], string> = {
   1: 'grid-cols-1',
   2: 'grid-cols-1 @md:grid-cols-2',
   3: 'grid-cols-1 @md:grid-cols-2 @lg:grid-cols-3',
-  4: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-4'
+  4: 'grid-cols-1 @md:grid-cols-2 @min-[44rem]:grid-cols-4'
 }
 
 // Counts the slots outside the poster too, which clearing also empties, so the number matches what leaves
@@ -327,7 +327,8 @@ export const PagePanel = ({
       </div>
 
       <p id={`${id}-drag-hint`} hidden>
-        Arraste, ou use as setas do teclado, para mover o produto.
+        Arraste, ou use as setas do teclado, para mover o produto. O menu Mover
+        faz o mesmo.
       </p>
       <p aria-live="polite" className="sr-only">
         {moveNotice}
@@ -384,17 +385,22 @@ export const PagePanel = ({
             const product =
               page.slots[slotKeys.indexOf(Number(source.id))]?.product
             return product ? (
-              <div className="flex w-fit max-w-64 items-center gap-3 rounded-lg border border-border bg-card p-3 shadow-lg">
-                <ProductThumbnail
-                  src={
-                    product.photo
-                      ? getPhotoUrl(product.id, photoVersion)
-                      : undefined
-                  }
-                />
-                <p className="min-w-0 font-medium wrap-break-word">
-                  {product.description}
-                </p>
+              // The overlay takes the size of the slot, so the card goes to the corner where the handle is
+              <div className="@container size-full">
+                <div className="flex size-full items-end @xl:justify-end">
+                  <div className="flex w-72 max-w-full items-center gap-3 rounded-lg border border-border bg-card p-3 shadow-lg">
+                    <ProductThumbnail
+                      src={
+                        product.photo
+                          ? getPhotoUrl(product.id, photoVersion)
+                          : undefined
+                      }
+                    />
+                    <p className="min-w-0 font-medium wrap-break-word">
+                      {product.description}
+                    </p>
+                  </div>
+                </div>
               </div>
             ) : null
           }}
