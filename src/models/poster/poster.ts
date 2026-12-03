@@ -43,7 +43,7 @@ export type PosterLayout = 12 | 9 | 6 | 4 | 3
 
 export type PosterLayoutConfig = {
   id: PosterLayout
-  columns: number
+  columns: 1 | 2 | 3 | 4
   rows: number
   scale: number
   orientation: 'vertical' | 'horizontal'

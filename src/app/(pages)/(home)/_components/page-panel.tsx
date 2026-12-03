@@ -1,6 +1,7 @@
 'use client'
 
 import { Select as SelectPrimitive } from '@base-ui/react/select'
+import { cn } from 'cn'
 import { ArrowLeft, ArrowRight, Eraser } from 'lucide-react'
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -27,8 +28,10 @@ import {
 } from '@/models/offer/offer'
 import {
   getPageTemplate,
+  getPosterLayout,
   isPosterLayout,
   isPriceTagSize,
+  type PosterLayoutConfig,
   posterLayouts,
   type PosterTemplate,
   priceTagSizes
@@ -40,7 +43,14 @@ import type { MoveTarget } from './move-product-button'
 import { RemovePageButton } from './remove-page-button'
 import { SlotField } from './slot-field'
 
-const SLOT_GRID_CLASS_NAME = 'grid gap-3 @md:grid-cols-2 @3xl:grid-cols-3'
+// The forms take the poster's columns, so each one sits where its card does (#135). Fewer columns only
+// where the fields would be too narrow to use
+const slotGridColumns: Record<PosterLayoutConfig['columns'], string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-1 @md:grid-cols-2',
+  3: 'grid-cols-1 @md:grid-cols-2 @lg:grid-cols-3',
+  4: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-4'
+}
 
 // Counts the slots outside the poster too, which clearing also empties, so the number matches what leaves
 const describeCleared = (productCount: number, outsideCount: number) => {
@@ -89,6 +99,10 @@ export const PagePanel = ({
   const page = pages[index]
   const pageCount = pages.length
   const template = getPageTemplate(templates, page.templateId)
+  const slotGridClassName = cn(
+    'grid gap-3',
+    slotGridColumns[getPosterLayout(page.layout).columns]
+  )
   // Each slot keeps its key when it moves, so a price being typed moves with its product
   const [slotKeys, setSlotKeys] = useState(() =>
     page.slots.map((_, position) => position)
@@ -99,7 +113,7 @@ export const PagePanel = ({
     .filter((slot) => slot !== null).length
 
   const renderSlot = (slot: OfferSlot, position: number) => (
-    <li key={slotKeys[position]}>
+    <li key={slotKeys[position]} className="@container/slot">
       <SlotField
         id={`${id}-slot-${position}`}
         position={position}
@@ -281,7 +295,7 @@ export const PagePanel = ({
         </div>
       </div>
 
-      <ul className={SLOT_GRID_CLASS_NAME}>
+      <ul className={slotGridClassName}>
         {page.slots
           .slice(0, page.layout)
           .map((slot, position) => renderSlot(slot, position))}
@@ -304,7 +318,7 @@ export const PagePanel = ({
               produto para ela, ou escolha mais produtos na arte.
             </p>
           </div>
-          <ul className={SLOT_GRID_CLASS_NAME}>
+          <ul className={slotGridClassName}>
             {page.slots
               .slice(page.layout)
               .map((slot, offset) =>

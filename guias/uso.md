@@ -125,7 +125,7 @@ Valem para todas as artes:
 
 - **Adicionar arte** cria uma arte nova, vazia. As abas **Arte 1**, **Arte 2**… trocam a arte aberta.
 - **Modelo** escolhe as cores da arte (veja [Primeira configuração](#1-primeira-configuração)).
-- **Produtos na arte** escolhe quantos produtos a arte mostra: 12, 9, 6, 4 ou 3.
+- **Produtos na arte** escolhe quantos produtos a arte mostra: 12, 9, 6, 4 ou 3. Os formulários dos produtos seguem a mesma disposição da arte, com menos colunas em telas pequenas.
 - **Tamanho do preço** escolhe o tamanho da etiqueta de preço em todos os produtos da arte: **Pequeno**, **Médio**, **Grande** ou **Extra grande**. Quanto maior, mais ela cobre a foto.
 - **Mover para antes** e **Mover para depois** mudam a ordem das artes. Essa ordem é a do comercial e a dos arquivos gerados.
 - **Remover arte** apaga a arte aberta, depois de confirmar.
@@ -153,7 +153,7 @@ Cada produto da arte tem:
 
 - O lápis, que abre **Editar produto** para corrigir a descrição, a unidade ou a foto.
 - O **X**, que tira o produto da arte.
-- **Antes** e **Depois**, que trocam o produto de lugar com o vizinho.
+- **Antes** e **Depois**, que trocam o produto de lugar com o vizinho. Com pouco espaço, aparecem só as setas.
 - **Outra arte**, que move o produto para outra arte (**Mover para**) ou coloca uma cópia dele lá (**Copiar para**), com o mesmo preço. **Arte nova** cria uma arte só para ele. Se a arte de destino estiver cheia, o app pergunta se você quer criar uma arte nova ou trocar o produto por um de lá.
 
 ![Menu Outra arte com as opções Mover para e Copiar para](./imagens/uso/oferta-outra-arte.png)

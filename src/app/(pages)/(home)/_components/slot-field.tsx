@@ -242,7 +242,7 @@ export const SlotField = ({
         <form
           onSubmit={search}
           className={cn(
-            'flex flex-col gap-2 rounded-lg border border-dashed border-border p-3',
+            'flex h-full flex-col gap-2 rounded-lg border border-dashed border-border p-3',
             outside && 'bg-muted/50'
           )}
         >
@@ -356,11 +356,11 @@ export const SlotField = ({
         role="group"
         aria-labelledby={labelId}
         className={cn(
-          'flex flex-col gap-3 rounded-lg border border-border p-3',
+          'flex h-full flex-col gap-3 rounded-lg border border-border p-3 @xl/slot:flex-row @xl/slot:gap-6',
           outside ? 'border-dashed bg-muted/50' : 'bg-card'
         )}
       >
-        <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-wrap items-start gap-3 @xl/slot:flex-1">
           <ProductThumbnail
             size="lg"
             src={
@@ -368,7 +368,7 @@ export const SlotField = ({
             }
             imageClassName={outside ? 'opacity-50 grayscale' : undefined}
           />
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="order-last flex min-w-0 basis-full flex-col @2xs/slot:order-0 @2xs/slot:flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <p id={labelId} className="text-xs text-muted-foreground">
                 {label}
@@ -380,70 +380,76 @@ export const SlotField = ({
               <p className="text-sm text-muted-foreground">{product.unit}</p>
             )}
           </div>
-          <EditProductDialog
-            product={product}
-            photoVersion={photoVersion}
-            noEanImages={noEanImages}
-            onSaved={onProductSaved}
-          />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Tirar ${product.description} da arte`}
-            onClick={() => {
-              // The button goes away with the product, so focus moves to the slot's code field
-              flushSync(() => onChange(null))
-              focusEmptiedSlot()
-            }}
-          >
-            <X aria-hidden />
-          </Button>
+          <div className="ml-auto flex gap-1">
+            <EditProductDialog
+              product={product}
+              photoVersion={photoVersion}
+              noEanImages={noEanImages}
+              onSaved={onProductSaved}
+            />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Tirar ${product.description} da arte`}
+              onClick={() => {
+                // The button goes away with the product, so focus moves to the slot's code field
+                flushSync(() => onChange(null))
+                focusEmptiedSlot()
+              }}
+            >
+              <X aria-hidden />
+            </Button>
+          </div>
         </div>
-        <PriceField
-          // A new product in the slot starts its own price
-          key={product.id}
-          id={priceId}
-          productName={product.description}
-          priceInCents={priceInCents}
-          autoFocus={focusPrice}
-          selectOnFocus={priceBrought}
-          required={!outside}
-          otherPages={findOtherPagesWithProduct(pages, product.id, pageIndex)}
-          onChange={(cents) => onPriceChange(product.id, cents)}
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button
-            id={`${id}-move-before`}
-            variant="outline"
-            size="sm"
-            disabled={!canMoveBefore}
-            focusableWhenDisabled
-            aria-label={`Mover ${product.description} para antes`}
-            onClick={() => onMove('before')}
-          >
-            <ArrowLeft data-icon="inline-start" aria-hidden />
-            Antes
-          </Button>
-          <Button
-            id={`${id}-move-after`}
-            variant="outline"
-            size="sm"
-            disabled={!canMoveAfter}
-            focusableWhenDisabled
-            aria-label={`Mover ${product.description} para depois`}
-            onClick={() => onMove('after')}
-          >
-            Depois
-            <ArrowRight data-icon="inline-end" aria-hidden />
-          </Button>
-          <MoveProductButton
-            id={`${id}-move-page`}
-            product={product}
-            pages={pages}
-            from={{ page: pageIndex, position }}
-            onMove={moveToPage}
-            onCopy={onCopyToPage}
+        <div className="mt-auto flex flex-col gap-3 @xl/slot:mt-0 @xl/slot:w-72 @xl/slot:shrink-0">
+          <PriceField
+            // A new product in the slot starts its own price
+            key={product.id}
+            id={priceId}
+            productName={product.description}
+            priceInCents={priceInCents}
+            autoFocus={focusPrice}
+            selectOnFocus={priceBrought}
+            required={!outside}
+            otherPages={findOtherPagesWithProduct(pages, product.id, pageIndex)}
+            onChange={(cents) => onPriceChange(product.id, cents)}
           />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              id={`${id}-move-before`}
+              variant="outline"
+              size="sm"
+              className="@max-[13rem]/slot:has-data-[icon=inline-start]:pl-2.5"
+              disabled={!canMoveBefore}
+              focusableWhenDisabled
+              aria-label={`Mover ${product.description} para antes`}
+              onClick={() => onMove('before')}
+            >
+              <ArrowLeft data-icon="inline-start" aria-hidden />
+              <span className="hidden @min-[13rem]/slot:inline">Antes</span>
+            </Button>
+            <Button
+              id={`${id}-move-after`}
+              variant="outline"
+              size="sm"
+              className="@max-[13rem]/slot:has-data-[icon=inline-end]:pr-2.5"
+              disabled={!canMoveAfter}
+              focusableWhenDisabled
+              aria-label={`Mover ${product.description} para depois`}
+              onClick={() => onMove('after')}
+            >
+              <span className="hidden @min-[13rem]/slot:inline">Depois</span>
+              <ArrowRight data-icon="inline-end" aria-hidden />
+            </Button>
+            <MoveProductButton
+              id={`${id}-move-page`}
+              product={product}
+              pages={pages}
+              from={{ page: pageIndex, position }}
+              onMove={moveToPage}
+              onCopy={onCopyToPage}
+            />
+          </div>
         </div>
       </div>
       {dialog}
