@@ -126,6 +126,7 @@ Valem para todas as artes:
 - **Adicionar arte** cria uma arte nova, vazia. As abas **Arte 1**, **Arte 2**… trocam a arte aberta.
 - **Modelo** escolhe as cores da arte (veja [Primeira configuração](#1-primeira-configuração)).
 - **Produtos na arte** escolhe quantos produtos a arte mostra: 12, 9, 6, 4 ou 3.
+- **Tamanho do preço** escolhe o tamanho da etiqueta de preço em todos os produtos da arte: **Pequeno**, **Médio**, **Grande** ou **Extra grande**. Quanto maior, mais ela cobre a foto.
 - **Mover para antes** e **Mover para depois** mudam a ordem das artes. Essa ordem é a do comercial e a dos arquivos gerados.
 - **Remover arte** apaga a arte aberta, depois de confirmar.
 

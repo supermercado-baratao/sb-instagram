@@ -28,8 +28,10 @@ import {
 import {
   getPageTemplate,
   isPosterLayout,
+  isPriceTagSize,
   posterLayouts,
-  type PosterTemplate
+  type PosterTemplate,
+  priceTagSizes
 } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
 
@@ -200,6 +202,33 @@ export const PagePanel = ({
             {posterLayouts.map(({ id: layout }) => (
               <ToggleGroupItem key={layout} value={String(layout)}>
                 {layout}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <p id={`${id}-price-tag-size`} className="text-sm font-medium">
+            Tamanho do preço
+          </p>
+          <ToggleGroup
+            variant="outline"
+            spacing={0}
+            aria-labelledby={`${id}-price-tag-size`}
+            value={[page.priceTagSize]}
+            onValueChange={([priceTagSize]) => {
+              if (isPriceTagSize(priceTagSize)) {
+                onChange({ ...page, priceTagSize })
+              }
+            }}
+          >
+            {priceTagSizes.map(({ id: size, name }) => (
+              <ToggleGroupItem
+                key={size}
+                value={size}
+                className="max-sm:group-data-[spacing=0]/toggle-group:px-1"
+              >
+                {name}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

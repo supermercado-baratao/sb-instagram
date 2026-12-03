@@ -84,7 +84,8 @@ export const offerPages = sqliteTable(
     id: integer().primaryKey({ autoIncrement: true }),
     position: integer().notNull(),
     templateId: text().notNull(),
-    layout: integer().notNull()
+    layout: integer().notNull(),
+    priceTagSize: text().notNull().default('large')
   },
   (table) => [uniqueIndex('offer_pages_position_unique').on(table.position)]
 )

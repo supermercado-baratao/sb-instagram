@@ -42,7 +42,10 @@ import {
   normalizeInstagram
 } from '@/models/brand/brand'
 import { createOfferContent, createOfferPage } from '@/models/offer/offer'
-import { DEFAULT_POSTER_LAYOUT } from '@/models/poster/poster'
+import {
+  DEFAULT_POSTER_LAYOUT,
+  DEFAULT_PRICE_TAG_SIZE
+} from '@/models/poster/poster'
 import { PHOTO_MAX_MEGABYTES } from '@/models/product/product'
 
 import { saveBrandSettingsAction } from './actions'
@@ -507,6 +510,7 @@ export const BrandSettingsForm = ({
                 offer={SAMPLE_OFFER}
                 template={{ ...previewTemplate, id: previewTemplate.id ?? '' }}
                 layout={DEFAULT_POSTER_LAYOUT}
+                priceTagSize={DEFAULT_PRICE_TAG_SIZE}
                 products={SAMPLE_PRODUCTS}
               />
             </div>

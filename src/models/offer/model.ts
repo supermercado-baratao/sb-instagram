@@ -2,7 +2,12 @@ import 'server-only'
 
 import type { Database } from '@/infra/database/relations'
 import { AppError } from '@/infra/errors'
-import { DEFAULT_POSTER_LAYOUT, isPosterLayout } from '@/models/poster/poster'
+import {
+  DEFAULT_POSTER_LAYOUT,
+  DEFAULT_PRICE_TAG_SIZE,
+  isPosterLayout,
+  isPriceTagSize
+} from '@/models/poster/poster'
 import { offerRepo } from '@/repositories/offer-repo'
 
 import {
@@ -33,6 +38,9 @@ const findCurrent = (
     pages: offerRepo.listPages(database).map((page) => ({
       templateId: page.templateId,
       layout: isPosterLayout(page.layout) ? page.layout : DEFAULT_POSTER_LAYOUT,
+      priceTagSize: isPriceTagSize(page.priceTagSize)
+        ? page.priceTagSize
+        : DEFAULT_PRICE_TAG_SIZE,
       slots: placeSlots(
         page.items.map(({ product: { codes, ...product }, ...item }) => ({
           ...item,

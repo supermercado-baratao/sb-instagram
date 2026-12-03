@@ -1,7 +1,9 @@
 import {
   DEFAULT_POSTER_LAYOUT,
+  DEFAULT_PRICE_TAG_SIZE,
   PAGE_PRODUCT_COUNT,
-  type PosterLayout
+  type PosterLayout,
+  type PriceTagSize
 } from '@/models/poster/poster'
 import { isSameCodeSet, type Product } from '@/models/product/product'
 
@@ -16,6 +18,7 @@ export type OfferSlot = OfferItem | null
 export type OfferPage = {
   templateId: string
   layout: PosterLayout
+  priceTagSize: PriceTagSize
   slots: OfferSlot[]
 }
 
@@ -30,6 +33,7 @@ export type OfferContent = {
 export const createOfferPage = (templateId: string): OfferPage => ({
   templateId,
   layout: DEFAULT_POSTER_LAYOUT,
+  priceTagSize: DEFAULT_PRICE_TAG_SIZE,
   slots: Array.from({ length: PAGE_PRODUCT_COUNT }, () => null)
 })
 
@@ -70,7 +74,8 @@ export const addPage = (pages: OfferPage[], templateId: string) => {
     ...pages,
     {
       ...createOfferPage(last?.templateId ?? templateId),
-      layout: last?.layout ?? DEFAULT_POSTER_LAYOUT
+      layout: last?.layout ?? DEFAULT_POSTER_LAYOUT,
+      priceTagSize: last?.priceTagSize ?? DEFAULT_PRICE_TAG_SIZE
     }
   ]
 }
@@ -327,6 +332,7 @@ export type OfferSnapshotItem = {
 export type OfferSnapshotPage = {
   templateId: string
   layout: PosterLayout
+  priceTagSize: PriceTagSize
   items: OfferSnapshotItem[]
 }
 
@@ -343,6 +349,7 @@ export const toOfferSnapshot = (content: OfferContent): OfferSnapshot => ({
   pages: content.pages.map((page) => ({
     templateId: page.templateId,
     layout: page.layout,
+    priceTagSize: page.priceTagSize,
     items: page.slots.flatMap((slot, position) =>
       slot
         ? [
@@ -367,6 +374,7 @@ export const isSameOfferSnapshot = (a: OfferSnapshot, b: OfferSnapshot) =>
     return (
       page.templateId === other.templateId &&
       page.layout === other.layout &&
+      page.priceTagSize === other.priceTagSize &&
       page.items.length === other.items.length &&
       page.items.every(
         (item, itemIndex) =>

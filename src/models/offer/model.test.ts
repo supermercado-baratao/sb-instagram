@@ -61,7 +61,8 @@ const withProduct = (): OfferContent => {
   content.pages[0].slots[2] = { product, priceInCents: 799 }
   content.pages.push({
     ...createOfferContent('acougue').pages[0],
-    layout: 4
+    layout: 4,
+    priceTagSize: 'small'
   })
   return content
 }

@@ -58,7 +58,12 @@ const write = (
   for (const [position, page] of pages.entries()) {
     const { id: pageId } = transaction
       .insert(offerPages)
-      .values({ position, templateId: page.templateId, layout: page.layout })
+      .values({
+        position,
+        templateId: page.templateId,
+        layout: page.layout,
+        priceTagSize: page.priceTagSize
+      })
       .returning({ id: offerPages.id })
       .get()
 

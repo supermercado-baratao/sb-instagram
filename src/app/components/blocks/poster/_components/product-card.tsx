@@ -4,6 +4,7 @@ import { fitFontSize } from '@/models/poster/fit-font-size'
 import {
   type OfferProduct,
   type PosterLayoutConfig,
+  type PriceTagSize,
   resolvePosterField
 } from '@/models/poster/poster'
 
@@ -14,13 +15,19 @@ import { PriceTag } from './price-tag'
 type ProductCardProps = {
   product: OfferProduct
   layout: PosterLayoutConfig
+  priceTagSize: PriceTagSize
   width: number
 }
 
 const CARD_PADDING = 10
 const HORIZONTAL_IMAGE_SHARE = 0.48
 
-export const ProductCard = ({ product, layout, width }: ProductCardProps) => {
+export const ProductCard = ({
+  product,
+  layout,
+  priceTagSize,
+  width
+}: ProductCardProps) => {
   const { scale, orientation } = layout
   const isHorizontal = orientation === 'horizontal'
   // The horizontal card gives the description a whole column, so it can grow past the card scale
@@ -50,6 +57,7 @@ export const ProductCard = ({ product, layout, width }: ProductCardProps) => {
     <PriceTag
       priceInCents={product.priceInCents}
       unit={product.unit}
+      size={priceTagSize}
       scale={scale}
     />
   )

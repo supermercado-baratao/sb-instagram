@@ -98,8 +98,12 @@ describe('formatValidUntil', () => {
 })
 
 describe('addPage', () => {
-  test('repeats the template and layout of the last page', () => {
-    const last = { ...createOfferPage('acougue'), layout: 4 as const }
+  test('repeats the template, layout and price tag size of the last page', () => {
+    const last = {
+      ...createOfferPage('acougue'),
+      layout: 4 as const,
+      priceTagSize: 'small' as const
+    }
     const pages = addPage([createOfferPage('mercado'), last], 'mercado')
 
     expect(pages).toHaveLength(3)
@@ -548,6 +552,10 @@ describe('offerContentSchema', () => {
     ['a validity outside ISO', { ...content, validUntil: '20/10/2026' }],
     ['no page', { ...content, pages: [] }],
     [
+      'an unknown price tag size',
+      { ...content, pages: [{ ...content.pages[0], priceTagSize: 'huge' }] }
+    ],
+    [
       'an unknown layout',
       { ...content, pages: [{ ...content.pages[0], layout: 5 }] }
     ],
@@ -691,7 +699,7 @@ describe('offer snapshots', () => {
     expect(isOfferSnapshot(snapshot)).toBe(true)
   })
 
-  test('isSameOfferSnapshot tells apart a change of price, position or text', () => {
+  test('isSameOfferSnapshot tells apart a change of price, position, price tag size or text', () => {
     const content = filled()
     const snapshot = toOfferSnapshot(content)
     const [page] = content.pages
@@ -702,6 +710,9 @@ describe('offer snapshots', () => {
     expect(isSame(clearOfferPrices(content))).toBe(false)
     const reversed = { ...page, slots: page.slots.toReversed() }
     expect(isSame({ ...content, pages: [reversed] })).toBe(false)
+    expect(
+      isSame({ ...content, pages: [{ ...page, priceTagSize: 'small' }] })
+    ).toBe(false)
     expect(isSame({ ...content, highlightTitle: 'Outro' })).toBe(false)
   })
 
@@ -714,6 +725,17 @@ describe('offer snapshots', () => {
     expect(missingProductCount).toBe(2)
     expect(snapshot.pages[0].items).toEqual([])
     expect(snapshot.validUntil).toBe('2026-11-12')
+  })
+
+  test('offerSnapshotSchema reads a copy stored before the price tag size', () => {
+    const snapshot = toOfferSnapshot(filled())
+    const pages = snapshot.pages.map(({ templateId, layout, items }) => ({
+      templateId,
+      layout,
+      items
+    }))
+
+    expect(offerSnapshotSchema.parse({ ...snapshot, pages })).toEqual(snapshot)
   })
 
   test('offerSnapshotSchema refuses an offer with no pages or a slot past the page', () => {

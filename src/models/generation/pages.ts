@@ -7,6 +7,7 @@ import {
 } from '@/models/offer/offer'
 import {
   DEFAULT_POSTER_LAYOUT,
+  DEFAULT_PRICE_TAG_SIZE,
   PAGE_PRODUCT_COUNT,
   type PosterLayout,
   posterLayouts
@@ -24,6 +25,7 @@ export const getGenerationPages = (content: OfferContent): GenerationPage[] =>
   content.pages.map((page) => ({
     templateId: page.templateId,
     layout: page.layout,
+    priceTagSize: page.priceTagSize,
     items: page.slots.slice(0, page.layout).flatMap((slot, position) =>
       slot
         ? [
@@ -67,6 +69,7 @@ export const getGenerationPagesFromExport = (
     pages.push({
       templateId: null,
       layout: getSmallestLayout(items.length),
+      priceTagSize: DEFAULT_PRICE_TAG_SIZE,
       items
     })
   }
@@ -123,7 +126,8 @@ export const appendGenerationPages = (
         : templateIds[0]
     let offerPage: OfferPage = {
       ...createOfferPage(templateId),
-      layout: page.layout ?? getSmallestLayout(page.items.length)
+      layout: page.layout ?? getSmallestLayout(page.items.length),
+      priceTagSize: page.priceTagSize
     }
     for (const item of page.items) {
       const product = findProduct(item)

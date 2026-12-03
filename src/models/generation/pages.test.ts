@@ -32,6 +32,7 @@ const findProduct = ({ productId }: { productId: string | null }) =>
 const page = (items: GenerationPage['items']): GenerationPage => ({
   templateId: 'acougue',
   layout: 4,
+  priceTagSize: 'small',
   items
 })
 
@@ -62,6 +63,7 @@ describe('getGenerationPages', () => {
     content.pages[0] = {
       ...content.pages[0],
       layout: 3,
+      priceTagSize: 'medium',
       slots: content.pages[0].slots
         .with(1, { product: picanha, priceInCents: 3990 })
         .with(5, { product: alcatra, priceInCents: 4590 })
@@ -71,6 +73,7 @@ describe('getGenerationPages', () => {
       {
         templateId: 'mercado',
         layout: 3,
+        priceTagSize: 'medium',
         items: [item(picanha, 1, 3990)]
       }
     ])
@@ -99,6 +102,7 @@ describe('getGenerationPagesFromExport', () => {
       {
         templateId: null,
         layout: 6,
+        priceTagSize: 'large',
         items: Array.from({ length: 5 }, (_, index) => ({
           position: index,
           productId: null,
@@ -106,7 +110,7 @@ describe('getGenerationPagesFromExport', () => {
           priceInCents: 3990
         }))
       },
-      { templateId: null, layout: 3, items: [] }
+      { templateId: null, layout: 3, priceTagSize: 'large', items: [] }
     ])
   })
 
@@ -177,7 +181,11 @@ describe('appendGenerationPages', () => {
     expect(content.validUntil).toBe('2026-11-19')
     expect(content.pages).toHaveLength(2)
     expect(content.pages[0]).toEqual(offer().pages[0])
-    expect(content.pages[1]).toMatchObject({ templateId: 'acougue', layout: 4 })
+    expect(content.pages[1]).toMatchObject({
+      templateId: 'acougue',
+      layout: 4,
+      priceTagSize: 'small'
+    })
     expect(content.pages[1].slots[2]).toEqual({
       product: picanha,
       priceInCents: 3990
@@ -206,6 +214,7 @@ describe('appendGenerationPages', () => {
         {
           templateId: null,
           layout: null,
+          priceTagSize: 'large',
           items: [
             item(picanha, 0, 3990),
             { position: 1, productId: null, codes: ['9999'], priceInCents: 1 }

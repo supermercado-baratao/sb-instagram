@@ -414,3 +414,33 @@ test('lowercase-voice-texts writes the saved voice texts in lowercase, accents i
     { id: 'c', description: 'Café', voiceText: 'café pilão' }
   ])
 })
+
+test('add-price-tag-size leaves the existing offer pages in the large size', async () => {
+  const sqlite = new Database(':memory:')
+  sqlite.pragma('foreign_keys = ON')
+  const database = drizzle({ client: sqlite })
+  migrate(database, {
+    migrationsFolder: await copyMigrationsBefore('_add-price-tag-size')
+  })
+
+  sqlite.exec(`
+    INSERT INTO products (id, description) VALUES ('a', 'Arroz');
+    INSERT INTO offer_pages (id, position, templateId, layout) VALUES (7, 0, 'mercado', 4);
+    INSERT INTO offer_page_items (pageId, position, productId, priceInCents) VALUES (7, 2, 'a', 799);
+  `)
+
+  migrate(database, { migrationsFolder })
+
+  expect(sqlite.prepare('SELECT * FROM offer_pages').all()).toEqual([
+    {
+      id: 7,
+      position: 0,
+      templateId: 'mercado',
+      layout: 4,
+      priceTagSize: 'large'
+    }
+  ])
+  expect(sqlite.prepare('SELECT * FROM offer_page_items').all()).toEqual([
+    { pageId: 7, position: 2, productId: 'a', priceInCents: 799 }
+  ])
+})
