@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 
 import { Poster } from '@/app/components/blocks/poster'
 import { buttonVariants } from '@/app/components/ui/shadcn/button'
-import { posterLayouts } from '@/models/poster/poster'
+import { posterLayouts, priceTagSizes } from '@/models/poster/poster'
 
 import { brand, offer, products, templates } from './_components/fixtures'
 import { getPreviewOptions } from './_components/preview-options'
@@ -15,7 +15,9 @@ export const metadata: Metadata = {
 }
 
 const Preview = async ({ searchParams }: PageProps<'/preview'>) => {
-  const { layout, template } = getPreviewOptions(await searchParams)
+  const { layout, priceTagSize, template } = getPreviewOptions(
+    await searchParams
+  )
   if (!template) notFound()
 
   return (
@@ -28,7 +30,9 @@ const Preview = async ({ searchParams }: PageProps<'/preview'>) => {
         {posterLayouts.map(({ id }) => (
           <Link
             key={id}
-            href={{ query: { layout: id, template: template.id } }}
+            href={{
+              query: { layout: id, preco: priceTagSize, template: template.id }
+            }}
             aria-current={id === layout ? 'true' : undefined}
             className={buttonVariants({
               variant: id === layout ? 'default' : 'outline'
@@ -38,11 +42,28 @@ const Preview = async ({ searchParams }: PageProps<'/preview'>) => {
           </Link>
         ))}
       </nav>
+      <nav
+        aria-label="Tamanho do preço"
+        className="flex flex-wrap justify-center gap-2"
+      >
+        {priceTagSizes.map(({ id, name }) => (
+          <Link
+            key={id}
+            href={{ query: { layout, preco: id, template: template.id } }}
+            aria-current={id === priceTagSize ? 'true' : undefined}
+            className={buttonVariants({
+              variant: id === priceTagSize ? 'default' : 'outline'
+            })}
+          >
+            {name}
+          </Link>
+        ))}
+      </nav>
       <nav aria-label="Modelo" className="flex flex-wrap justify-center gap-2">
         {templates.map(({ id, name }) => (
           <Link
             key={id}
-            href={{ query: { layout, template: id } }}
+            href={{ query: { layout, preco: priceTagSize, template: id } }}
             aria-current={id === template.id ? 'true' : undefined}
             className={buttonVariants({
               variant: id === template.id ? 'default' : 'outline'
@@ -53,7 +74,7 @@ const Preview = async ({ searchParams }: PageProps<'/preview'>) => {
         ))}
       </nav>
       <a
-        href={`/preview/poster.png?${new URLSearchParams({ layout: String(layout), template: template.id })}`}
+        href={`/preview/poster.png?${new URLSearchParams({ layout: String(layout), preco: priceTagSize, template: template.id })}`}
         download
         className={buttonVariants()}
       >
@@ -66,6 +87,7 @@ const Preview = async ({ searchParams }: PageProps<'/preview'>) => {
           offer={offer}
           template={template}
           layout={layout}
+          priceTagSize={priceTagSize}
           products={products}
         />
       </div>

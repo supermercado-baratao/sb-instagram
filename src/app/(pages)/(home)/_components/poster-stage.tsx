@@ -50,6 +50,7 @@ export const PosterStage = ({
             offer={getPosterOffer(content)}
             template={template}
             layout={page.layout}
+            priceTagSize={page.priceTagSize}
             products={getPosterProducts(page.slots, photoVersion)}
           />
         </div>

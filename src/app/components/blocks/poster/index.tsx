@@ -8,7 +8,8 @@ import {
   type Offer,
   type OfferProduct,
   type PosterLayout,
-  type PosterTemplate
+  type PosterTemplate,
+  type PriceTagSize
 } from '@/models/poster/poster'
 
 import { posterBodyFont, posterHeadingFont } from './_components/fonts'
@@ -21,6 +22,7 @@ type PosterProps = {
   offer: Offer
   template: PosterTemplate
   layout: PosterLayout
+  priceTagSize: PriceTagSize
   products: OfferProduct[]
 }
 
@@ -32,6 +34,7 @@ export const Poster = ({
   offer,
   template,
   layout,
+  priceTagSize,
   products
 }: PosterProps) => {
   const layoutConfig = getPosterLayout(layout)
@@ -114,6 +117,7 @@ export const Poster = ({
             key={index}
             product={product}
             layout={layoutConfig}
+            priceTagSize={priceTagSize}
             width={columnWidth}
           />
         ))}

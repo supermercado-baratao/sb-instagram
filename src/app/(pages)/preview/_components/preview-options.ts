@@ -1,7 +1,9 @@
 import {
   DEFAULT_POSTER_LAYOUT,
+  DEFAULT_PRICE_TAG_SIZE,
   getPageTemplate,
-  isPosterLayout
+  isPosterLayout,
+  isPriceTagSize
 } from '@/models/poster/poster'
 
 import { templates } from './fixtures'
@@ -14,6 +16,9 @@ export const getPreviewOptions = (parameters: SearchParameters) => {
     layout: isPosterLayout(requestedLayout)
       ? requestedLayout
       : DEFAULT_POSTER_LAYOUT,
+    priceTagSize: isPriceTagSize(parameters.preco)
+      ? parameters.preco
+      : DEFAULT_PRICE_TAG_SIZE,
     template: getPageTemplate(templates, String(parameters.template))
   }
 }

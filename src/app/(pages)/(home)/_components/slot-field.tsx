@@ -1,14 +1,8 @@
 'use client'
 
+import { useDraggable, useDroppable } from '@dnd-kit/react'
 import { cn } from 'cn'
-import {
-  ArrowLeft,
-  ArrowRight,
-  CircleAlert,
-  Plus,
-  Search,
-  X
-} from 'lucide-react'
+import { CircleAlert, GripVertical, Plus, Search, X } from 'lucide-react'
 import { type FormEvent, useRef, useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
@@ -47,8 +41,23 @@ import { lookupSlotProduct } from './actions'
 import { MoveProductButton, type MoveTarget } from './move-product-button'
 import { PriceField } from './price-field'
 
+export type SlotKeyboardMove = {
+  axis: 'column' | 'row'
+  direction: SlotMoveDirection
+}
+
+const keyboardMoves: Partial<Record<string, SlotKeyboardMove>> = {
+  ArrowLeft: { axis: 'column', direction: 'before' },
+  ArrowRight: { axis: 'column', direction: 'after' },
+  ArrowUp: { axis: 'row', direction: 'before' },
+  ArrowDown: { axis: 'row', direction: 'after' }
+}
+
 type SlotFieldProps = {
   id: string
+  // Follows the slot when it moves, unlike its position
+  dragId: number
+  dragHintId: string
   position: number
   slot: OfferSlot
   pages: OfferPage[]
@@ -63,6 +72,7 @@ type SlotFieldProps = {
   onChange: (slot: OfferSlot) => void
   onPriceChange: (productId: string, priceInCents: number) => void
   onMove: (direction: SlotMoveDirection) => void
+  onKeyboardMove: (move: SlotKeyboardMove) => void
   onEmptied: () => void
   onMoveToPage: (target: MoveTarget) => void
   onCopyToPage: (target: MoveTarget) => void
@@ -75,6 +85,8 @@ type LookupError =
 
 export const SlotField = ({
   id,
+  dragId,
+  dragHintId,
   position,
   slot,
   pages,
@@ -87,6 +99,7 @@ export const SlotField = ({
   onChange,
   onPriceChange,
   onMove,
+  onKeyboardMove,
   onEmptied,
   onMoveToPage,
   onCopyToPage,
@@ -105,8 +118,16 @@ export const SlotField = ({
   const [choosing, setChoosing] = useState(false)
   const codeInput = useRef<HTMLInputElement>(null)
   const suggestions = useProductSuggestions()
+  const { ref: dropReference, isDropTarget } = useDroppable({ id: dragId })
+  const {
+    ref: dragReference,
+    handleRef,
+    isDragSource
+  } = useDraggable({ id: dragId, disabled: !slot })
+  const dropClassName =
+    isDropTarget && !isDragSource && 'ring-3 ring-muted-foreground'
+  // Only for screen readers: on screen, the slot's place in the grid already tells it apart (#135)
   const label = `Produto ${position + 1}`
-  const labelId = `${id}-label`
   const priceId = `${id}-price`
 
   // Returns whether the product went in, since a product the page already has stays out
@@ -240,14 +261,18 @@ export const SlotField = ({
     return (
       <>
         <form
+          ref={dropReference}
           onSubmit={search}
           className={cn(
-            'flex flex-col gap-2 rounded-lg border border-dashed border-border p-3',
-            outside && 'bg-muted/50'
+            'flex h-full flex-col gap-2 rounded-lg border border-dashed border-border p-3',
+            outside && 'bg-muted/50',
+            dropClassName
           )}
         >
           <Field data-invalid={error ? true : undefined}>
-            <FieldLabel htmlFor={`${id}-code`}>{label}</FieldLabel>
+            <FieldLabel htmlFor={`${id}-code`} className="sr-only">
+              {label}
+            </FieldLabel>
             <div className="flex gap-2">
               <Autocomplete
                 items={suggestions.suggestions}
@@ -353,14 +378,20 @@ export const SlotField = ({
   return (
     <>
       <div
+        ref={(element) => {
+          dropReference(element)
+          dragReference(element)
+        }}
         role="group"
-        aria-labelledby={labelId}
+        aria-label={label}
         className={cn(
-          'flex flex-col gap-3 rounded-lg border border-border p-3',
-          outside ? 'border-dashed bg-muted/50' : 'bg-card'
+          'flex h-full flex-col gap-3 rounded-lg border border-border p-3 @xl/slot:flex-row @xl/slot:gap-6',
+          outside ? 'border-dashed bg-muted/50' : 'bg-card',
+          isDragSource && 'opacity-50',
+          dropClassName
         )}
       >
-        <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-wrap items-start gap-3 @xl/slot:flex-1">
           <ProductThumbnail
             size="lg"
             src={
@@ -368,10 +399,11 @@ export const SlotField = ({
             }
             imageClassName={outside ? 'opacity-50 grayscale' : undefined}
           />
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="order-last flex min-w-0 basis-full flex-col @2xs/slot:order-0 @2xs/slot:flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p id={labelId} className="text-xs text-muted-foreground">
-                {label}
+              <p className="min-w-0 font-mono text-xs wrap-break-word text-muted-foreground">
+                <span className="sr-only">Código </span>
+                {product.codes[0]}
               </p>
               {outside && <Badge variant="outline">Fora da arte</Badge>}
             </div>
@@ -380,70 +412,75 @@ export const SlotField = ({
               <p className="text-sm text-muted-foreground">{product.unit}</p>
             )}
           </div>
-          <EditProductDialog
-            product={product}
-            photoVersion={photoVersion}
-            noEanImages={noEanImages}
-            onSaved={onProductSaved}
-          />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Tirar ${product.description} da arte`}
-            onClick={() => {
-              // The button goes away with the product, so focus moves to the slot's code field
-              flushSync(() => onChange(null))
-              focusEmptiedSlot()
-            }}
-          >
-            <X aria-hidden />
-          </Button>
+          <div className="ml-auto flex gap-1">
+            <EditProductDialog
+              product={product}
+              photoVersion={photoVersion}
+              noEanImages={noEanImages}
+              onSaved={onProductSaved}
+            />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Tirar ${product.description} da arte`}
+              onClick={() => {
+                // The button goes away with the product, so focus moves to the slot's code field
+                flushSync(() => onChange(null))
+                focusEmptiedSlot()
+              }}
+            >
+              <X aria-hidden />
+            </Button>
+          </div>
         </div>
-        <PriceField
-          // A new product in the slot starts its own price
-          key={product.id}
-          id={priceId}
-          productName={product.description}
-          priceInCents={priceInCents}
-          autoFocus={focusPrice}
-          selectOnFocus={priceBrought}
-          required={!outside}
-          otherPages={findOtherPagesWithProduct(pages, product.id, pageIndex)}
-          onChange={(cents) => onPriceChange(product.id, cents)}
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button
-            id={`${id}-move-before`}
-            variant="outline"
-            size="sm"
-            disabled={!canMoveBefore}
-            focusableWhenDisabled
-            aria-label={`Mover ${product.description} para antes`}
-            onClick={() => onMove('before')}
-          >
-            <ArrowLeft data-icon="inline-start" aria-hidden />
-            Antes
-          </Button>
-          <Button
-            id={`${id}-move-after`}
-            variant="outline"
-            size="sm"
-            disabled={!canMoveAfter}
-            focusableWhenDisabled
-            aria-label={`Mover ${product.description} para depois`}
-            onClick={() => onMove('after')}
-          >
-            Depois
-            <ArrowRight data-icon="inline-end" aria-hidden />
-          </Button>
-          <MoveProductButton
-            id={`${id}-move-page`}
-            product={product}
-            pages={pages}
-            from={{ page: pageIndex, position }}
-            onMove={moveToPage}
-            onCopy={onCopyToPage}
+        <div className="mt-auto flex flex-col gap-3 @xl/slot:mt-0 @xl/slot:w-72 @xl/slot:shrink-0">
+          <PriceField
+            // A new product in the slot starts its own price
+            key={product.id}
+            id={priceId}
+            productName={product.description}
+            priceInCents={priceInCents}
+            autoFocus={focusPrice}
+            selectOnFocus={priceBrought}
+            required={!outside}
+            otherPages={findOtherPagesWithProduct(pages, product.id, pageIndex)}
+            onChange={(cents) => onPriceChange(product.id, cents)}
           />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              ref={handleRef}
+              id={`${id}-drag`}
+              variant="outline"
+              size="icon-sm"
+              aria-label={`Arrastar ${product.description}`}
+              aria-describedby={dragHintId}
+              className="cursor-grab touch-none"
+              // The sensor prevents the press, which would leave the focus, and the arrows, elsewhere
+              onPointerDown={(event) => event.currentTarget.focus()}
+              onKeyDown={(event) => {
+                const move = keyboardMoves[event.key]
+                // With a modifier, the arrows are shortcuts of the browser, such as Alt+Left
+                const { altKey, ctrlKey, metaKey, shiftKey } = event
+                if (!move || altKey || ctrlKey || metaKey || shiftKey) return
+                // The arrows would scroll the page too
+                event.preventDefault()
+                onKeyboardMove(move)
+              }}
+            >
+              <GripVertical aria-hidden />
+            </Button>
+            <MoveProductButton
+              id={`${id}-move-menu`}
+              canMoveBefore={canMoveBefore}
+              canMoveAfter={canMoveAfter}
+              onMoveInPage={onMove}
+              product={product}
+              pages={pages}
+              from={{ page: pageIndex, position }}
+              onMove={moveToPage}
+              onCopy={onCopyToPage}
+            />
+          </div>
         </div>
       </div>
       {dialog}

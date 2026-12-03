@@ -1,9 +1,12 @@
 import { z } from 'zod'
 
 import {
+  DEFAULT_PRICE_TAG_SIZE,
   isPosterLayout,
+  isPriceTagSize,
   PAGE_PRODUCT_COUNT,
-  type PosterLayout
+  type PosterLayout,
+  type PriceTagSize
 } from '@/models/poster/poster'
 import { productIdSchema, storedCodeSchema } from '@/models/product/schema'
 
@@ -24,6 +27,10 @@ const generationPageSchema = z.object({
   // Null when rebuilt from an old export, which kept neither
   templateId: z.string().nullable(),
   layout: z.custom<PosterLayout>((value) => isPosterLayout(value)).nullable(),
+  // A generation recorded before #134 has no size
+  priceTagSize: z
+    .custom<PriceTagSize>((value) => isPriceTagSize(value))
+    .default(DEFAULT_PRICE_TAG_SIZE),
   items: z.array(generationPageItemSchema)
 })
 

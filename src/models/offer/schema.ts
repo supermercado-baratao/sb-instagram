@@ -1,15 +1,22 @@
 import { z } from 'zod'
 
 import {
+  DEFAULT_PRICE_TAG_SIZE,
   isPosterLayout,
+  isPriceTagSize,
   PAGE_PRODUCT_COUNT,
-  type PosterLayout
+  type PosterLayout,
+  type PriceTagSize
 } from '@/models/poster/poster'
 import { productIdSchema, productSchema } from '@/models/product/schema'
 
 import { ISO_DATE_PATTERN } from './offer'
 
 const layoutSchema = z.custom<PosterLayout>((value) => isPosterLayout(value))
+
+const priceTagSizeSchema = z.custom<PriceTagSize>((value) =>
+  isPriceTagSize(value)
+)
 
 const priceSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
 
@@ -26,6 +33,7 @@ const slotSchema = z
 const pageSchema = z.object({
   templateId: z.string(),
   layout: layoutSchema,
+  priceTagSize: priceTagSizeSchema,
   slots: z.array(slotSchema).length(PAGE_PRODUCT_COUNT)
 })
 
@@ -50,6 +58,8 @@ const snapshotItemSchema = z.object({
 const snapshotPageSchema = z.object({
   templateId: z.string(),
   layout: layoutSchema,
+  // A copy stored before #134 has no size
+  priceTagSize: priceTagSizeSchema.default(DEFAULT_PRICE_TAG_SIZE),
   items: z.array(snapshotItemSchema)
 })
 

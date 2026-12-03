@@ -1,6 +1,6 @@
 {
   "name": "sb-instagram",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Open-source, self-hosted tool for supermarkets to create Instagram offer posts",
   "repository": "https://github.com/supermercado-baratao/sb-instagram.git",
   "author": "João Vitor <jvitordiass@outlook.com.br>",
@@ -28,6 +28,8 @@
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",
+    "@dnd-kit/dom": "0.5.3",
+    "@dnd-kit/react": "0.5.3",
     "better-sqlite3": "13.0.3",
     "class-variance-authority": "0.7.1",
     "cn": "0.3.0",

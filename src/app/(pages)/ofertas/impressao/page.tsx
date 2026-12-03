@@ -57,6 +57,7 @@ const OfferPrint = async () => {
                 offer={posterOffer}
                 template={template}
                 layout={page.layout}
+                priceTagSize={page.priceTagSize}
                 products={getPosterProducts(page.slots)}
               />
             </div>

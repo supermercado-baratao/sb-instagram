@@ -125,7 +125,8 @@ Valem para todas as artes:
 
 - **Adicionar arte** cria uma arte nova, vazia. As abas **Arte 1**, **Arte 2**… trocam a arte aberta.
 - **Modelo** escolhe as cores da arte (veja [Primeira configuração](#1-primeira-configuração)).
-- **Produtos na arte** escolhe quantos produtos a arte mostra: 12, 9, 6, 4 ou 3.
+- **Produtos na arte** escolhe quantos produtos a arte mostra: 12, 9, 6, 4 ou 3. Os formulários dos produtos seguem a mesma disposição da arte, com menos colunas em telas pequenas.
+- **Tamanho do preço** escolhe o tamanho da etiqueta de preço em todos os produtos da arte: **Pequeno**, **Médio**, **Grande** ou **Extra grande**. Quanto maior, mais ela cobre a foto.
 - **Mover para antes** e **Mover para depois** mudam a ordem das artes. Essa ordem é a do comercial e a dos arquivos gerados.
 - **Remover arte** apaga a arte aberta, depois de confirmar.
 
@@ -150,16 +151,17 @@ Se o produto ainda não estiver cadastrado, clique em **Cadastrar produto** no e
 
 Cada produto da arte tem:
 
+- O código, acima da descrição. Se o produto tem vários, aparece só o primeiro.
 - O lápis, que abre **Editar produto** para corrigir a descrição, a unidade ou a foto.
 - O **X**, que tira o produto da arte.
-- **Antes** e **Depois**, que trocam o produto de lugar com o vizinho.
-- **Outra arte**, que move o produto para outra arte (**Mover para**) ou coloca uma cópia dele lá (**Copiar para**), com o mesmo preço. **Arte nova** cria uma arte só para ele. Se a arte de destino estiver cheia, o app pergunta se você quer criar uma arte nova ou trocar o produto por um de lá.
+- A alça (seis pontinhos), que muda o produto de lugar: arraste até outro bloco, e os dois trocam de lugar. No teclado, selecione a alça com Tab e use as setas. No celular, segure a alça um instante antes de arrastar.
+- **Mover**, que abre um menu. **Antes** e **Depois** trocam o produto de lugar com o vizinho, sem arrastar. O menu também move o produto para outra arte (**Mover para**) ou coloca uma cópia dele lá (**Copiar para**), com o mesmo preço. **Arte nova** cria uma arte só para ele. Se a arte de destino estiver cheia, o app pergunta se você quer criar uma arte nova ou trocar o produto por um de lá.
 
 ![Menu Outra arte com as opções Mover para e Copiar para](./imagens/uso/oferta-outra-arte.png)
 
 ### Fora da arte
 
-Se você diminuir a quantidade de **Produtos na arte**, os produtos que não cabem não somem: eles ficam em **Fora da arte**, abaixo dos outros, e não aparecem na arte. Use **Antes** para trazer um deles de volta, ou escolha uma quantidade maior.
+Se você diminuir a quantidade de **Produtos na arte**, os produtos que não cabem não somem: eles ficam em **Fora da arte**, abaixo dos outros, e não aparecem na arte. Arraste um deles para a arte para trazer de volta, ou escolha uma quantidade maior.
 
 ![Seção Fora da arte com três produtos que não aparecem na arte de seis produtos](./imagens/uso/oferta-fora-da-arte.png)
 

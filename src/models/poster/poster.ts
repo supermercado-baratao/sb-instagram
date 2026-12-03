@@ -43,7 +43,7 @@ export type PosterLayout = 12 | 9 | 6 | 4 | 3
 
 export type PosterLayoutConfig = {
   id: PosterLayout
-  columns: number
+  columns: 1 | 2 | 3 | 4
   rows: number
   scale: number
   orientation: 'vertical' | 'horizontal'
@@ -71,6 +71,25 @@ export const DEFAULT_POSTER_LAYOUT: PosterLayout = 9
 
 export const isPosterLayout = (value: unknown): value is PosterLayout =>
   posterLayouts.some((layout) => layout.id === value)
+
+// The diameter is the one of the 9-product layout, and the others follow their own scale. Each card
+// of a page takes the same size, so the poster stays even (#134)
+export const priceTagSizes = [
+  { id: 'small', name: 'Pequeno', diameter: 110 },
+  { id: 'medium', name: 'Médio', diameter: 125 },
+  { id: 'large', name: 'Grande', diameter: 140 },
+  { id: 'extra-large', name: 'Extra grande', diameter: 160 }
+] as const
+
+export type PriceTagSize = (typeof priceTagSizes)[number]['id']
+
+export const DEFAULT_PRICE_TAG_SIZE: PriceTagSize = 'large'
+
+export const isPriceTagSize = (value: unknown): value is PriceTagSize =>
+  priceTagSizes.some((size) => size.id === value)
+
+export const getPriceTagDiameter = (size: PriceTagSize) =>
+  (priceTagSizes.find(({ id }) => id === size) ?? priceTagSizes[0]).diameter
 
 export const getPosterLayout = (layout: PosterLayout) =>
   posterLayouts.find((config) => config.id === layout) ?? posterLayouts[0]

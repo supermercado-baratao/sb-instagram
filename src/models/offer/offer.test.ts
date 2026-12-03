@@ -22,6 +22,7 @@ import {
   formatValidUntil,
   getPageConflict,
   getSlotMoveTarget,
+  getSlotRowTarget,
   isSameOfferSnapshot,
   movePage,
   moveSlot,
@@ -98,8 +99,12 @@ describe('formatValidUntil', () => {
 })
 
 describe('addPage', () => {
-  test('repeats the template and layout of the last page', () => {
-    const last = { ...createOfferPage('acougue'), layout: 4 as const }
+  test('repeats the template, layout and price tag size of the last page', () => {
+    const last = {
+      ...createOfferPage('acougue'),
+      layout: 4 as const,
+      priceTagSize: 'small' as const
+    }
     const pages = addPage([createOfferPage('mercado'), last], 'mercado')
 
     expect(pages).toHaveLength(3)
@@ -172,6 +177,39 @@ describe('getSlotMoveTarget', () => {
   test('goes back to the last slot of the layout from the first product past it', () => {
     expect(getSlotMoveTarget(page, 5, 'before')).toBe(3)
     expect(getSlotMoveTarget({ ...page, layout: 6 }, 6, 'before')).toBe(5)
+  })
+})
+
+describe('getSlotRowTarget', () => {
+  // Layout 9 with products past it at positions 9 and 11
+  const empty = createOfferPage('mercado')
+  const page = {
+    ...empty,
+    layout: 9 as const,
+    slots: empty.slots.map((slot, position) =>
+      [0, 9, 11].includes(position) ? item : slot
+    )
+  }
+
+  test('keeps the column in the next and previous rows', () => {
+    expect(getSlotRowTarget(page, 1, 'after', 3)).toBe(4)
+    expect(getSlotRowTarget(page, 4, 'before', 3)).toBe(1)
+  })
+
+  test('stops at the first and last rows', () => {
+    expect(getSlotRowTarget(page, 1, 'before', 3)).toBeNull()
+    expect(getSlotRowTarget(page, 9, 'after', 3)).toBeNull()
+    expect(getSlotRowTarget(empty, 8, 'after', 3)).toBeNull()
+  })
+
+  test('crosses the edge of the poster, skipping the hidden empty slots', () => {
+    expect(getSlotRowTarget(page, 7, 'after', 3)).toBe(11)
+    expect(getSlotRowTarget(page, 11, 'before', 3)).toBe(7)
+  })
+
+  test('takes the last slot of a shorter row', () => {
+    expect(getSlotRowTarget(page, 8, 'after', 3)).toBe(11)
+    expect(getSlotRowTarget(page, 7, 'after', 2)).toBe(8)
   })
 })
 
@@ -548,6 +586,10 @@ describe('offerContentSchema', () => {
     ['a validity outside ISO', { ...content, validUntil: '20/10/2026' }],
     ['no page', { ...content, pages: [] }],
     [
+      'an unknown price tag size',
+      { ...content, pages: [{ ...content.pages[0], priceTagSize: 'huge' }] }
+    ],
+    [
       'an unknown layout',
       { ...content, pages: [{ ...content.pages[0], layout: 5 }] }
     ],
@@ -691,7 +733,7 @@ describe('offer snapshots', () => {
     expect(isOfferSnapshot(snapshot)).toBe(true)
   })
 
-  test('isSameOfferSnapshot tells apart a change of price, position or text', () => {
+  test('isSameOfferSnapshot tells apart a change of price, position, price tag size or text', () => {
     const content = filled()
     const snapshot = toOfferSnapshot(content)
     const [page] = content.pages
@@ -702,6 +744,9 @@ describe('offer snapshots', () => {
     expect(isSame(clearOfferPrices(content))).toBe(false)
     const reversed = { ...page, slots: page.slots.toReversed() }
     expect(isSame({ ...content, pages: [reversed] })).toBe(false)
+    expect(
+      isSame({ ...content, pages: [{ ...page, priceTagSize: 'small' }] })
+    ).toBe(false)
     expect(isSame({ ...content, highlightTitle: 'Outro' })).toBe(false)
   })
 
@@ -714,6 +759,17 @@ describe('offer snapshots', () => {
     expect(missingProductCount).toBe(2)
     expect(snapshot.pages[0].items).toEqual([])
     expect(snapshot.validUntil).toBe('2026-11-12')
+  })
+
+  test('offerSnapshotSchema reads a copy stored before the price tag size', () => {
+    const snapshot = toOfferSnapshot(filled())
+    const pages = snapshot.pages.map(({ templateId, layout, items }) => ({
+      templateId,
+      layout,
+      items
+    }))
+
+    expect(offerSnapshotSchema.parse({ ...snapshot, pages })).toEqual(snapshot)
   })
 
   test('offerSnapshotSchema refuses an offer with no pages or a slot past the page', () => {

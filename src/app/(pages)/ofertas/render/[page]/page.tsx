@@ -34,6 +34,7 @@ const OfferPageRender = async ({
       offer={getPosterOffer(offer)}
       template={template}
       layout={page.layout}
+      priceTagSize={page.priceTagSize}
       products={getPosterProducts(page.slots)}
     />
   )

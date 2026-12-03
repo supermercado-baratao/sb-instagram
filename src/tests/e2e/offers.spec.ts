@@ -270,7 +270,7 @@ test('moves products between the pages of the offer', async ({ page }) => {
   const openMoveMenu = (name: string) =>
     page
       .getByRole('button', {
-        name: `Mover ou copiar ${name} para outra arte`
+        name: `Mover ou copiar ${name}`
       })
       .click()
   const moveTo = (name: string) =>
@@ -311,7 +311,7 @@ test('moves products between the pages of the offer', async ({ page }) => {
   await expect(page.getByLabel(`Preço de ${pasta} (R$)`)).toHaveValue('30,00')
   await expect(
     page.getByRole('button', {
-      name: `Mover ou copiar ${pasta} para outra arte`
+      name: `Mover ou copiar ${pasta}`
     })
   ).toBeFocused()
 
@@ -381,7 +381,7 @@ test('copies a product to another page of the offer', async ({ page }) => {
   const productCode = dialog.getByLabel('Código de barras ou código interno')
   const price = page.getByLabel(`Preço de ${name} (R$)`)
   const menuButton = page.getByRole('button', {
-    name: `Mover ou copiar ${name} para outra arte`
+    name: `Mover ou copiar ${name}`
   })
 
   await page.goto('/produtos')
@@ -652,24 +652,51 @@ test('keeps the products outside the page layout on screen and brings them back'
   await expect(outside.getByRole('listitem')).toHaveCount(1)
   await expect(outside.getByText(oil)).toHaveCount(0)
 
-  // Crosses the poster's edge like any other slot, and the focus stays on the button
-  const moveBefore = page.getByRole('button', {
-    name: `Mover ${flour} para antes`
+  // Crosses the poster's edge like any other slot, and the focus stays on the control
+  const moveMenu = page.getByRole('button', {
+    name: `Mover ou copiar ${flour}`
   })
-  await moveBefore.click()
+  await moveMenu.click()
+  await page.getByRole('menuitem', { name: 'Mover para Antes' }).click()
   await expect(outside.getByText(flour)).toHaveCount(0)
-  await expect(page.getByRole('group', { name: 'Produto 4' })).toContainText(
-    flour
-  )
-  await expect(moveBefore).toBeFocused()
+  const lastSlot = page.getByRole('group', { name: 'Produto 4', exact: true })
+  await expect(lastSlot).toContainText(flour)
+  await expect(moveMenu).toBeFocused()
 
-  await page.getByRole('button', { name: `Mover ${flour} para depois` }).click()
+  const handle = page.getByRole('button', { name: `Arrastar ${flour}` })
+  await handle.press('ArrowRight')
   await expect(outside.getByRole('group', { name: 'Produto 5' })).toContainText(
     flour
   )
+  await expect(handle).toBeFocused()
+  await handle.press('ArrowLeft')
+  await expect(lastSlot).toContainText(flour)
+  await expect(page.getByText(`${flour}: posição 4 de 4.`)).toBeAttached()
+
+  // Dragging swaps the two slots
+  const firstSlot = page.getByRole('group', { name: 'Produto 1', exact: true })
+  await handle.scrollIntoViewIfNeeded()
+  const from = await handle.boundingBox()
+  const to = await firstSlot.boundingBox()
+  if (!from || !to) throw new Error('The slots are not on screen')
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
+    steps: 10
+  })
+  await page.mouse.up()
+  await expect(firstSlot).toContainText(flour)
+  await expect(lastSlot).toContainText(oil)
+  await expect(handle).toBeFocused()
+
+  const oilHandle = page.getByRole('button', { name: `Arrastar ${oil}` })
+  await oilHandle.press('ArrowRight')
+  await expect(outside.getByRole('group', { name: 'Produto 5' })).toContainText(
+    oil
+  )
 
   // The emptied slot leaves the screen, so the focus goes back to the poster's last slot
-  await page.getByRole('button', { name: `Tirar ${flour} da arte` }).click()
+  await page.getByRole('button', { name: `Tirar ${oil} da arte` }).click()
   await expect(outside).toHaveCount(0)
   await expect(page.getByLabel('Produto 4', { exact: true })).toBeFocused()
 

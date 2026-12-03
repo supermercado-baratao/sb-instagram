@@ -1,0 +1,1 @@
+ALTER TABLE `offer_pages` ADD `priceTagSize` text DEFAULT 'large' NOT NULL;

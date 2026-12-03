@@ -46,7 +46,11 @@ export const ProductSuggestions = ({
       : `${suggestions.length} ${suggestions.length === 1 ? 'produto encontrado' : 'produtos encontrados'}`
 
   return (
-    <AutocompleteContent aria-busy={suggesting || undefined}>
+    <AutocompleteContent
+      // The field can be narrower than a readable description (#135)
+      className="min-w-64"
+      aria-busy={suggesting || undefined}
+    >
       <AutocompleteStatus>
         {count === undefined ? (
           <p className="p-2 text-sm text-muted-foreground">{status}</p>
