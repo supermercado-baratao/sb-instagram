@@ -151,6 +151,7 @@ Se o produto ainda não estiver cadastrado, clique em **Cadastrar produto** no e
 
 Cada produto da arte tem:
 
+- O código, acima da descrição. Se o produto tem vários, aparece só o primeiro.
 - O lápis, que abre **Editar produto** para corrigir a descrição, a unidade ou a foto.
 - O **X**, que tira o produto da arte.
 - **Antes** e **Depois**, que trocam o produto de lugar com o vizinho. Com pouco espaço, aparecem só as setas.

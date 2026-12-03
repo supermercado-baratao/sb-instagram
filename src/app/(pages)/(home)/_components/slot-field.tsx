@@ -105,8 +105,8 @@ export const SlotField = ({
   const [choosing, setChoosing] = useState(false)
   const codeInput = useRef<HTMLInputElement>(null)
   const suggestions = useProductSuggestions()
+  // Only for screen readers: on screen, the slot's place in the grid already tells it apart (#135)
   const label = `Produto ${position + 1}`
-  const labelId = `${id}-label`
   const priceId = `${id}-price`
 
   // Returns whether the product went in, since a product the page already has stays out
@@ -247,7 +247,9 @@ export const SlotField = ({
           )}
         >
           <Field data-invalid={error ? true : undefined}>
-            <FieldLabel htmlFor={`${id}-code`}>{label}</FieldLabel>
+            <FieldLabel htmlFor={`${id}-code`} className="sr-only">
+              {label}
+            </FieldLabel>
             <div className="flex gap-2">
               <Autocomplete
                 items={suggestions.suggestions}
@@ -354,7 +356,7 @@ export const SlotField = ({
     <>
       <div
         role="group"
-        aria-labelledby={labelId}
+        aria-label={label}
         className={cn(
           'flex h-full flex-col gap-3 rounded-lg border border-border p-3 @xl/slot:flex-row @xl/slot:gap-6',
           outside ? 'border-dashed bg-muted/50' : 'bg-card'
@@ -370,8 +372,9 @@ export const SlotField = ({
           />
           <div className="order-last flex min-w-0 basis-full flex-col @2xs/slot:order-0 @2xs/slot:flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p id={labelId} className="text-xs text-muted-foreground">
-                {label}
+              <p className="min-w-0 font-mono text-xs wrap-break-word text-muted-foreground">
+                <span className="sr-only">Código </span>
+                {product.codes[0]}
               </p>
               {outside && <Badge variant="outline">Fora da arte</Badge>}
             </div>
