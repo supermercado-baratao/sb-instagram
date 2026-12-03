@@ -1,11 +1,14 @@
 'use client'
 
 import { Select as SelectPrimitive } from '@base-ui/react/select'
+import { Accessibility } from '@dnd-kit/dom'
+import { DragDropProvider, DragOverlay, PointerSensor } from '@dnd-kit/react'
 import { cn } from 'cn'
 import { ArrowLeft, ArrowRight, Eraser } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
+import { ProductThumbnail } from '@/app/components/blocks/product/product-thumbnail'
 import { Button } from '@/app/components/ui/shadcn/button'
 import {
   Select,
@@ -18,9 +21,11 @@ import {
   ToggleGroup,
   ToggleGroupItem
 } from '@/app/components/ui/shadcn/toggle-group'
+import { getPhotoUrl } from '@/app/helpers/product-photo'
 import {
   clearPageProducts,
   getSlotMoveTarget,
+  getSlotRowTarget,
   moveSlot,
   type OfferPage,
   type OfferSlot,
@@ -41,7 +46,7 @@ import type { Product } from '@/models/product/product'
 import { CLEAR_NOTE, ClearOfferButton } from './clear-offer-button'
 import type { MoveTarget } from './move-product-button'
 import { RemovePageButton } from './remove-page-button'
-import { SlotField } from './slot-field'
+import { SlotField, type SlotKeyboardMove } from './slot-field'
 
 // The forms take the poster's columns, so each one sits where its card does (#135). Fewer columns only
 // where the fields would be too narrow to use
@@ -107,6 +112,8 @@ export const PagePanel = ({
   const [slotKeys, setSlotKeys] = useState(() =>
     page.slots.map((_, position) => position)
   )
+  const [moveNotice, setMoveNotice] = useState('')
+  const slotGrid = useRef<HTMLUListElement>(null)
   const productCount = page.slots.filter((slot) => slot !== null).length
   const outsideCount = page.slots
     .slice(page.layout)
@@ -116,6 +123,8 @@ export const PagePanel = ({
     <li key={slotKeys[position]} className="@container/slot">
       <SlotField
         id={`${id}-slot-${position}`}
+        dragId={slotKeys[position]}
+        dragHintId={`${id}-drag-hint`}
         position={position}
         slot={slot}
         pages={pages}
@@ -129,8 +138,9 @@ export const PagePanel = ({
         onPriceChange={onPriceChange}
         onMove={(direction) => {
           const to = getSlotMoveTarget(page, position, direction)
-          if (to !== null) moveSlotTo(position, to)
+          if (to !== null) moveSlotTo(position, to, 'move-menu')
         }}
+        onKeyboardMove={(move) => moveWithKeyboard(position, move)}
         onEmptied={() => focusNearEmptiedSlot(position)}
         onMoveToPage={(target) => onMoveProduct(position, target)}
         onCopyToPage={(target) => onCopyProduct(position, target)}
@@ -140,17 +150,38 @@ export const PagePanel = ({
     </li>
   )
 
-  const moveSlotTo = (from: number, to: number) => {
+  const moveWithKeyboard = (
+    from: number,
+    { axis, direction }: SlotKeyboardMove
+  ) => {
+    // The columns depend on the width, so only the grid on screen knows them
+    const columns = slotGrid.current
+      ? getComputedStyle(slotGrid.current).gridTemplateColumns.split(' ').length
+      : 1
+    const to =
+      axis === 'row'
+        ? getSlotRowTarget(page, from, direction, columns)
+        : getSlotMoveTarget(page, from, direction)
+    if (to !== null) moveSlotTo(from, to, 'drag')
+  }
+
+  const moveSlotTo = (
+    from: number,
+    to: number,
+    control: 'drag' | 'move-menu'
+  ) => {
     const moved = moveSlot(page, from, to)
     if (moved === page) return
     // React moves the slot's node, or remounts it across the poster's edge, which drops the focus,
-    // so it goes back to the same button
+    // so it goes back to the same control
     flushSync(() => {
       onChange(moved)
       setSlotKeys(slotKeys.with(from, slotKeys[to]).with(to, slotKeys[from]))
+      setMoveNotice(
+        `${page.slots[from]?.product.description}: posição ${to + 1}${to < page.layout ? ` de ${page.layout}` : ', fora da arte'}.`
+      )
     })
-    const button = to < from ? 'move-before' : 'move-after'
-    document.querySelector<HTMLElement>(`#${id}-slot-${to}-${button}`)?.focus()
+    document.querySelector<HTMLElement>(`#${id}-slot-${to}-${control}`)?.focus()
   }
 
   // An emptied slot past the layout leaves the screen with its own fields, so the focus goes to the
@@ -164,8 +195,8 @@ export const PagePanel = ({
     const target =
       near === undefined
         ? (document.querySelector<HTMLElement>(`#${last}-code`) ??
-          document.querySelector<HTMLElement>(`#${last}-move-after`))
-        : document.querySelector<HTMLElement>(`#${id}-slot-${near}-move-before`)
+          document.querySelector<HTMLElement>(`#${last}-drag`))
+        : document.querySelector<HTMLElement>(`#${id}-slot-${near}-drag`)
     target?.focus()
   }
 
@@ -295,38 +326,80 @@ export const PagePanel = ({
         </div>
       </div>
 
-      <ul className={slotGridClassName}>
-        {page.slots
-          .slice(0, page.layout)
-          .map((slot, position) => renderSlot(slot, position))}
-      </ul>
+      <p id={`${id}-drag-hint`} hidden>
+        Arraste, ou use as setas do teclado, para mover o produto.
+      </p>
+      <p aria-live="polite" className="sr-only">
+        {moveNotice}
+      </p>
+      <DragDropProvider
+        // The handle has its own arrow keys and Portuguese texts, and these plugins bring English ones
+        sensors={[PointerSensor]}
+        plugins={(defaults) =>
+          defaults.filter((plugin) => plugin !== Accessibility)
+        }
+        onDragEnd={({ canceled, operation }) => {
+          if (canceled || !operation.source || !operation.target) return
+          moveSlotTo(
+            slotKeys.indexOf(Number(operation.source.id)),
+            slotKeys.indexOf(Number(operation.target.id)),
+            'drag'
+          )
+        }}
+      >
+        <ul ref={slotGrid} className={slotGridClassName}>
+          {page.slots
+            .slice(0, page.layout)
+            .map((slot, position) => renderSlot(slot, position))}
+        </ul>
 
-      {/* Products past the layout stay on screen, so the store sees what the poster leaves out and can
+        {/* Products past the layout stay on screen, so the store sees what the poster leaves out and can
           bring it back (#117). Empty slots there stay hidden, so a page that never held more products
           shows only its layout (#121) */}
-      {outsideCount > 0 && (
-        <section
-          aria-labelledby={`${id}-outside`}
-          className="flex flex-col gap-3"
-        >
-          <div className="flex flex-col gap-1">
-            <h3 id={`${id}-outside`} className="font-semibold">
-              Fora da arte
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              Estes produtos não aparecem na arte. Use Antes para trazer um
-              produto para ela, ou escolha mais produtos na arte.
-            </p>
-          </div>
-          <ul className={slotGridClassName}>
-            {page.slots
-              .slice(page.layout)
-              .map((slot, offset) =>
-                slot ? renderSlot(slot, page.layout + offset) : null
-              )}
-          </ul>
-        </section>
-      )}
+        {outsideCount > 0 && (
+          <section
+            aria-labelledby={`${id}-outside`}
+            className="flex flex-col gap-3"
+          >
+            <div className="flex flex-col gap-1">
+              <h3 id={`${id}-outside`} className="font-semibold">
+                Fora da arte
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Estes produtos não aparecem na arte. Arraste um produto para
+                ela, ou escolha mais produtos na arte.
+              </p>
+            </div>
+            <ul className={slotGridClassName}>
+              {page.slots
+                .slice(page.layout)
+                .map((slot, offset) =>
+                  slot ? renderSlot(slot, page.layout + offset) : null
+                )}
+            </ul>
+          </section>
+        )}
+        <DragOverlay dropAnimation={null}>
+          {(source) => {
+            const product =
+              page.slots[slotKeys.indexOf(Number(source.id))]?.product
+            return product ? (
+              <div className="flex w-fit max-w-64 items-center gap-3 rounded-lg border border-border bg-card p-3 shadow-lg">
+                <ProductThumbnail
+                  src={
+                    product.photo
+                      ? getPhotoUrl(product.id, photoVersion)
+                      : undefined
+                  }
+                />
+                <p className="min-w-0 font-medium wrap-break-word">
+                  {product.description}
+                </p>
+              </div>
+            ) : null
+          }}
+        </DragOverlay>
+      </DragDropProvider>
     </div>
   )
 }

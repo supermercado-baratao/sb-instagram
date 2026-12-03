@@ -1,6 +1,6 @@
 'use client'
 
-import { FileOutput, Plus } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Move, Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { Button } from '@/app/components/ui/shadcn/button'
@@ -26,7 +26,8 @@ import {
   formatPrice,
   getPageConflict,
   type OfferPage,
-  type SlotLocation
+  type SlotLocation,
+  type SlotMoveDirection
 } from '@/models/offer/offer'
 import type { Product } from '@/models/product/product'
 
@@ -38,6 +39,9 @@ type MoveProductButtonProps = {
   product: Product
   pages: OfferPage[]
   from: SlotLocation
+  canMoveBefore: boolean
+  canMoveAfter: boolean
+  onMoveInPage: (direction: SlotMoveDirection) => void
   onMove: (target: MoveTarget) => void
   onCopy: (target: MoveTarget) => void
 }
@@ -47,6 +51,9 @@ export const MoveProductButton = ({
   product,
   pages,
   from,
+  canMoveBefore,
+  canMoveAfter,
+  onMoveInPage,
   onMove,
   onCopy
 }: MoveProductButtonProps) => {
@@ -58,7 +65,7 @@ export const MoveProductButton = ({
   }>()
   const [dialogOpen, setDialogOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
-  // A move that empties the slot takes this button away, and the slot focuses its code field
+  // A move that empties the slot takes this button away, and the slot focuses its code field.
   const leaving = useRef(false)
 
   const move = (target: MoveTarget, emptiesSlot: boolean) => {
@@ -76,7 +83,11 @@ export const MoveProductButton = ({
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu
+        onOpenChange={(open) => {
+          if (open) leaving.current = false
+        }}
+      >
         <DropdownMenuTrigger
           ref={trigger}
           render={
@@ -84,12 +95,12 @@ export const MoveProductButton = ({
               id={id}
               variant="outline"
               size="sm"
-              aria-label={`Mover ou copiar ${product.description} para outra arte`}
+              aria-label={`Mover ou copiar ${product.description}`}
             />
           }
         >
-          <FileOutput data-icon="inline-start" aria-hidden />
-          Outra arte
+          <Move data-icon="inline-start" aria-hidden />
+          Mover
         </DropdownMenuTrigger>
         <DropdownMenuContent
           className="w-auto"
@@ -98,6 +109,28 @@ export const MoveProductButton = ({
         >
           {/* Screen readers seldom read a group's label while moving through a menu, so each item
               names its action too */}
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Nesta arte</DropdownMenuLabel>
+            <DropdownMenuItem
+              disabled={!canMoveBefore}
+              onClick={() => onMoveInPage('before')}
+            >
+              <ArrowLeft aria-hidden />
+              <span>
+                <span className="sr-only">Mover para </span>Antes
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={!canMoveAfter}
+              onClick={() => onMoveInPage('after')}
+            >
+              <ArrowRight aria-hidden />
+              <span>
+                <span className="sr-only">Mover para </span>Depois
+              </span>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
           {pages.length > 1 && (
             <>
               <DropdownMenuGroup>

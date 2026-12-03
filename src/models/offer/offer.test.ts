@@ -22,6 +22,7 @@ import {
   formatValidUntil,
   getPageConflict,
   getSlotMoveTarget,
+  getSlotRowTarget,
   isSameOfferSnapshot,
   movePage,
   moveSlot,
@@ -176,6 +177,39 @@ describe('getSlotMoveTarget', () => {
   test('goes back to the last slot of the layout from the first product past it', () => {
     expect(getSlotMoveTarget(page, 5, 'before')).toBe(3)
     expect(getSlotMoveTarget({ ...page, layout: 6 }, 6, 'before')).toBe(5)
+  })
+})
+
+describe('getSlotRowTarget', () => {
+  // Layout 9 with products past it at positions 9 and 11
+  const empty = createOfferPage('mercado')
+  const page = {
+    ...empty,
+    layout: 9 as const,
+    slots: empty.slots.map((slot, position) =>
+      [0, 9, 11].includes(position) ? item : slot
+    )
+  }
+
+  test('keeps the column in the next and previous rows', () => {
+    expect(getSlotRowTarget(page, 1, 'after', 3)).toBe(4)
+    expect(getSlotRowTarget(page, 4, 'before', 3)).toBe(1)
+  })
+
+  test('stops at the first and last rows', () => {
+    expect(getSlotRowTarget(page, 1, 'before', 3)).toBeNull()
+    expect(getSlotRowTarget(page, 9, 'after', 3)).toBeNull()
+    expect(getSlotRowTarget(empty, 8, 'after', 3)).toBeNull()
+  })
+
+  test('crosses the edge of the poster, skipping the hidden empty slots', () => {
+    expect(getSlotRowTarget(page, 7, 'after', 3)).toBe(11)
+    expect(getSlotRowTarget(page, 11, 'before', 3)).toBe(7)
+  })
+
+  test('takes the last slot of a shorter row', () => {
+    expect(getSlotRowTarget(page, 8, 'after', 3)).toBe(11)
+    expect(getSlotRowTarget(page, 7, 'after', 2)).toBe(8)
   })
 })
 

@@ -1,14 +1,8 @@
 'use client'
 
+import { useDraggable, useDroppable } from '@dnd-kit/react'
 import { cn } from 'cn'
-import {
-  ArrowLeft,
-  ArrowRight,
-  CircleAlert,
-  Plus,
-  Search,
-  X
-} from 'lucide-react'
+import { CircleAlert, GripVertical, Plus, Search, X } from 'lucide-react'
 import { type FormEvent, useRef, useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
@@ -47,8 +41,23 @@ import { lookupSlotProduct } from './actions'
 import { MoveProductButton, type MoveTarget } from './move-product-button'
 import { PriceField } from './price-field'
 
+export type SlotKeyboardMove = {
+  axis: 'column' | 'row'
+  direction: SlotMoveDirection
+}
+
+const keyboardMoves: Partial<Record<string, SlotKeyboardMove>> = {
+  ArrowLeft: { axis: 'column', direction: 'before' },
+  ArrowRight: { axis: 'column', direction: 'after' },
+  ArrowUp: { axis: 'row', direction: 'before' },
+  ArrowDown: { axis: 'row', direction: 'after' }
+}
+
 type SlotFieldProps = {
   id: string
+  // Follows the slot when it moves, unlike its position
+  dragId: number
+  dragHintId: string
   position: number
   slot: OfferSlot
   pages: OfferPage[]
@@ -63,6 +72,7 @@ type SlotFieldProps = {
   onChange: (slot: OfferSlot) => void
   onPriceChange: (productId: string, priceInCents: number) => void
   onMove: (direction: SlotMoveDirection) => void
+  onKeyboardMove: (move: SlotKeyboardMove) => void
   onEmptied: () => void
   onMoveToPage: (target: MoveTarget) => void
   onCopyToPage: (target: MoveTarget) => void
@@ -75,6 +85,8 @@ type LookupError =
 
 export const SlotField = ({
   id,
+  dragId,
+  dragHintId,
   position,
   slot,
   pages,
@@ -87,6 +99,7 @@ export const SlotField = ({
   onChange,
   onPriceChange,
   onMove,
+  onKeyboardMove,
   onEmptied,
   onMoveToPage,
   onCopyToPage,
@@ -105,6 +118,14 @@ export const SlotField = ({
   const [choosing, setChoosing] = useState(false)
   const codeInput = useRef<HTMLInputElement>(null)
   const suggestions = useProductSuggestions()
+  const { ref: dropReference, isDropTarget } = useDroppable({ id: dragId })
+  const {
+    ref: dragReference,
+    handleRef,
+    isDragSource
+  } = useDraggable({ id: dragId, disabled: !slot })
+  const dropClassName =
+    isDropTarget && !isDragSource && 'ring-3 ring-muted-foreground'
   // Only for screen readers: on screen, the slot's place in the grid already tells it apart (#135)
   const label = `Produto ${position + 1}`
   const priceId = `${id}-price`
@@ -240,10 +261,12 @@ export const SlotField = ({
     return (
       <>
         <form
+          ref={dropReference}
           onSubmit={search}
           className={cn(
             'flex h-full flex-col gap-2 rounded-lg border border-dashed border-border p-3',
-            outside && 'bg-muted/50'
+            outside && 'bg-muted/50',
+            dropClassName
           )}
         >
           <Field data-invalid={error ? true : undefined}>
@@ -355,11 +378,17 @@ export const SlotField = ({
   return (
     <>
       <div
+        ref={(element) => {
+          dropReference(element)
+          dragReference(element)
+        }}
         role="group"
         aria-label={label}
         className={cn(
           'flex h-full flex-col gap-3 rounded-lg border border-border p-3 @xl/slot:flex-row @xl/slot:gap-6',
-          outside ? 'border-dashed bg-muted/50' : 'bg-card'
+          outside ? 'border-dashed bg-muted/50' : 'bg-card',
+          isDragSource && 'opacity-50',
+          dropClassName
         )}
       >
         <div className="flex min-w-0 flex-wrap items-start gap-3 @xl/slot:flex-1">
@@ -419,33 +448,28 @@ export const SlotField = ({
           />
           <div className="flex flex-wrap gap-2">
             <Button
-              id={`${id}-move-before`}
+              ref={handleRef}
+              id={`${id}-drag`}
               variant="outline"
-              size="sm"
-              className="@max-[13rem]/slot:has-data-[icon=inline-start]:pl-2.5"
-              disabled={!canMoveBefore}
-              focusableWhenDisabled
-              aria-label={`Mover ${product.description} para antes`}
-              onClick={() => onMove('before')}
+              size="icon-sm"
+              aria-label={`Arrastar ${product.description}`}
+              aria-describedby={dragHintId}
+              className="cursor-grab touch-none"
+              onKeyDown={(event) => {
+                const move = keyboardMoves[event.key]
+                if (!move) return
+                // The arrows would scroll the page too
+                event.preventDefault()
+                onKeyboardMove(move)
+              }}
             >
-              <ArrowLeft data-icon="inline-start" aria-hidden />
-              <span className="hidden @min-[13rem]/slot:inline">Antes</span>
-            </Button>
-            <Button
-              id={`${id}-move-after`}
-              variant="outline"
-              size="sm"
-              className="@max-[13rem]/slot:has-data-[icon=inline-end]:pr-2.5"
-              disabled={!canMoveAfter}
-              focusableWhenDisabled
-              aria-label={`Mover ${product.description} para depois`}
-              onClick={() => onMove('after')}
-            >
-              <span className="hidden @min-[13rem]/slot:inline">Depois</span>
-              <ArrowRight data-icon="inline-end" aria-hidden />
+              <GripVertical aria-hidden />
             </Button>
             <MoveProductButton
-              id={`${id}-move-page`}
+              id={`${id}-move-menu`}
+              canMoveBefore={canMoveBefore}
+              canMoveAfter={canMoveAfter}
+              onMoveInPage={onMove}
               product={product}
               pages={pages}
               from={{ page: pageIndex, position }}

@@ -133,6 +133,32 @@ export const getSlotMoveTarget = (
   )
 }
 
+// Follows the rows on screen, where the empty slots past the layout are hidden. A shorter row takes
+// its last slot
+export const getSlotRowTarget = (
+  page: OfferPage,
+  from: number,
+  direction: SlotMoveDirection,
+  columns: number
+): number | null => {
+  const positions = page.slots.map((_, position) => position)
+  const toRows = (shown: number[]) =>
+    Array.from({ length: Math.ceil(shown.length / columns) }, (_, row) =>
+      shown.slice(row * columns, (row + 1) * columns)
+    )
+  const rows = [
+    ...toRows(positions.slice(0, page.layout)),
+    ...toRows(
+      positions.slice(page.layout).filter((position) => page.slots[position])
+    )
+  ]
+  const row = rows.findIndex((shown) => shown.includes(from))
+  if (row === -1) return null
+  const target = rows[direction === 'after' ? row + 1 : row - 1]
+  if (!target) return null
+  return target[Math.min(rows[row].indexOf(from), target.length - 1)]
+}
+
 export type SlotLocation = {
   page: number
   position: number

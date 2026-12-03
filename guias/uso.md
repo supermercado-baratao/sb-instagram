@@ -154,14 +154,14 @@ Cada produto da arte tem:
 - O código, acima da descrição. Se o produto tem vários, aparece só o primeiro.
 - O lápis, que abre **Editar produto** para corrigir a descrição, a unidade ou a foto.
 - O **X**, que tira o produto da arte.
-- **Antes** e **Depois**, que trocam o produto de lugar com o vizinho. Com pouco espaço, aparecem só as setas.
-- **Outra arte**, que move o produto para outra arte (**Mover para**) ou coloca uma cópia dele lá (**Copiar para**), com o mesmo preço. **Arte nova** cria uma arte só para ele. Se a arte de destino estiver cheia, o app pergunta se você quer criar uma arte nova ou trocar o produto por um de lá.
+- A alça (seis pontinhos), que muda o produto de lugar: arraste até outro bloco, e os dois trocam de lugar. No teclado, selecione a alça com Tab e use as setas. No celular, segure a alça um instante antes de arrastar.
+- **Mover**, que abre um menu. **Antes** e **Depois** trocam o produto de lugar com o vizinho, sem arrastar. O menu também move o produto para outra arte (**Mover para**) ou coloca uma cópia dele lá (**Copiar para**), com o mesmo preço. **Arte nova** cria uma arte só para ele. Se a arte de destino estiver cheia, o app pergunta se você quer criar uma arte nova ou trocar o produto por um de lá.
 
 ![Menu Outra arte com as opções Mover para e Copiar para](./imagens/uso/oferta-outra-arte.png)
 
 ### Fora da arte
 
-Se você diminuir a quantidade de **Produtos na arte**, os produtos que não cabem não somem: eles ficam em **Fora da arte**, abaixo dos outros, e não aparecem na arte. Use **Antes** para trazer um deles de volta, ou escolha uma quantidade maior.
+Se você diminuir a quantidade de **Produtos na arte**, os produtos que não cabem não somem: eles ficam em **Fora da arte**, abaixo dos outros, e não aparecem na arte. Arraste um deles para a arte para trazer de volta, ou escolha uma quantidade maior.
 
 ![Seção Fora da arte com três produtos que não aparecem na arte de seis produtos](./imagens/uso/oferta-fora-da-arte.png)
 
