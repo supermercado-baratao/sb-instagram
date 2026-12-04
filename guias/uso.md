@@ -199,9 +199,9 @@ O botão fica desativado enquanto houver alterações não salvas: o que é gera
 
 Cada oferta gerada fica guardada no **Histórico**, numerada e com a validade, exatamente como estava ao gerar. Mudar a oferta, um produto ou a marca depois não altera o que já foi gerado.
 
-![Histórico com duas ofertas geradas e os botões de cada uma](./imagens/uso/historico.png)
+Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta ficam no botão **Ações**, no canto de cima à direita da oferta:
 
-Cada oferta tem:
+![Histórico com o menu Ações de uma oferta aberto](./imagens/uso/historico.png)
 
 - **Baixar artes (feed):** um `.zip` com as artes em PNG, prontas para postar no feed do Instagram.
 - **Baixar artes (Stories):** as mesmas artes no formato dos Stories. Uma oferta gerada antes desta versão do app tem só as do feed.
@@ -209,7 +209,7 @@ Cada oferta tem:
 - **Roteiro do comercial** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava o comercial.
 - **Baixar dados (JSON):** os dados da oferta, para quem monta o anúncio fora do app.
 - **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para o histórico de outra instalação com **Importar para o histórico**, no topo da página.
-- **Copiar artes:** traz artes desta oferta de volta para a oferta atual (veja [abaixo](#7-a-oferta-da-semana-seguinte)).
+- **Copiar para a oferta atual:** traz artes desta oferta de volta para a oferta atual (veja [abaixo](#7-a-oferta-da-semana-seguinte)).
 - **Excluir:** apaga a oferta do histórico, depois de confirmar.
 
 ![Janela Roteiro do comercial com o texto pronto para copiar](./imagens/uso/historico-roteiro.png)
@@ -258,7 +258,7 @@ A janela de confirmação diz quantas artes e produtos são afetados. Nada muda 
 
 ![Janela de confirmação para limpar os preços de todas as artes](./imagens/uso/oferta-limpar-precos.png)
 
-Para reaproveitar uma arte de uma semana anterior (a do açougue, por exemplo), use **Copiar artes** no **Histórico**. Marque as artes que quer e confirme: elas entram no fim da oferta atual, com os produtos e os preços. Um produto que a oferta atual já tem mantém o preço de lá.
+Para reaproveitar uma arte de uma semana anterior (a do açougue, por exemplo), abra **Ações** na oferta do **Histórico** e clique em **Copiar para a oferta atual**. Marque as artes que quer e confirme: elas entram no fim da oferta atual, com os produtos e os preços. Um produto que a oferta atual já tem mantém o preço de lá.
 
 ![Janela Copiar artes com a arte 3 marcada](./imagens/uso/historico-copiar-artes.png)
 

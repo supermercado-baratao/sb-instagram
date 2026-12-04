@@ -19,3 +19,15 @@ export const openEmptyOffer = async (page: Page) => {
   await page.getByRole('button', { name: 'Salvar' }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 }
+
+export const chooseGenerationAction = async (
+  page: Page,
+  number: number | string | undefined,
+  action: string | RegExp
+) => {
+  await page.getByRole('button', { name: `Ações da oferta ${number}` }).click()
+  await page
+    .getByRole('menu', { name: `Ações da oferta ${number}` })
+    .getByRole('menuitem', { name: action })
+    .click()
+}

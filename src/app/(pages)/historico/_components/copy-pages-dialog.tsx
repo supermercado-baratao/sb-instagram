@@ -1,7 +1,6 @@
 'use client'
 
-import { CopyPlus } from 'lucide-react'
-import { useState, useTransition } from 'react'
+import { type RefObject, useState, useTransition } from 'react'
 import { toast } from 'sonner'
 
 import { copyGenerationPagesAction } from '@/app/(pages)/historico/actions'
@@ -15,8 +14,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-  DialogTrigger
+  DialogTitle
 } from '@/app/components/ui/shadcn/dialog'
 import { FieldLegend, FieldSet } from '@/app/components/ui/shadcn/field'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
@@ -49,9 +47,21 @@ const openOffer = (
   </GuardedLink>
 )
 
-export const CopyPagesButton = ({ generation }: { generation: Generation }) => {
-  const [open, setOpen] = useState(false)
+type CopyPagesDialogProps = {
+  generation: Generation
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  finalFocus: RefObject<HTMLElement | null>
+}
+
+export const CopyPagesDialog = ({
+  generation,
+  open,
+  onOpenChange,
+  finalFocus
+}: CopyPagesDialogProps) => {
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set())
+  const [openedBefore, setOpenedBefore] = useState(open)
   const [copying, startCopy] = useTransition()
 
   const pageNumbers = Array.from(
@@ -59,11 +69,14 @@ export const CopyPagesButton = ({ generation }: { generation: Generation }) => {
     (_, index) => index + 1
   )
 
+  if (open !== openedBefore) {
+    setOpenedBefore(open)
+    if (open) setSelected(new Set())
+  }
+
   const changeOpen = (next: boolean) => {
     // Closing mid-copy would suggest it was cancelled, while the pages still reach the offer
-    if (copying) return
-    if (next) setSelected(new Set())
-    setOpen(next)
+    if (!copying) onOpenChange(next)
   }
 
   const toggle = (pageNumber: number, checked: boolean) => {
@@ -83,7 +96,7 @@ export const CopyPagesButton = ({ generation }: { generation: Generation }) => {
         toast.error(result.message, { duration: Infinity })
         return
       }
-      setOpen(false)
+      onOpenChange(false)
       const missing =
         result.missingProductCount > 0
           ? describeMissing(result.missingProductCount)
@@ -96,15 +109,7 @@ export const CopyPagesButton = ({ generation }: { generation: Generation }) => {
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <CopyPlus data-icon="inline-start" aria-hidden />
-        Copiar artes
-        <span className="sr-only">
-          {' '}
-          da oferta {generation.number} para a oferta atual
-        </span>
-      </DialogTrigger>
-      <DialogContent showCloseButton={!copying}>
+      <DialogContent showCloseButton={!copying} finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>Copiar artes da oferta {generation.number}</DialogTitle>
           <DialogDescription>

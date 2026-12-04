@@ -2,7 +2,7 @@
 
 import { cn } from 'cn'
 import { CircleAlert, Copy, Download } from 'lucide-react'
-import { type ReactNode, useRef } from 'react'
+import { type RefObject, useRef } from 'react'
 import { toast } from 'sonner'
 
 import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
@@ -14,8 +14,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-  DialogTrigger
+  DialogTitle
 } from '@/app/components/ui/shadcn/dialog'
 import { copyText } from '@/app/helpers/clipboard'
 import { RADIO_AD_PATH } from '@/app/helpers/navigation'
@@ -24,22 +23,26 @@ type RadioTextDialogProps = {
   title: string
   description: string
   copiedMessage: string
-  icon: ReactNode
   generationNumber: number
   text: string
   warning?: string
   href: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  finalFocus: RefObject<HTMLElement | null>
 }
 
 export const RadioTextDialog = ({
   title,
   description,
   copiedMessage,
-  icon,
   generationNumber,
   text,
   warning,
-  href
+  href,
+  open,
+  onOpenChange,
+  finalFocus
 }: RadioTextDialogProps) => {
   const textReference = useRef<HTMLPreElement>(null)
 
@@ -55,13 +58,9 @@ export const RadioTextDialog = ({
   }
 
   return (
-    <Dialog>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        {icon}
-        {title}
-        <span className="sr-only"> da oferta {generationNumber}</span>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        finalFocus={finalFocus}
         // The warning's link comes first, and would otherwise take the arrow keys that scroll the text
         initialFocus={textReference}
         className={cn(
