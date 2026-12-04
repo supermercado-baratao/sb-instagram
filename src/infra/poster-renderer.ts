@@ -30,8 +30,14 @@ const getBrowser = () => {
   return globalForRenderer.browser
 }
 
-const openPosterPage = async (browser: Browser, path: string) => {
-  const page = await browser.newPage({ viewport: POSTER_SIZE })
+type PosterSize = { width: number; height: number }
+
+const openPosterPage = async (
+  browser: Browser,
+  path: string,
+  size: PosterSize = POSTER_SIZE
+) => {
+  const page = await browser.newPage({ viewport: size })
   try {
     const response = await page.goto(new URL(path, origin).href, {
       waitUntil: 'load'
@@ -52,8 +58,8 @@ const openPosterPage = async (browser: Browser, path: string) => {
   }
 }
 
-export const renderPosterPng = async (path: string) => {
-  const page = await openPosterPage(await getBrowser(), path)
+export const renderPosterPng = async (path: string, size?: PosterSize) => {
+  const page = await openPosterPage(await getBrowser(), path, size)
   try {
     return await page.locator('article').screenshot({ animations: 'disabled' })
   } finally {
