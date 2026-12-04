@@ -27,6 +27,7 @@ export type BackupSummary = {
   offerProductCount: number
   generationCount: number
   pronunciationCount: number
+  noticeTitle: unknown
 }
 
 export type BackupChange = {
@@ -76,12 +77,20 @@ export const getBackupDownloadName = (date: string) =>
 
 const formatCount = (count: number) => count.toLocaleString('pt-BR')
 
+const formatTitle = (title: unknown) =>
+  typeof title === 'string' && title.trim() !== '' ? title : '—'
+
 export const getBackupChanges = (
   current: BackupSummary,
   backup: BackupSummary
 ): BackupChange[] => {
   const rows: [string, string, string][] = [
     ['Marca', current.brandName ?? '—', backup.brandName ?? '—'],
+    [
+      'Aviso',
+      formatTitle(current.noticeTitle),
+      formatTitle(backup.noticeTitle)
+    ],
     ...(
       [
         ['Produtos', 'productCount'],

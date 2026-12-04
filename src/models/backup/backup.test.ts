@@ -57,15 +57,23 @@ test('getBackupChanges marks the rows that differ', () => {
     offerPageCount: 3,
     offerProductCount: 20,
     generationCount: 5,
-    pronunciationCount: 2
+    pronunciationCount: 2,
+    noticeTitle: null
   }
   const changes = getBackupChanges(current, {
     ...current,
     brandName: null,
-    productCount: 1180
+    productCount: 1180,
+    noticeTitle: 'Funcionamento no Natal'
   })
   expect(changes.filter(({ changed }) => changed)).toEqual([
     { label: 'Marca', current: 'Mercado', backup: '—', changed: true },
+    {
+      label: 'Aviso',
+      current: '—',
+      backup: 'Funcionamento no Natal',
+      changed: true
+    },
     {
       label: 'Produtos',
       current: '1.200',
@@ -73,5 +81,5 @@ test('getBackupChanges marks the rows that differ', () => {
       changed: true
     }
   ])
-  expect(changes).toHaveLength(6)
+  expect(changes).toHaveLength(7)
 })

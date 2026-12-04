@@ -4,6 +4,8 @@ import { connection } from 'next/server'
 import { AppLayout } from '@/app/components/layouts/app'
 import { getPosterBrand } from '@/app/helpers/brand-poster'
 import { requireBrandSettings } from '@/entry/brand'
+import { database } from '@/infra/database/client'
+import { noticeModel } from '@/models/notice/model'
 import { getInitialNotice } from '@/models/notice/notice'
 
 import { NoticeEditor } from './_components/notice-editor'
@@ -20,10 +22,12 @@ const NoticesPage = async () => {
         <NoticeEditor
           brand={getPosterBrand(brand)}
           templates={templates}
-          initialContent={{
-            ...getInitialNotice(new Date().getFullYear()),
-            templateId: templates[0]?.id ?? ''
-          }}
+          initialContent={
+            noticeModel.findCurrent(database) ?? {
+              ...getInitialNotice(new Date().getFullYear()),
+              templateId: templates[0]?.id ?? ''
+            }
+          }
         />
       </main>
     </AppLayout>

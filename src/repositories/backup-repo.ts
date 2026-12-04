@@ -1,12 +1,13 @@
 import 'server-only'
 
-import { count } from 'drizzle-orm'
+import { count, sql } from 'drizzle-orm'
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core'
 
 import type { Database } from '@/infra/database/relations'
 import {
   brand,
   generations,
+  notice,
   offerPageItems,
   offerPages,
   products,
@@ -24,7 +25,14 @@ const summarize = (database: Database) => ({
   offerPageCount: countRows(database, offerPages),
   offerProductCount: countRows(database, offerPageItems),
   generationCount: countRows(database, generations),
-  pronunciationCount: countRows(database, pronunciations)
+  pronunciationCount: countRows(database, pronunciations),
+  noticeTitle:
+    database
+      .select({
+        title: sql<unknown>`json_extract(${notice.content}, '$.title')`
+      })
+      .from(notice)
+      .get()?.title ?? null
 })
 
 export const backupRepo = {
