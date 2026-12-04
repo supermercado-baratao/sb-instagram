@@ -10,6 +10,7 @@ import {
   TabsList,
   TabsTrigger
 } from '@/app/components/ui/shadcn/tabs'
+import { copyText } from '@/app/helpers/clipboard'
 import type { Product } from '@/models/product/product'
 import type { Pronunciation } from '@/models/radio-ad/pronunciation'
 import {
@@ -57,12 +58,11 @@ const COPY: Record<
 }
 
 // The text as the generation would write it, unsaved changes of this page included
-const copyText = async (text: string, tab: PreviewTab) => {
+const copyTab = async (text: string, tab: PreviewTab) => {
   toast.dismiss()
-  try {
-    await navigator.clipboard.writeText(text)
+  if (await copyText(text)) {
     toast.success(COPY[tab].copied)
-  } catch {
+  } else {
     toast.error(COPY[tab].failed, { duration: Infinity })
   }
 }
@@ -114,7 +114,7 @@ export const RadioScriptPreview = ({
               size="sm"
               disabled={empty}
               focusableWhenDisabled
-              onClick={() => copyText(text, tab)}
+              onClick={() => copyTab(text, tab)}
             >
               <Copy data-icon="inline-start" aria-hidden />
               {COPY[tab].label}
