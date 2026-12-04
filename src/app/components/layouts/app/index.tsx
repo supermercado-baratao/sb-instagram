@@ -7,6 +7,7 @@ import { getLogoUrl } from '@/app/helpers/brand-poster'
 import { GENERATIONS_PATH } from '@/app/helpers/generation'
 import {
   BRAND_SETTINGS_PATH,
+  NOTICES_PATH,
   OFFER_PATH,
   PRODUCTS_PATH,
   RADIO_AD_PATH
@@ -59,6 +60,9 @@ export const AppLayout = ({ brand, children }: AppLayoutProps) => {
             <ul className="flex flex-1 flex-wrap gap-1">
               <li>
                 <NavLink href={OFFER_PATH}>Oferta</NavLink>
+              </li>
+              <li>
+                <NavLink href={NOTICES_PATH}>Avisos</NavLink>
               </li>
               <li>
                 <NavLink href={RADIO_AD_PATH}>Comercial</NavLink>
