@@ -17,6 +17,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from '@/app/components/ui/shadcn/dialog'
+import { copyText } from '@/app/helpers/clipboard'
 import { RADIO_AD_PATH } from '@/app/helpers/navigation'
 
 type RadioTextDialogProps = {
@@ -44,10 +45,9 @@ export const RadioTextDialog = ({
 
   const copy = async () => {
     toast.dismiss()
-    try {
-      await navigator.clipboard.writeText(text)
+    if (await copyText(text)) {
       toast.success(copiedMessage)
-    } catch {
+    } else {
       toast.error('Não foi possível copiar. Baixe o arquivo.', {
         duration: Infinity
       })
