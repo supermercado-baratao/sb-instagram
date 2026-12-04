@@ -2,7 +2,8 @@
 
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { Download, Plus, Trash2 } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
 import { Button } from '@/app/components/ui/shadcn/button'
@@ -20,10 +21,12 @@ import {
   ToggleGroup,
   ToggleGroupItem
 } from '@/app/components/ui/shadcn/toggle-group'
+import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import {
-  createNoticeDay,
+  getNextNoticeDay,
   isNoticeFormat,
   isNoticeTheme,
+  isSameNoticeContent,
   NOTICE_MAX_DAYS,
   type NoticeContent,
   type NoticeDay,
@@ -42,13 +45,6 @@ type NoticeEditorProps = {
   brand: Brand
   templates: PosterTemplate[]
   initialContent: NoticeContent
-}
-
-const getNextDate = (date: string) => {
-  const value = new Date(`${date}T00:00:00Z`)
-  if (Number.isNaN(value.getTime())) return ''
-  value.setUTCDate(value.getUTCDate() + 1)
-  return value.toISOString().slice(0, 10)
 }
 
 const downloadPng = async (content: NoticeContent) => {
@@ -76,6 +72,11 @@ export const NoticeEditor = ({
   const id = useId()
   const [content, setContent] = useState(initialContent)
   const [downloading, setDownloading] = useState(false)
+  const [status, setStatus] = useState('')
+  // The notice isn't saved (#138), so what the store keeps is the last image it downloaded
+  const [downloadedContent, setDownloadedContent] = useState(initialContent)
+  useUnsavedChangesWarning(!isSameNoticeContent(content, downloadedContent))
+  const addDayButton = useRef<HTMLButtonElement>(null)
   const template = getPageTemplate(templates, content.templateId)
 
   const update = (changes: Partial<NoticeContent>) =>
@@ -90,34 +91,32 @@ export const NoticeEditor = ({
     }))
 
   const addDay = () =>
-    setContent((current) => {
-      const last = current.days.at(-1)
-      return {
-        ...current,
-        days: [
-          ...current.days,
-          last
-            ? { ...last, name: '', date: getNextDate(last.date) }
-            : createNoticeDay()
-        ]
-      }
-    })
-
-  const removeDay = (index: number) => {
     setContent((current) => ({
       ...current,
-      days: current.days.filter((_, dayIndex) => dayIndex !== index)
+      days: [...current.days, getNextNoticeDay(current.days.at(-1))]
     }))
-    document
-      .querySelector<HTMLElement>(`#${CSS.escape(`${id}-add-day`)}`)
-      ?.focus()
+
+  const removeDay = (index: number) => {
+    // The row goes away with the button that had focus, so it moves to the add button, which
+    // is only enabled once the list is shorter
+    flushSync(() => {
+      setContent((current) => ({
+        ...current,
+        days: current.days.toSpliced(index, 1)
+      }))
+    })
+    setStatus(`Dia ${index + 1} removido.`)
+    addDayButton.current?.focus()
   }
 
   const download = async () => {
+    const requested = content
     setDownloading(true)
-    const downloaded = await downloadPng(content)
+    const downloaded = await downloadPng(requested)
     setDownloading(false)
-    if (!downloaded) {
+    if (downloaded) {
+      setDownloadedContent(requested)
+    } else {
       toast.error('Não foi possível gerar a imagem. Tente de novo.', {
         duration: Infinity
       })
@@ -245,7 +244,7 @@ export const NoticeEditor = ({
                     // Days have no id; removing one moves the focus away from the list
                     key={index}
                     aria-label={`Dia ${index + 1}`}
-                    className="@container grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[auto_minmax(0,1fr)]"
+                    className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[auto_minmax(0,1fr)]"
                   >
                     <div className="flex flex-col gap-2">
                       <Label htmlFor={`${dayId}-date`}>Data</Label>
@@ -333,6 +332,7 @@ export const NoticeEditor = ({
                       >
                         <Trash2 data-icon="inline-start" aria-hidden />
                         Remover dia
+                        <span className="sr-only"> {index + 1}</span>
                       </Button>
                     </div>
                   </li>
@@ -341,7 +341,7 @@ export const NoticeEditor = ({
             </ol>
             <div className="flex flex-wrap items-center gap-3">
               <Button
-                id={`${id}-add-day`}
+                ref={addDayButton}
                 variant="outline"
                 disabled={content.days.length >= NOTICE_MAX_DAYS}
                 onClick={addDay}
@@ -351,6 +351,9 @@ export const NoticeEditor = ({
               </Button>
               <p className="text-sm text-muted-foreground">
                 Até {NOTICE_MAX_DAYS} dias por arte.
+              </p>
+              <p aria-live="polite" className="sr-only">
+                {status}
               </p>
             </div>
           </section>
@@ -364,9 +367,13 @@ export const NoticeEditor = ({
             <h2 id={`${id}-preview`} className="text-lg font-semibold">
               Pré-visualização
             </h2>
-            <Button onClick={download} disabled={downloading}>
+            <Button
+              onClick={download}
+              disabled={downloading}
+              focusableWhenDisabled
+            >
               {downloading ? (
-                <Spinner data-icon="inline-start" />
+                <Spinner data-icon="inline-start" aria-hidden />
               ) : (
                 <Download data-icon="inline-start" aria-hidden />
               )}

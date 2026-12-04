@@ -77,10 +77,35 @@ export const getInitialNotice = (year: number): NoticeContent => ({
   ]
 })
 
+const isSameDay = (a: NoticeDay, b: NoticeDay) =>
+  a.date === b.date &&
+  a.name === b.name &&
+  a.open === b.open &&
+  a.opensAt === b.opensAt &&
+  a.closesAt === b.closesAt
+
+export const isSameNoticeContent = (a: NoticeContent, b: NoticeContent) =>
+  a.format === b.format &&
+  a.theme === b.theme &&
+  a.templateId === b.templateId &&
+  a.title === b.title &&
+  a.message === b.message &&
+  a.days.length === b.days.length &&
+  a.days.every((day, index) => isSameDay(day, b.days[index]))
+
 const toUtcDate = (date: string) => new Date(`${date}T00:00:00Z`)
 
 const isValidDate = (date: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(toUtcDate(date).getTime())
+
+// A new day repeats the last one's hours on the next date, as holidays come in a row
+export const getNextNoticeDay = (last: NoticeDay | undefined): NoticeDay => {
+  if (!last) return createNoticeDay()
+  if (!isValidDate(last.date)) return { ...last, name: '', date: '' }
+  const next = toUtcDate(last.date)
+  next.setUTCDate(next.getUTCDate() + 1)
+  return { ...last, name: '', date: next.toISOString().slice(0, 10) }
+}
 
 const capitalize = (text: string) =>
   text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1)

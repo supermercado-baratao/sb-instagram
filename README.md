@@ -10,6 +10,7 @@ O projeto nasceu no Supermercado Baratão e foi pensado para qualquer supermerca
 - **Dados locais:** produtos, ofertas e configurações ficam num banco SQLite, e as fotos enviadas pelo mercado e as ofertas geradas ficam no mesmo volume de dados do container.
 - **Marca configurável:** logo, cores, slogan e @ do Instagram são definidos no próprio app.
 - **Produtos por código:** cada produto é encontrado pelo código de barras (EAN) ou, quando não tem um (carnes, hortifrúti, padaria), pelo código interno do mercado. Um produto pode ter vários códigos, como as fragrâncias de um sabonete anunciadas com uma só foto, e um código pode estar em mais de um produto (a fragrância sozinha e o grupo), contanto que dois produtos não tenham os mesmos códigos. Bipar um produto já usado preenche descrição, unidade e foto automaticamente. O nome e a marca ficam juntos na descrição ("Café Pilão"), como aparecem no pôster, e um produto vendido sem marca (presunto, farinha) fica só com o nome. O código é lido por leitor USB ou digitado, e o botão **Cadastrar produto** fica em **Produtos** e em cada espaço de produto da oferta.
+- **Avisos de funcionamento:** a tela **Avisos** monta uma arte com os horários da loja em feriados e datas especiais, no feed ou nos Stories, com as cores da loja ou um tema de Natal. Por enquanto o aviso não fica salvo: baixe a imagem antes de sair da tela.
 - **Catálogo comunitário:** o repositório mantém um catálogo aberto a contribuições, com fotos e dados de produtos por EAN (`catalog/ean/`) e uma pasta de fotos de produtos sem EAN, nomeadas pela descrição (`catalog/no-ean/`, ex.: `picanha-bovina.png`). Como o código interno muda de mercado para mercado, cada mercado associa uma dessas fotos ao próprio código. Para contribuir com produtos, veja o [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 Ainda não fazem parte da primeira versão: login, leitura do código pela câmera, publicação direta no Instagram, agendamento de posts, legendas geradas por IA e editor visual de artes.
@@ -161,6 +162,7 @@ Abaixo estão os destaques das convenções.
 
 - O PNG é uma captura do componente do pôster feita pelo Chromium headless (`playwright-core`), então sai idêntico à pré-visualização. O `ImageResponse` (Satori) não é usado porque não suporta grid, variáveis CSS nem cores relativas.
 - No card do produto, a descrição aparece na mesma fonte e na mesma cor, em até duas linhas. A unidade fica na etiqueta de preço.
+- O aviso de funcionamento (`/avisos`) é capturado do mesmo jeito, no tamanho do formato escolhido (feed 1080 x 1350 ou Stories 1080 x 1920). As fontes, a paleta e o ícone do Instagram, usados pelas duas artes, ficam em `src/app/components/blocks/art/`.
 - As fontes do pôster são servidas pela própria instância (`next/font`), então a geração funciona sem internet.
 - O Chromium vem dentro da imagem Docker, que por isso tem cerca de 1,3 GB.
 
