@@ -15,14 +15,15 @@ import { AppError } from '@/infra/errors'
 import { generationModel, type OfferRenderer } from '@/models/generation/model'
 import { offerModel } from '@/models/offer/model'
 import { createOfferContent } from '@/models/offer/offer'
+import { posterFormats } from '@/models/poster/poster'
 
 import { generationArchiveModel } from './model'
 
 const PNG = [137, 80, 78, 71, 13, 10, 26, 10]
 
 const renderer: OfferRenderer = {
-  renderPage: async (pageNumber) =>
-    new Uint8Array([...PNG, ...strToU8(`page ${pageNumber}`)]),
+  renderPage: async (pageNumber, format) =>
+    new Uint8Array([...PNG, ...strToU8(`page ${pageNumber} ${format.id}`)]),
   renderPdf: async () => strToU8('%PDF-1.7 pages')
 }
 
@@ -81,7 +82,9 @@ describe('create', () => {
       'geracao.json',
       'lista.md',
       'ofertas.json',
+      'pagina-1-stories.png',
       'pagina-1.png',
+      'pagina-2-stories.png',
       'pagina-2.png',
       'paginas.pdf',
       'roteiro.md'
@@ -156,6 +159,7 @@ describe('prepareImport and importPrepared', () => {
     expect(imported).toMatchObject({
       number: 3,
       pageCount: 2,
+      hasStories: true,
       validUntil: '2026-11-12',
       radioScript: generation.radioScript,
       createdAt: generation.createdAt
@@ -165,12 +169,14 @@ describe('prepareImport and importPrepared', () => {
     )
     const folder = path.join(target.directory, String(imported.id))
     expect(await listSorted(folder)).toEqual([
+      'pagina-1-stories.png',
       'pagina-1.png',
+      'pagina-2-stories.png',
       'pagina-2.png',
       'paginas.pdf'
     ])
-    expect(await readFile(path.join(folder, 'pagina-2.png'))).toEqual(
-      Buffer.from(await renderer.renderPage(2))
+    expect(await readFile(path.join(folder, 'pagina-2-stories.png'))).toEqual(
+      Buffer.from(await renderer.renderPage(2, posterFormats[1]))
     )
     // Only the generation folders stay, no temporary one
     expect(await listSorted(target.directory)).toEqual(['1', '2', '3'])
@@ -198,6 +204,38 @@ describe('prepareImport and importPrepared', () => {
     expect(
       generationModel.list(target.database).map(({ number }) => number)
     ).toEqual([2, 1])
+  })
+
+  test('imports a generation recorded before the Stories arts with the feed only', async () => {
+    const archive = await tamper((files) => {
+      delete files['pagina-1-stories.png']
+      delete files['pagina-2-stories.png']
+    })
+    const target = await setup()
+    const options = { directory: target.directory }
+
+    const { token } = await generationArchiveModel.prepareImport(
+      target.database,
+      stream(archive),
+      options
+    )
+    const imported = await generationArchiveModel.importPrepared(
+      target.database,
+      token,
+      options
+    )
+
+    expect(imported.hasStories).toBe(false)
+    const exported = await generationArchiveModel.create(
+      target.database,
+      imported.id,
+      options
+    )
+    const names = Object.keys(unzipSync(exported?.archive ?? new Uint8Array()))
+    expect(names.filter((name) => name.startsWith('pagina-'))).toEqual([
+      'pagina-1.png',
+      'pagina-2.png'
+    ])
   })
 
   test('discarding leaves the instance as it was', async () => {
@@ -265,6 +303,16 @@ describe('prepareImport refuses', () => {
     [
       'an extra page',
       (files) => (files['pagina-3.png'] = files['pagina-1.png']),
+      /não é uma oferta do histórico/
+    ],
+    [
+      'Stories arts for only some pages',
+      (files) => delete files['pagina-2-stories.png'],
+      /não é uma oferta do histórico/
+    ],
+    [
+      'a Stories art that is not a PNG',
+      (files) => (files['pagina-1-stories.png'] = strToU8('not png')),
       /não é uma oferta do histórico/
     ],
     [

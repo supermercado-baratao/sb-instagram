@@ -10,6 +10,8 @@ import type { OfferContent } from '@/models/offer/offer'
 import {
   type Brand,
   getPageTemplate,
+  getPosterFormatSize,
+  type PosterFormat,
   type PosterTemplate
 } from '@/models/poster/poster'
 
@@ -19,6 +21,7 @@ export type PosterStageProps = {
   templates: PosterTemplate[]
   photoVersion?: number
   index: number
+  format: PosterFormat
   className?: string
 }
 
@@ -28,10 +31,11 @@ export const PosterStage = ({
   templates,
   photoVersion,
   index,
+  format,
   className
 }: PosterStageProps) => {
   const stage = useRef<HTMLDivElement>(null)
-  const scale = usePosterFitScale(stage)
+  const scale = usePosterFitScale(stage, getPosterFormatSize(format))
   const page = content.pages[index]
   const template = getPageTemplate(templates, page.templateId)
 
@@ -52,6 +56,7 @@ export const PosterStage = ({
             layout={page.layout}
             priceTagSize={page.priceTagSize}
             products={getPosterProducts(page.slots, photoVersion)}
+            format={format}
           />
         </div>
       )}

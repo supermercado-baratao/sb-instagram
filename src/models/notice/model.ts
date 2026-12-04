@@ -1,8 +1,8 @@
 import 'server-only'
 
 import { renderPosterPng } from '@/infra/poster-renderer'
+import { getPosterFormatSize } from '@/models/poster/poster'
 
-import { getNoticeSize } from './notice'
 import { parseNoticeContent } from './schema'
 
 const renderPng = async (json: string | null) => {
@@ -11,7 +11,7 @@ const renderPng = async (json: string | null) => {
   const parameters = new URLSearchParams({ dados: JSON.stringify(content) })
   return renderPosterPng(
     `/avisos/render?${parameters}`,
-    getNoticeSize(content.format)
+    getPosterFormatSize(content.format)
   )
 }
 

@@ -1,5 +1,6 @@
 import { GENERATION_PDF_FILE_NAME } from '@/models/generation/generation'
 import type { GenerationPage } from '@/models/generation/schema'
+import type { PosterFormat } from '@/models/poster/poster'
 import type { RadioScript } from '@/models/radio-ad/radio-script'
 
 export const GENERATION_ARCHIVE_FORMAT = 'sb-instagram-generation'
@@ -43,7 +44,7 @@ export type PrepareGenerationImportResponse =
 
 export type GenerationArchiveEntry =
   | { type: 'manifest' | 'offer-export' | 'pdf' | 'radio-text' }
-  | { type: 'page'; pageNumber: number }
+  | { type: 'page'; pageNumber: number; format: PosterFormat }
 
 export const createGenerationManifest = ({
   number,
@@ -67,7 +68,7 @@ export const createGenerationManifest = ({
   ...(pages && { pages })
 })
 
-const PAGE_FILE_PATTERN = /^pagina-([1-9]\d*)\.png$/
+const PAGE_FILE_PATTERN = /^pagina-([1-9]\d*)(-stories)?\.png$/
 
 // Names come from an uploaded file, so only the archive's own names are accepted
 export const getGenerationArchiveEntry = (
@@ -83,7 +84,7 @@ export const getGenerationArchiveEntry = (
   if (!match) return
   const pageNumber = Number(match[1])
   return pageNumber <= MAX_GENERATION_PAGE_COUNT
-    ? { type: 'page', pageNumber }
+    ? { type: 'page', pageNumber, format: match[2] ? 'story' : 'feed' }
     : undefined
 }
 
@@ -91,6 +92,14 @@ export const getGenerationArchiveEntry = (
 export const hasEveryPage = (pageNumbers: Set<number>, pageCount: number) =>
   pageNumbers.size === pageCount &&
   [...pageNumbers].every((pageNumber) => pageNumber <= pageCount)
+
+// Generations recorded before #142 have no Stories arts, so those come for every page or none
+export const hasEveryPageOfEachFormat = (
+  pageNumbers: Record<PosterFormat, Set<number>>,
+  pageCount: number
+) =>
+  hasEveryPage(pageNumbers.feed, pageCount) &&
+  (pageNumbers.story.size === 0 || hasEveryPage(pageNumbers.story, pageCount))
 
 // paginas.zip already downloads as oferta-<n>-artes.zip
 export const getGenerationArchiveName = (number: number) =>

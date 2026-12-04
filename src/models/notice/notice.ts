@@ -1,18 +1,4 @@
-import type { PosterTemplate } from '@/models/poster/poster'
-
-export const noticeFormats = [
-  { id: 'feed', name: 'Feed (4:5)', size: { width: 1080, height: 1350 } },
-  // Stories and Reels covers fill the phone screen at 9:16
-  { id: 'story', name: 'Stories (9:16)', size: { width: 1080, height: 1920 } }
-] as const
-
-export type NoticeFormat = (typeof noticeFormats)[number]['id']
-
-export const isNoticeFormat = (value: unknown): value is NoticeFormat =>
-  noticeFormats.some(({ id }) => id === value)
-
-export const getNoticeSize = (format: NoticeFormat) =>
-  noticeFormats.find(({ id }) => id === format)?.size ?? noticeFormats[0].size
+import type { PosterFormat, PosterTemplate } from '@/models/poster/poster'
 
 export const noticeThemes = [
   { id: 'store', name: 'Cores da loja' },
@@ -45,7 +31,7 @@ export type NoticeDay = {
 }
 
 export type NoticeContent = {
-  format: NoticeFormat
+  format: PosterFormat
   theme: NoticeTheme
   templateId: string
   title: string

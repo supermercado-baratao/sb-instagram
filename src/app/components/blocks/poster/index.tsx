@@ -6,13 +6,16 @@ import {
 } from '@/app/components/blocks/art/fonts'
 import { InstagramMark } from '@/app/components/blocks/art/instagram-mark'
 import { getPosterPalette } from '@/app/components/blocks/art/palette'
-import { POSTER_SIZE } from '@/constants/poster'
 import {
   type Brand,
+  DEFAULT_POSTER_FORMAT,
+  getPosterFormatSize,
   getPosterLayout,
+  getPosterPadding,
   getVisibleProducts,
   type Offer,
   type OfferProduct,
+  type PosterFormat,
   type PosterLayout,
   type PosterTemplate,
   type PriceTagSize
@@ -27,6 +30,7 @@ type PosterProps = {
   layout: PosterLayout
   priceTagSize: PriceTagSize
   products: OfferProduct[]
+  format?: PosterFormat
 }
 
 const POSTER_PADDING_X = 24
@@ -38,11 +42,14 @@ export const Poster = ({
   template,
   layout,
   priceTagSize,
-  products
+  products,
+  format = DEFAULT_POSTER_FORMAT
 }: PosterProps) => {
+  const size = getPosterFormatSize(format)
+  const padding = getPosterPadding(format)
   const layoutConfig = getPosterLayout(layout)
   const columnWidth =
-    (POSTER_SIZE.width -
+    (size.width -
       POSTER_PADDING_X * 2 -
       GRID_GAP * (layoutConfig.columns - 1)) /
     layoutConfig.columns
@@ -53,12 +60,14 @@ export const Poster = ({
       className={cn(
         posterHeadingFont.variable,
         posterBodyFont.variable,
-        'relative flex shrink-0 flex-col gap-[18px] overflow-hidden bg-(--poster-primary) pt-[26px] pb-[22px] font-(family-name:--font-poster-body) text-white'
+        'relative flex shrink-0 flex-col gap-[18px] overflow-hidden bg-(--poster-primary) font-(family-name:--font-poster-body) text-white'
       )}
       style={{
         ...getPosterPalette(template),
-        width: POSTER_SIZE.width,
-        height: POSTER_SIZE.height,
+        width: size.width,
+        height: size.height,
+        paddingTop: padding.top,
+        paddingBottom: padding.bottom,
         paddingInline: POSTER_PADDING_X,
         backgroundImage:
           'repeating-linear-gradient(118deg, rgb(255 255 255 / 0.055) 0 46px, transparent 46px 96px), radial-gradient(130% 78% at 50% -6%, var(--poster-primary-light) 0%, var(--poster-primary-bright) 38%, var(--poster-primary) 70%, var(--poster-primary-deep) 100%)'

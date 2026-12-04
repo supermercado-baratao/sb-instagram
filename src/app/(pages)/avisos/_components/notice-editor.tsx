@@ -6,6 +6,7 @@ import { useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
+import { PosterFormatToggle } from '@/app/components/blocks/poster/poster-format-toggle'
 import { Button } from '@/app/components/ui/shadcn/button'
 import { Input } from '@/app/components/ui/shadcn/input'
 import { Label } from '@/app/components/ui/shadcn/label'
@@ -24,13 +25,11 @@ import {
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import {
   getNextNoticeDay,
-  isNoticeFormat,
   isNoticeTheme,
   isSameNoticeContent,
   NOTICE_MAX_DAYS,
   type NoticeContent,
   type NoticeDay,
-  noticeFormats,
   noticeThemes
 } from '@/models/notice/notice'
 import {
@@ -140,21 +139,11 @@ export const NoticeEditor = ({
               <p id={`${id}-format`} className="text-sm font-medium">
                 Formato
               </p>
-              <ToggleGroup
-                variant="outline"
-                spacing={0}
+              <PosterFormatToggle
                 aria-labelledby={`${id}-format`}
-                value={[content.format]}
-                onValueChange={([format]) => {
-                  if (isNoticeFormat(format)) update({ format })
-                }}
-              >
-                {noticeFormats.map(({ id: format, name }) => (
-                  <ToggleGroupItem key={format} value={format}>
-                    {name}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
+                value={content.format}
+                onValueChange={(format) => update({ format })}
+              />
             </div>
 
             <div className="flex flex-col gap-2">

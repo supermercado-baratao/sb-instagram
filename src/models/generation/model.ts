@@ -21,6 +21,11 @@ import { offerRenderer } from '@/infra/poster-renderer'
 import { brandModel } from '@/models/brand/model'
 import { offerModel } from '@/models/offer/model'
 import { getOfferExport } from '@/models/offer/offer-export'
+import {
+  DEFAULT_POSTER_FORMAT,
+  type PosterFormat,
+  posterFormats
+} from '@/models/poster/poster'
 import { productModel } from '@/models/product/model'
 import { radioAdModel } from '@/models/radio-ad/model'
 import { getRadioScript } from '@/models/radio-ad/radio-script'
@@ -31,6 +36,7 @@ import {
   type Generation,
   GENERATION_PDF_FILE_NAME,
   getGenerationPageFileName,
+  hasGenerationFormat,
   isGenerationPageNumber
 } from './generation'
 import {
@@ -48,7 +54,10 @@ import {
 } from './schema'
 
 export type OfferRenderer = {
-  renderPage: (pageNumber: number) => Promise<Uint8Array>
+  renderPage: (
+    pageNumber: number,
+    format: (typeof posterFormats)[number]
+  ) => Promise<Uint8Array>
   renderPdf: () => Promise<Uint8Array>
 }
 
@@ -91,10 +100,16 @@ const readFile = (
 const readPage = (
   generation: Generation,
   pageNumber: number,
+  format: PosterFormat = DEFAULT_POSTER_FORMAT,
   options: GenerationOptions = {}
 ) =>
-  isGenerationPageNumber(generation, pageNumber)
-    ? readFile(generation.id, getGenerationPageFileName(pageNumber), options)
+  isGenerationPageNumber(generation, pageNumber) &&
+  hasGenerationFormat(generation, format)
+    ? readFile(
+        generation.id,
+        getGenerationPageFileName(pageNumber, format),
+        options
+      )
     : undefined
 
 const readPdf = (generation: Generation, options: GenerationOptions = {}) =>
@@ -103,13 +118,15 @@ const readPdf = (generation: Generation, options: GenerationOptions = {}) =>
 // PNG is already compressed, so the files are only stored
 const createPagesArchive = async (
   generation: Generation,
+  format: PosterFormat = DEFAULT_POSTER_FORMAT,
   options: GenerationOptions = {}
 ) => {
+  if (!hasGenerationFormat(generation, format)) return
   const files: Record<string, Uint8Array> = {}
   for (let pageNumber = 1; pageNumber <= generation.pageCount; pageNumber++) {
-    const png = await readPage(generation, pageNumber, options)
+    const png = await readPage(generation, pageNumber, format, options)
     if (!png) return
-    files[getGenerationPageFileName(pageNumber)] = png
+    files[getGenerationPageFileName(pageNumber, format)] = png
   }
   return zipSync(files, { level: 0 })
 }
@@ -219,11 +236,13 @@ const create = async (
     // One page at a time, so a long offer doesn't open a Chromium tab per page at once
     for (const index of offer.pages.keys()) {
       const pageNumber = index + 1
-      await writeFolderFile(
-        temporary,
-        getGenerationPageFileName(pageNumber),
-        await renderer.renderPage(pageNumber)
-      )
+      for (const format of posterFormats) {
+        await writeFolderFile(
+          temporary,
+          getGenerationPageFileName(pageNumber, format.id),
+          await renderer.renderPage(pageNumber, format)
+        )
+      }
     }
     await writeFolderFile(
       temporary,
@@ -238,6 +257,7 @@ const create = async (
         // Indented, since the store opens the file to read or edit it by hand
         offerExport: JSON.stringify(getOfferExport(offer), null, 2),
         pageCount: offer.pages.length,
+        hasStories: true,
         pages: getGenerationPages(offer),
         radioScript: getRadioScript(
           offer,

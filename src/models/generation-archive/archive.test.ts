@@ -81,7 +81,8 @@ describe('getGenerationArchiveEntry', () => {
     ['paginas.pdf', { type: 'pdf' }],
     ['roteiro.md', { type: 'radio-text' }],
     ['lista.md', { type: 'radio-text' }],
-    ['pagina-12.png', { type: 'page', pageNumber: 12 }]
+    ['pagina-12.png', { type: 'page', pageNumber: 12, format: 'feed' }],
+    ['pagina-3-stories.png', { type: 'page', pageNumber: 3, format: 'story' }]
   ])('accepts %s', (name, entry) => {
     expect(getGenerationArchiveEntry(name)).toEqual(entry)
   })
@@ -91,6 +92,8 @@ describe('getGenerationArchiveEntry', () => {
     'pagina-01.png',
     'pagina-501.png',
     'pagina-1.jpg',
+    'pagina-1-story.png',
+    'pagina-stories.png',
     '../pagina-1.png',
     'geracao/pagina-1.png',
     'database.sqlite'

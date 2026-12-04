@@ -7,7 +7,6 @@ import {
   formatNoticeTime,
   getInitialNotice,
   getNextNoticeDay,
-  getNoticeSize,
   isSameNoticeContent
 } from './notice'
 
@@ -98,13 +97,6 @@ describe('getNextNoticeDay', () => {
 
   test('starts a new day when there is none', () => {
     expect(getNextNoticeDay(undefined)).toEqual(createNoticeDay())
-  })
-})
-
-describe('getNoticeSize', () => {
-  test('gives each format its size', () => {
-    expect(getNoticeSize('feed')).toEqual({ width: 1080, height: 1350 })
-    expect(getNoticeSize('story')).toEqual({ width: 1080, height: 1920 })
   })
 })
 

@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
+import { PosterFormatToggle } from '@/app/components/blocks/poster/poster-format-toggle'
 import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
 import { Field, FieldGroup, FieldLabel } from '@/app/components/ui/shadcn/field'
@@ -39,7 +40,12 @@ import {
   setProductPrice,
   setSlot
 } from '@/models/offer/offer'
-import type { Brand, PosterTemplate } from '@/models/poster/poster'
+import {
+  type Brand,
+  DEFAULT_POSTER_FORMAT,
+  type PosterFormat,
+  type PosterTemplate
+} from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
 
 import {
@@ -131,6 +137,10 @@ export const OfferEditor = ({
     offer.pages.map((_, index) => index)
   )
   const [selectedKey, setSelectedKey] = useState(0)
+  // Only for the preview: every generation renders both formats
+  const [previewFormat, setPreviewFormat] = useState<PosterFormat>(
+    DEFAULT_POSTER_FORMAT
+  )
   const [status, setStatus] = useState<Status>()
   // A photo keeps its URL when it changes, so an edited product needs a new one to reload it
   const [photoVersion, setPhotoVersion] = useState<number>()
@@ -415,8 +425,9 @@ export const OfferEditor = ({
           </div>
         </div>
         <p id="generate-description" className="text-sm text-muted-foreground">
-          Gerar oferta cria as artes, o PDF para imprimir, o roteiro do
-          comercial e a lista de produtos, e guarda tudo no histórico.
+          Gerar oferta cria as artes para o feed e para os Stories, o PDF para
+          imprimir, o roteiro do comercial e a lista de produtos, e guarda tudo
+          no histórico.
         </p>
         {dirty && (
           <p className="text-sm text-muted-foreground">
@@ -623,15 +634,28 @@ export const OfferEditor = ({
               templates={templates}
               photoVersion={photoVersion}
               selectedIndex={selectedIndex}
+              format={previewFormat}
+              onFormatChange={setPreviewFormat}
             />
           </div>
+          <PosterFormatToggle
+            aria-label="Formato da pré-visualização"
+            value={previewFormat}
+            onValueChange={setPreviewFormat}
+          />
           <PosterStage
             content={content}
             brand={brand}
             templates={templates}
             photoVersion={photoVersion}
             index={selectedIndex}
-            className="aspect-4/5 w-full max-w-xl lg:aspect-auto lg:max-w-none lg:flex-1 lg:items-start"
+            format={previewFormat}
+            className={cn(
+              'w-full lg:aspect-auto lg:max-w-none lg:flex-1 lg:items-start',
+              previewFormat === 'story'
+                ? 'aspect-9/16 max-w-sm'
+                : 'aspect-4/5 max-w-xl'
+            )}
           />
         </aside>
       </div>
