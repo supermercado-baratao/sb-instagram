@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { openEmptyOffer } from './offer-helpers'
+import { chooseGenerationAction, openEmptyOffer } from './offer-helpers'
 
 test('downloads a whole generation and imports it back as a new one', async ({
   page
@@ -16,9 +16,7 @@ test('downloads a whole generation and imports it back as a new one', async ({
 
   await page.goto('/historico')
   const downloadEvent = page.waitForEvent('download')
-  await page
-    .getByRole('link', { name: `Baixar tudo (ZIP) da oferta ${number}` })
-    .click()
+  await chooseGenerationAction(page, number, 'Baixar tudo (ZIP)')
   const download = await downloadEvent
   expect(download.suggestedFilename()).toBe(`oferta-${number}-completa.zip`)
 
@@ -68,10 +66,7 @@ test('copies the chosen pages of a generation to the end of the offer', async ({
   const number = /\d+/.exec((await ready.textContent()) ?? '')?.[0]
 
   await page.goto('/historico')
-  const trigger = page.getByRole('button', {
-    name: `Copiar artes da oferta ${number} para a oferta atual`
-  })
-  await trigger.click()
+  await chooseGenerationAction(page, number, 'Copiar para a oferta atual…')
   const dialog = page.getByRole('dialog', {
     name: `Copiar artes da oferta ${number}`
   })
@@ -83,7 +78,9 @@ test('copies the chosen pages of a generation to the end of the offer', async ({
   await expect(
     page.getByText('1 arte copiada para o fim da oferta.')
   ).toBeVisible()
-  await expect(trigger).toBeFocused()
+  await expect(
+    page.getByRole('button', { name: `Ações da oferta ${number}` })
+  ).toBeFocused()
   await page.getByRole('link', { name: 'Abrir oferta' }).click()
   const copied = page.getByRole('tab', { name: 'Arte 2' })
   await expect(copied).toBeVisible()

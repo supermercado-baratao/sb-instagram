@@ -1,38 +1,17 @@
 import {
-  Download,
-  FileArchive,
-  FileBraces,
-  ListOrdered,
-  Megaphone,
-  Printer
-} from 'lucide-react'
-
-import { buttonVariants } from '@/app/components/ui/shadcn/button'
-import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle
 } from '@/app/components/ui/shadcn/card'
-import {
-  getGenerationHref,
-  getGenerationPageHref,
-  getGenerationPagesArchiveHref
-} from '@/app/helpers/generation'
+import { getGenerationPageHref } from '@/app/helpers/generation'
 import type { Generation } from '@/models/generation/generation'
 import { formatValidUntil } from '@/models/offer/offer'
-import {
-  getRadioListMarkdown,
-  getRadioScriptMarkdown,
-  getRadioScriptWarning
-} from '@/models/radio-ad/radio-script'
 
-import { CopyPagesButton } from './copy-pages-button'
-import { DeleteGenerationButton } from './delete-generation-button'
 import { GeneratedAt } from './generated-at'
-import { RadioTextDialog } from './radio-text-dialog'
+import { GenerationActionsMenu } from './generation-actions-menu'
 
 const describePages = (pageCount: number) =>
   pageCount === 1 ? '1 arte' : `${pageCount} artes`
@@ -56,6 +35,9 @@ const GenerationCard = ({ generation }: { generation: Generation }) => {
           {describePages(generation.pageCount)}
           <GeneratedAt date={generation.createdAt} />
         </CardDescription>
+        <CardAction>
+          <GenerationActionsMenu generation={generation} />
+        </CardAction>
       </CardHeader>
       <CardContent>
         {/* The padding keeps the focus ring inside the scroll box, which would clip it */}
@@ -82,85 +64,6 @@ const GenerationCard = ({ generation }: { generation: Generation }) => {
           ))}
         </ul>
       </CardContent>
-      <CardFooter className="flex-wrap gap-2">
-        <CopyPagesButton generation={generation} />
-        <a
-          href={getGenerationPagesArchiveHref(generation, 'feed')}
-          download
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-        >
-          <Download data-icon="inline-start" aria-hidden />
-          Baixar artes (feed)
-          <span className="sr-only"> da oferta {generation.number}</span>
-        </a>
-        {generation.hasStories && (
-          <a
-            href={getGenerationPagesArchiveHref(generation, 'story')}
-            download
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            <Download data-icon="inline-start" aria-hidden />
-            Baixar artes (Stories)
-            <span className="sr-only"> da oferta {generation.number}</span>
-          </a>
-        )}
-        <a
-          href={getGenerationHref(generation, 'paginas.pdf')}
-          target="_blank"
-          rel="noopener"
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-        >
-          <Printer data-icon="inline-start" aria-hidden />
-          Imprimir artes
-          <span className="sr-only">
-            {' '}
-            da oferta {generation.number} (abre em nova aba)
-          </span>
-        </a>
-        <a
-          href={getGenerationHref(generation, 'ofertas.json')}
-          download
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-        >
-          <FileBraces data-icon="inline-start" aria-hidden />
-          Baixar dados (JSON)
-          <span className="sr-only"> da oferta {generation.number}</span>
-        </a>
-        <a
-          href={getGenerationHref(generation, 'geracao.zip')}
-          download
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-        >
-          <FileArchive data-icon="inline-start" aria-hidden />
-          Baixar tudo (ZIP)
-          <span className="sr-only"> da oferta {generation.number}</span>
-        </a>
-        {generation.radioScript && (
-          <>
-            <RadioTextDialog
-              title="Roteiro do comercial"
-              description="Os blocos salvos em Comercial, com os produtos de cada arte e os preços por extenso."
-              copiedMessage="Roteiro do comercial copiado."
-              icon={<Megaphone data-icon="inline-start" aria-hidden />}
-              generationNumber={generation.number}
-              text={getRadioScriptMarkdown(generation.radioScript)}
-              warning={getRadioScriptWarning(generation.radioScript)}
-              href={getGenerationHref(generation, 'roteiro.md')}
-            />
-            <RadioTextDialog
-              title="Lista de produtos"
-              description="Os produtos do comercial, numerados em sequência, com o texto da locução e o preço."
-              copiedMessage="Lista de produtos copiada."
-              icon={<ListOrdered data-icon="inline-start" aria-hidden />}
-              generationNumber={generation.number}
-              text={getRadioListMarkdown(generation.radioScript)}
-              warning={getRadioScriptWarning(generation.radioScript)}
-              href={getGenerationHref(generation, 'lista.md')}
-            />
-          </>
-        )}
-        <DeleteGenerationButton generation={generation} />
-      </CardFooter>
     </Card>
   )
 }

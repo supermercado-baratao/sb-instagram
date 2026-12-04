@@ -1,7 +1,6 @@
 'use client'
 
-import { Trash2 } from 'lucide-react'
-import { useRef, useState, useTransition } from 'react'
+import { type RefObject, useRef, useTransition } from 'react'
 import { toast } from 'sonner'
 
 import { deleteGenerationAction } from '@/app/(pages)/historico/actions'
@@ -13,10 +12,8 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger
+  AlertDialogTitle
 } from '@/app/components/ui/shadcn/alert-dialog'
-import { Button } from '@/app/components/ui/shadcn/button'
 import { GENERATIONS_HEADING_ID } from '@/app/helpers/generation'
 import type { Generation } from '@/models/generation/generation'
 
@@ -24,19 +21,26 @@ import type { Generation } from '@/models/generation/generation'
 const getFinalFocus = () =>
   document.querySelector<HTMLElement>(`#${GENERATIONS_HEADING_ID}`)
 
-export const DeleteGenerationButton = ({
-  generation
-}: {
+type DeleteGenerationDialogProps = {
   generation: Generation
-}) => {
-  const [open, setOpen] = useState(false)
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  finalFocus: RefObject<HTMLElement | null>
+}
+
+export const DeleteGenerationDialog = ({
+  generation,
+  open,
+  onOpenChange,
+  finalFocus
+}: DeleteGenerationDialogProps) => {
   const [deleting, startDelete] = useTransition()
   const deleted = useRef(false)
 
   const confirm = () =>
     startDelete(async () => {
       const result = await deleteGenerationAction(generation.id)
-      setOpen(false)
+      onOpenChange(false)
       toast.dismiss()
       if (result.status === 'error') {
         toast.error(result.message, { duration: Infinity })
@@ -51,17 +55,12 @@ export const DeleteGenerationButton = ({
     <AlertDialog
       open={open}
       // Closing mid-delete would suggest it was cancelled, while the card still disappears
-      onOpenChange={(next) => !deleting && setOpen(next)}
+      onOpenChange={(next) => !deleting && onOpenChange(next)}
     >
-      <AlertDialogTrigger
-        render={<Button variant="outline" size="sm" />}
-        aria-label={`Excluir a oferta ${generation.number}`}
-      >
-        <Trash2 data-icon="inline-start" aria-hidden />
-        Excluir
-      </AlertDialogTrigger>
       <AlertDialogContent
-        finalFocus={() => (deleted.current ? getFinalFocus() : true)}
+        finalFocus={() =>
+          deleted.current ? getFinalFocus() : finalFocus.current
+        }
       >
         <AlertDialogHeader>
           <AlertDialogTitle>

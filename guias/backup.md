@@ -39,7 +39,7 @@ Para conhecer o app com dados de verdade antes de cadastrar os seus, baixe o [`b
 
 Para levar uma única oferta gerada para outra instalação, sem substituir os dados dela, use a página **Histórico**:
 
-1. Na oferta, clique em **Baixar tudo (ZIP)**. O navegador baixa o arquivo `oferta-<número>-completa.zip`, com as artes, o PDF, o JSON dos dados, o roteiro e a lista de produtos.
+1. Na oferta, abra **Ações** e clique em **Baixar tudo (ZIP)**. O navegador baixa o arquivo `oferta-<número>-completa.zip`, com as artes, o PDF, o JSON dos dados, o roteiro e a lista de produtos.
 2. Na outra instalação, abra **Histórico** e clique em **Importar para o histórico**. Escolha o arquivo `.zip`.
 3. O app mostra o número da oferta no arquivo, quando ela foi gerada, quantas artes tem, a validade e o número que ela vai receber. Clique em **Importar oferta** para confirmar.
 

@@ -6,7 +6,7 @@ import { unzipSync } from 'fflate'
 import { POSTER_SIZE } from '@/constants/poster'
 import { getPosterFormatSize } from '@/models/poster/poster'
 
-import { openEmptyOffer } from './offer-helpers'
+import { chooseGenerationAction, openEmptyOffer } from './offer-helpers'
 
 // The IHDR chunk holds the width and height right after the 8-byte signature and its header
 const getPngSize = (data: Uint8Array) => {
@@ -103,7 +103,7 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
 
   await page.goto('/historico')
   const downloadEvent = page.waitForEvent('download')
-  await generation.getByRole('link', { name: 'Baixar artes (feed)' }).click()
+  await chooseGenerationAction(page, number, 'Baixar artes (feed)')
   const download = await downloadEvent
   expect(download.suggestedFilename()).toBe(`oferta-${number}-artes.zip`)
   const zip = unzipSync(await readFile(await download.path()))
@@ -112,7 +112,7 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
   expect(getPngSize(zip['pagina-1.png'])).toEqual(POSTER_SIZE)
 
   const storiesEvent = page.waitForEvent('download')
-  await generation.getByRole('link', { name: 'Baixar artes (Stories)' }).click()
+  await chooseGenerationAction(page, number, 'Baixar artes (Stories)')
   const storiesDownload = await storiesEvent
   expect(storiesDownload.suggestedFilename()).toBe(
     `oferta-${number}-artes-stories.zip`
@@ -130,7 +130,7 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
     .waitForEvent('request', (request) =>
       request.url().endsWith('/paginas.pdf')
     )
-  await generation.getByRole('link', { name: /Imprimir artes/ }).click()
+  await chooseGenerationAction(page, number, /Imprimir artes/)
   const pdfRequest = await pdfEvent
   // A downloaded response has no body to read, so the PDF is fetched again
   const response = await page.request.get(pdfRequest.url())
@@ -144,7 +144,7 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
   const jsonEvent = page.waitForEvent('download', (download) =>
     download.suggestedFilename().endsWith('.json')
   )
-  await generation.getByRole('link', { name: 'Baixar dados (JSON)' }).click()
+  await chooseGenerationAction(page, number, 'Baixar dados (JSON)')
   const jsonDownload = await jsonEvent
   const json = JSON.parse(await readFile(await jsonDownload.path(), 'utf8'))
   expect(json.pages).toEqual([
@@ -161,9 +161,7 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
     }
   ])
 
-  await generation
-    .getByRole('button', { name: `Roteiro do comercial da oferta ${number}` })
-    .click()
+  await chooseGenerationAction(page, number, 'Roteiro do comercial…')
   const scriptDialog = page.getByRole('dialog', {
     name: `Roteiro do comercial da oferta ${number}`
   })
@@ -173,10 +171,11 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
     scriptDialog.getByRole('region', { name: 'Roteiro do comercial' })
   ).toContainText(/- feijão carioca(, .+)?: sete e oitenta e nove/)
   await scriptDialog.press('Escape')
+  await expect(
+    page.getByRole('button', { name: `Ações da oferta ${number}` })
+  ).toBeFocused()
 
-  await generation
-    .getByRole('button', { name: `Excluir a oferta ${number}` })
-    .click()
+  await chooseGenerationAction(page, number, 'Excluir…')
   await page
     .getByRole('alertdialog', { name: `Excluir a oferta ${number}?` })
     .getByRole('button', { name: 'Excluir' })
