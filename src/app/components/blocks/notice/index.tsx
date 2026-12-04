@@ -7,13 +7,14 @@ import {
 } from '@/app/components/blocks/art/fonts'
 import { InstagramMark } from '@/app/components/blocks/art/instagram-mark'
 import { getPosterPalette } from '@/app/components/blocks/art/palette'
-import {
-  CHRISTMAS_TEMPLATE,
-  getNoticeSize,
-  type NoticeContent
-} from '@/models/notice/notice'
+import { CHRISTMAS_TEMPLATE, type NoticeContent } from '@/models/notice/notice'
 import { fitFontSize } from '@/models/poster/fit-font-size'
-import type { Brand, PosterTemplate } from '@/models/poster/poster'
+import {
+  type Brand,
+  getPosterFormatSize,
+  type PosterTemplate,
+  STORY_SAFE_MARGINS
+} from '@/models/poster/poster'
 
 import { ChristmasDecorations } from './_components/christmas-decorations'
 import { DayList } from './_components/day-list'
@@ -29,8 +30,6 @@ const PADDING_X = 48
 // Instagram handle
 const CONTENT_HEIGHT = 720
 
-// Instagram covers about 250 px at the top and bottom of a story with the profile and the
-// reply field, so the story keeps its content out of them
 const formatLayouts = {
   feed: {
     paddingTop: 64,
@@ -39,8 +38,8 @@ const formatLayouts = {
     oneColumnMax: 3
   },
   story: {
-    paddingTop: 230,
-    paddingBottom: 250,
+    paddingTop: STORY_SAFE_MARGINS.top,
+    paddingBottom: STORY_SAFE_MARGINS.bottom,
     maxRowHeight: 250,
     oneColumnMax: 4
   }
@@ -51,7 +50,7 @@ export const NoticePoster = ({
   template,
   content
 }: NoticePosterProps) => {
-  const size = getNoticeSize(content.format)
+  const size = getPosterFormatSize(content.format)
   const christmas = content.theme === 'christmas'
   const palette = getPosterPalette(christmas ? CHRISTMAS_TEMPLATE : template)
   const innerWidth = size.width - PADDING_X * 2

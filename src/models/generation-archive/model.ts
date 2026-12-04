@@ -18,11 +18,13 @@ import {
 import { extractZip } from '@/infra/zip'
 import {
   GENERATION_PDF_FILE_NAME,
-  getGenerationPageFileName
+  getGenerationPageFileName,
+  hasGenerationFormat
 } from '@/models/generation/generation'
 import { generationModel } from '@/models/generation/model'
 import { generationPagesSchema } from '@/models/generation/schema'
 import { storedOfferExportSchema } from '@/models/offer/schema'
+import { type PosterFormat, posterFormats } from '@/models/poster/poster'
 import {
   getRadioListMarkdown,
   getRadioScriptMarkdown
@@ -36,7 +38,7 @@ import {
   type GenerationImportPreview,
   type GenerationManifest,
   getGenerationArchiveEntry,
-  hasEveryPage,
+  hasEveryPageOfEachFormat,
   OFFER_EXPORT_FILE_NAME,
   RADIO_LIST_FILE_NAME,
   RADIO_SCRIPT_FILE_NAME
@@ -89,9 +91,14 @@ const create = async (
       getRadioListMarkdown(generation.radioScript)
     )
   }
+  const formats = posterFormats
+    .map(({ id }) => id)
+    .filter((format) => hasGenerationFormat(generation, format))
   const binaries = [
-    ...Array.from({ length: generation.pageCount }, (_, index) =>
-      getGenerationPageFileName(index + 1)
+    ...formats.flatMap((format) =>
+      Array.from({ length: generation.pageCount }, (_, index) =>
+        getGenerationPageFileName(index + 1, format)
+      )
     ),
     GENERATION_PDF_FILE_NAME
   ]
@@ -142,14 +149,21 @@ const checkFiles = async (
   names: Set<string>,
   pageCount: number
 ) => {
-  const pageNumbers = new Set<number>()
+  const pageNumbers: Record<PosterFormat, Set<number>> = {
+    feed: new Set(),
+    story: new Set()
+  }
   for (const name of names) {
     const entry = getGenerationArchiveEntry(name)
-    if (entry?.type === 'page') pageNumbers.add(entry.pageNumber)
+    if (entry?.type === 'page') pageNumbers[entry.format].add(entry.pageNumber)
   }
-  if (!hasEveryPage(pageNumbers, pageCount)) return false
-  for (const pageNumber of pageNumbers) {
-    const page = getGenerationPageFileName(pageNumber)
+  if (!hasEveryPageOfEachFormat(pageNumbers, pageCount)) return false
+  const pages = posterFormats.flatMap(({ id: format }) =>
+    [...pageNumbers[format]].map((pageNumber) =>
+      getGenerationPageFileName(pageNumber, format)
+    )
+  )
+  for (const page of pages) {
     if (!(await hasFileSignature(folder, page, PNG_SIGNATURE))) return false
   }
   return hasFileSignature(folder, GENERATION_PDF_FILE_NAME, PDF_SIGNATURE)
@@ -217,6 +231,11 @@ const importPrepared = async (
       throw asArchiveError(error)
     }
     const { manifest, offerExport } = texts
+    // prepareImport checked the Stories arts come for every page or none
+    const hasStories = await hasFolderFile(
+      folder,
+      getGenerationPageFileName(1, 'story')
+    )
     await removeFolderFile(folder, GENERATION_MANIFEST_NAME)
     await removeFolderFile(folder, OFFER_EXPORT_FILE_NAME)
     return await generationModel.record(
@@ -225,6 +244,7 @@ const importPrepared = async (
       () => ({
         offerExport,
         pageCount: manifest.pageCount,
+        hasStories,
         radioScript: manifest.radioScript,
         pages: manifest.pages ?? null,
         createdAt: new Date(manifest.createdAt)

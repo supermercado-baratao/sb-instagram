@@ -59,6 +59,34 @@ export type Page = {
   products: OfferProduct[]
 }
 
+export const posterFormats = [
+  { id: 'feed', name: 'Feed (4:5)', size: POSTER_SIZE },
+  // Stories and Reels covers fill the phone screen at 9:16
+  { id: 'story', name: 'Stories (9:16)', size: { width: 1080, height: 1920 } }
+] as const
+
+export type PosterFormat = (typeof posterFormats)[number]['id']
+
+export const DEFAULT_POSTER_FORMAT: PosterFormat = 'feed'
+
+export const isPosterFormat = (value: unknown): value is PosterFormat =>
+  posterFormats.some(({ id }) => id === value)
+
+export const getPosterFormatSize = (format: PosterFormat) =>
+  (posterFormats.find(({ id }) => id === format) ?? posterFormats[0]).size
+
+// Instagram covers about 250 px at the top and bottom of a story with the profile and the reply
+// field, so a story keeps its content out of them
+export const STORY_SAFE_MARGINS = { top: 230, bottom: 250 }
+
+// The feed keeps its own margins, so an offer art generated before #142 stays the same
+const posterPaddings: Record<PosterFormat, { top: number; bottom: number }> = {
+  feed: { top: 26, bottom: 22 },
+  story: STORY_SAFE_MARGINS
+}
+
+export const getPosterPadding = (format: PosterFormat) => posterPaddings[format]
+
 export const posterLayouts: PosterLayoutConfig[] = [
   { id: 12, columns: 4, rows: 3, scale: 0.8, orientation: 'vertical' },
   { id: 9, columns: 3, rows: 3, scale: 1, orientation: 'vertical' },

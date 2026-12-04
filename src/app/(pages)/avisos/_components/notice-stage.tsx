@@ -5,8 +5,12 @@ import { useRef } from 'react'
 
 import { NoticePoster } from '@/app/components/blocks/notice'
 import { usePosterFitScale } from '@/app/hooks/use-poster-fit-scale'
-import { getNoticeSize, type NoticeContent } from '@/models/notice/notice'
-import type { Brand, PosterTemplate } from '@/models/poster/poster'
+import type { NoticeContent } from '@/models/notice/notice'
+import {
+  type Brand,
+  getPosterFormatSize,
+  type PosterTemplate
+} from '@/models/poster/poster'
 
 type NoticeStageProps = {
   brand: Brand
@@ -22,7 +26,7 @@ export const NoticeStage = ({
   className
 }: NoticeStageProps) => {
   const stage = useRef<HTMLDivElement>(null)
-  const scale = usePosterFitScale(stage, getNoticeSize(content.format))
+  const scale = usePosterFitScale(stage, getPosterFormatSize(content.format))
 
   return (
     <div

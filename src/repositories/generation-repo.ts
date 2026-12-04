@@ -9,6 +9,7 @@ const generationColumns = {
   id: generations.id,
   number: generations.number,
   pageCount: generations.pageCount,
+  hasStories: generations.hasStories,
   validUntil: sql<
     string | null
   >`json_extract(${generations.offerExport}, '$.validUntil')`,

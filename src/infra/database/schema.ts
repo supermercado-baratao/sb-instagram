@@ -139,6 +139,8 @@ export const generations = sqliteTable(
     radioScript: text({ mode: 'json' }).$type<unknown>(),
     // Null for generations recorded before pages could be copied back to the offer (#119)
     pages: text({ mode: 'json' }).$type<unknown>(),
+    // False for generations recorded before the offer arts had a Stories version (#142)
+    hasStories: integer({ mode: 'boolean' }).notNull().default(false),
     createdAt: integer({ mode: 'timestamp_ms' })
       .notNull()
       .$defaultFn(() => new Date())

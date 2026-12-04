@@ -1,0 +1,1 @@
+ALTER TABLE `generations` ADD `hasStories` integer DEFAULT false NOT NULL;

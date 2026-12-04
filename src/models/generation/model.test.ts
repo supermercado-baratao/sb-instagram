@@ -35,8 +35,8 @@ const product: Product = {
 }
 
 const renderer: OfferRenderer = {
-  renderPage: async (pageNumber) =>
-    new TextEncoder().encode(`png ${pageNumber}`),
+  renderPage: async (pageNumber, format) =>
+    new TextEncoder().encode(`png ${pageNumber} ${format.id}`),
   renderPdf: async () => new TextEncoder().encode('pdf')
 }
 
@@ -87,18 +87,24 @@ describe('create', () => {
 
     expect(generation).toMatchObject({
       number: 1,
-      pageCount: 2
+      pageCount: 2,
+      hasStories: true
     })
     const folder = path.join(directory, String(generation?.id))
     const files = await readdir(folder)
     expect(files.toSorted((a, b) => a.localeCompare(b))).toEqual([
+      'pagina-1-stories.png',
       'pagina-1.png',
+      'pagina-2-stories.png',
       'pagina-2.png',
       'paginas.pdf'
     ])
     expect(await readFile(path.join(folder, 'pagina-2.png'), 'utf8')).toBe(
-      'png 2'
+      'png 2 feed'
     )
+    expect(
+      await readFile(path.join(folder, 'pagina-2-stories.png'), 'utf8')
+    ).toBe('png 2 story')
     const offerExport = JSON.parse(
       generationModel.findExport(database, generation.id) ?? ''
     )

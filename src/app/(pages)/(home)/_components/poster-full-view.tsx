@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
 import { useState } from 'react'
 
+import { PosterFormatToggle } from '@/app/components/blocks/poster/poster-format-toggle'
 import { Button } from '@/app/components/ui/shadcn/button'
 import {
   Dialog,
@@ -14,7 +15,11 @@ import {
   DialogTrigger
 } from '@/app/components/ui/shadcn/dialog'
 import type { OfferContent } from '@/models/offer/offer'
-import type { Brand, PosterTemplate } from '@/models/poster/poster'
+import type {
+  Brand,
+  PosterFormat,
+  PosterTemplate
+} from '@/models/poster/poster'
 
 import { PosterStage } from './poster-stage'
 
@@ -24,10 +29,13 @@ type PosterFullViewProps = {
   templates: PosterTemplate[]
   photoVersion?: number
   selectedIndex: number
+  format: PosterFormat
+  onFormatChange: (format: PosterFormat) => void
 }
 
 export const PosterFullView = ({
   selectedIndex,
+  onFormatChange,
   ...stageProps
 }: PosterFullViewProps) => {
   const [index, setIndex] = useState(selectedIndex)
@@ -44,11 +52,18 @@ export const PosterFullView = ({
         Ver em tela cheia
       </DialogTrigger>
       <DialogContent className="h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-none grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-none">
-        <DialogHeader>
-          <DialogTitle>Pré-visualização da oferta</DialogTitle>
-          <DialogDescription aria-live="polite">
-            Arte {index + 1} de {pageCount}
-          </DialogDescription>
+        <DialogHeader className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-2 pr-8">
+          <div className="flex flex-col gap-2">
+            <DialogTitle>Pré-visualização da oferta</DialogTitle>
+            <DialogDescription aria-live="polite">
+              Arte {index + 1} de {pageCount}
+            </DialogDescription>
+          </div>
+          <PosterFormatToggle
+            aria-label="Formato da pré-visualização"
+            value={stageProps.format}
+            onValueChange={onFormatChange}
+          />
         </DialogHeader>
         <PosterStage {...stageProps} index={index} />
         {pageCount > 1 && (

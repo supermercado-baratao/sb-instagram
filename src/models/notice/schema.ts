@@ -1,11 +1,8 @@
 import { z } from 'zod'
 
-import {
-  NOTICE_MAX_DAYS,
-  type NoticeContent,
-  noticeFormats,
-  noticeThemes
-} from './notice'
+import { posterFormats } from '@/models/poster/poster'
+
+import { NOTICE_MAX_DAYS, type NoticeContent, noticeThemes } from './notice'
 
 const TEXT_MAX_LENGTH = 120
 
@@ -18,7 +15,7 @@ const noticeDaySchema = z.object({
 })
 
 export const noticeContentSchema = z.object({
-  format: z.enum(noticeFormats.map(({ id }) => id)),
+  format: z.enum(posterFormats.map(({ id }) => id)),
   theme: z.enum(noticeThemes.map(({ id }) => id)),
   templateId: z.string().max(TEXT_MAX_LENGTH),
   title: z.string().max(TEXT_MAX_LENGTH),

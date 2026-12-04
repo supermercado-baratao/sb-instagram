@@ -282,6 +282,7 @@ test('independent-generations keeps every generation and its id sequence', async
         pageCount: 1,
         radioScript: null,
         pages: null,
+        hasStories: 0,
         createdAt: 100
       },
       {
@@ -291,6 +292,7 @@ test('independent-generations keeps every generation and its id sequence', async
         pageCount: 2,
         radioScript: '{"version":2}',
         pages: null,
+        hasStories: 0,
         createdAt: 200
       }
     ]

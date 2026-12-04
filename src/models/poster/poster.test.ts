@@ -5,12 +5,15 @@ import { POSTER_SIZE } from '@/constants/poster'
 import {
   getPageTemplate,
   getPosterFitScale,
+  getPosterFormatSize,
   getPosterLayout,
+  getPosterPadding,
   getVisibleProducts,
   isHiddenField,
   isPosterLayout,
   type OfferProduct,
   PAGE_PRODUCT_COUNT,
+  type PosterFormat,
   type PosterLayout,
   type PosterTemplate,
   resolvePosterField,
@@ -145,5 +148,35 @@ describe('getPosterFitScale', () => {
         { width: 1080, height: 1920 }
       )
     ).toBe(0.5)
+  })
+})
+
+const getContentHeight = (format: PosterFormat) => {
+  const { top, bottom } = getPosterPadding(format)
+  return getPosterFormatSize(format).height - top - bottom
+}
+
+describe('getPosterPadding', () => {
+  test('keeps the feed margins of the arts generated before Stories', () => {
+    expect(getPosterPadding('feed')).toEqual({ top: 26, bottom: 22 })
+  })
+
+  test('keeps the story content out of what Instagram covers', () => {
+    const { top, bottom } = getPosterPadding('story')
+    expect(top).toBeGreaterThanOrEqual(230)
+    expect(bottom).toBeGreaterThanOrEqual(250)
+  })
+
+  test('leaves the story at least the room of the feed', () => {
+    expect(getContentHeight('story')).toBeGreaterThanOrEqual(
+      getContentHeight('feed')
+    )
+  })
+})
+
+describe('getPosterFormatSize', () => {
+  test('gives each format its size', () => {
+    expect(getPosterFormatSize('feed')).toEqual(POSTER_SIZE)
+    expect(getPosterFormatSize('story')).toEqual({ width: 1080, height: 1920 })
   })
 })

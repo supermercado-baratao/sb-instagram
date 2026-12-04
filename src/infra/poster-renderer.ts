@@ -82,7 +82,10 @@ const renderPosterPdf = async (path: string) => {
 }
 
 export const offerRenderer = {
-  renderPage: (pageNumber: number) =>
-    renderPosterPng(`/ofertas/render/${pageNumber}`),
+  renderPage: (pageNumber: number, format: { id: string; size: PosterSize }) =>
+    renderPosterPng(
+      `/ofertas/render/${pageNumber}?formato=${format.id}`,
+      format.size
+    ),
   renderPdf: () => renderPosterPdf('/ofertas/impressao')
 }

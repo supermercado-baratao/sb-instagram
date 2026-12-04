@@ -18,7 +18,8 @@ import {
 } from '@/app/components/ui/shadcn/card'
 import {
   getGenerationHref,
-  getGenerationPageHref
+  getGenerationPageHref,
+  getGenerationPagesArchiveHref
 } from '@/app/helpers/generation'
 import type { Generation } from '@/models/generation/generation'
 import { formatValidUntil } from '@/models/offer/offer'
@@ -84,14 +85,25 @@ const GenerationCard = ({ generation }: { generation: Generation }) => {
       <CardFooter className="flex-wrap gap-2">
         <CopyPagesButton generation={generation} />
         <a
-          href={getGenerationHref(generation, 'paginas.zip')}
+          href={getGenerationPagesArchiveHref(generation, 'feed')}
           download
           className={buttonVariants({ variant: 'outline', size: 'sm' })}
         >
           <Download data-icon="inline-start" aria-hidden />
-          Baixar artes
+          Baixar artes (feed)
           <span className="sr-only"> da oferta {generation.number}</span>
         </a>
+        {generation.hasStories && (
+          <a
+            href={getGenerationPagesArchiveHref(generation, 'story')}
+            download
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            <Download data-icon="inline-start" aria-hidden />
+            Baixar artes (Stories)
+            <span className="sr-only"> da oferta {generation.number}</span>
+          </a>
+        )}
         <a
           href={getGenerationHref(generation, 'paginas.pdf')}
           target="_blank"

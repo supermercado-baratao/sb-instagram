@@ -4,8 +4,15 @@ import { expect, test } from '@playwright/test'
 import { unzipSync } from 'fflate'
 
 import { POSTER_SIZE } from '@/constants/poster'
+import { getPosterFormatSize } from '@/models/poster/poster'
 
 import { openEmptyOffer } from './offer-helpers'
+
+// The IHDR chunk holds the width and height right after the 8-byte signature and its header
+const getPngSize = (data: Uint8Array) => {
+  const png = Buffer.from(data)
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
+}
 
 test('fills an offer page, saves it, generates it and keeps the generation when a product changes', async ({
   page
@@ -96,15 +103,25 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
 
   await page.goto('/historico')
   const downloadEvent = page.waitForEvent('download')
-  await generation.getByRole('link', { name: 'Baixar artes' }).click()
+  await generation.getByRole('link', { name: 'Baixar artes (feed)' }).click()
   const download = await downloadEvent
+  expect(download.suggestedFilename()).toBe(`oferta-${number}-artes.zip`)
   const zip = unzipSync(await readFile(await download.path()))
 
   expect(Object.keys(zip)).toEqual(['pagina-1.png'])
-  const png = Buffer.from(zip['pagina-1.png'])
-  // The IHDR chunk holds the width and height right after the 8-byte signature and its header
-  expect({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }).toEqual(
-    POSTER_SIZE
+  expect(getPngSize(zip['pagina-1.png'])).toEqual(POSTER_SIZE)
+
+  const storiesEvent = page.waitForEvent('download')
+  await generation.getByRole('link', { name: 'Baixar artes (Stories)' }).click()
+  const storiesDownload = await storiesEvent
+  expect(storiesDownload.suggestedFilename()).toBe(
+    `oferta-${number}-artes-stories.zip`
+  )
+  const storiesZip = unzipSync(await readFile(await storiesDownload.path()))
+
+  expect(Object.keys(storiesZip)).toEqual(['pagina-1-stories.png'])
+  expect(getPngSize(storiesZip['pagina-1-stories.png'])).toEqual(
+    getPosterFormatSize('story')
   )
 
   // Headless Chromium downloads a PDF instead of showing it, so the popup never settles on its URL

@@ -171,6 +171,12 @@ Se você diminuir a quantidade de **Produtos na arte**, os produtos que não cab
 
 **Ver em tela cheia**, acima da pré-visualização, mostra a arte grande, com botões para passar pelas artes, inclusive com o que ainda não foi salvo.
 
+### Feed e Stories
+
+Acima da pré-visualização, e também na tela cheia, escolha **Feed (4:5)** ou **Stories (9:16)** para ver como a arte fica em cada formato. Nos Stories, a arte é a mesma, mais alta, e deixa livres o topo e o pé, onde o Instagram mostra o perfil e o campo de resposta. A escolha serve só para ver: **Gerar oferta** sempre cria os dois formatos.
+
+![Arte em tela cheia no formato Stories, com o seletor Feed e Stories no topo](./imagens/uso/oferta-stories.png)
+
 ![Arte em tela cheia](./imagens/uso/oferta-tela-cheia.png)
 
 ### Salvar
@@ -183,7 +189,7 @@ Salvou por engano, ou limpou o que não devia? **Voltar à versão anterior** de
 
 ## 4. Gerar oferta
 
-Com a oferta salva, clique em **Gerar oferta**. O app cria as artes em PNG, o PDF para imprimir, o roteiro do comercial e a lista de produtos, e guarda tudo no **Histórico**. Isso pode levar alguns segundos.
+Com a oferta salva, clique em **Gerar oferta**. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro do comercial e a lista de produtos, e guarda tudo no **Histórico**. Isso pode levar alguns segundos.
 
 ![Aviso Oferta 2 gerada com o link Ver no histórico](./imagens/uso/gerar-oferta-aviso.png)
 
@@ -197,7 +203,8 @@ Cada oferta gerada fica guardada no **Histórico**, numerada e com a validade, e
 
 Cada oferta tem:
 
-- **Baixar artes:** um `.zip` com as artes em PNG, prontas para postar no Instagram.
+- **Baixar artes (feed):** um `.zip` com as artes em PNG, prontas para postar no feed do Instagram.
+- **Baixar artes (Stories):** as mesmas artes no formato dos Stories. Uma oferta gerada antes desta versão do app tem só as do feed.
 - **Imprimir artes:** abre o PDF, com uma arte por folha A4, para imprimir pelo navegador.
 - **Roteiro do comercial** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava o comercial.
 - **Baixar dados (JSON):** os dados da oferta, para quem monta o anúncio fora do app.
