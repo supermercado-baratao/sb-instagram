@@ -4,9 +4,9 @@ import {
   posterBodyFont,
   posterCharWidth,
   posterHeadingFont
-} from '@/app/components/blocks/poster/_components/fonts'
-import { InstagramMark } from '@/app/components/blocks/poster/_components/instagram-mark'
-import { getPosterPalette } from '@/app/components/blocks/poster/_components/palette'
+} from '@/app/components/blocks/art/fonts'
+import { InstagramMark } from '@/app/components/blocks/art/instagram-mark'
+import { getPosterPalette } from '@/app/components/blocks/art/palette'
 import {
   CHRISTMAS_TEMPLATE,
   getNoticeSize,

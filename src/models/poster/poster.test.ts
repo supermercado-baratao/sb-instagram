@@ -137,4 +137,13 @@ describe('getPosterFitScale', () => {
   test('returns 0 for an area not measured yet', () => {
     expect(getPosterFitScale({ width: 0, height: 0 })).toBe(0)
   })
+
+  test('fits an art of another size', () => {
+    expect(
+      getPosterFitScale(
+        { width: 1080, height: 960 },
+        { width: 1080, height: 1920 }
+      )
+    ).toBe(0.5)
+  })
 })

@@ -1,9 +1,10 @@
 'use client'
 
 import { cn } from 'cn'
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 
 import { NoticePoster } from '@/app/components/blocks/notice'
+import { usePosterFitScale } from '@/app/hooks/use-poster-fit-scale'
 import { getNoticeSize, type NoticeContent } from '@/models/notice/notice'
 import type { Brand, PosterTemplate } from '@/models/poster/poster'
 
@@ -21,25 +22,7 @@ export const NoticeStage = ({
   className
 }: NoticeStageProps) => {
   const stage = useRef<HTMLDivElement>(null)
-  const [box, setBox] = useState<{ width: number; height: number }>()
-  const size = getNoticeSize(content.format)
-
-  useEffect(() => {
-    const element = stage.current
-    if (!element) return
-    const observer = new ResizeObserver(([entry]) => {
-      setBox({
-        width: entry.contentRect.width,
-        height: entry.contentRect.height
-      })
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-
-  const scale = box
-    ? Math.min(1, box.width / size.width, box.height / size.height)
-    : 0
+  const scale = usePosterFitScale(stage, getNoticeSize(content.format))
 
   return (
     <div
