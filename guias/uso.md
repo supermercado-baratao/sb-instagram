@@ -17,14 +17,16 @@ No fim, cada arte sai assim, pronta para postar:
 5. [Histórico](#5-histórico)
 6. [Comercial](#6-comercial)
 7. [A oferta da semana seguinte](#7-a-oferta-da-semana-seguinte)
-8. [Configurações](#configurações)
-9. [Dicas](#dicas)
+8. [Avisos de funcionamento](#8-avisos-de-funcionamento)
+9. [Configurações](#configurações)
+10. [Dicas](#dicas)
 
 ## O menu
 
 O menu no topo segue a ordem do trabalho da semana:
 
 - **Oferta:** monta as artes da oferta atual.
+- **Avisos:** uma arte com os horários da loja em feriados e datas especiais.
 - **Comercial:** o roteiro do comercial e como a voz fala cada produto.
 - **Produtos:** o cadastro dos produtos do mercado.
 - **Histórico:** as ofertas já geradas, com as artes, o PDF e os textos.
@@ -252,6 +254,23 @@ A janela de confirmação diz quantas artes e produtos são afetados. Nada muda 
 Para reaproveitar uma arte de uma semana anterior (a do açougue, por exemplo), use **Copiar artes** no **Histórico**. Marque as artes que quer e confirme: elas entram no fim da oferta atual, com os produtos e os preços. Um produto que a oferta atual já tem mantém o preço de lá.
 
 ![Janela Copiar artes com a arte 3 marcada](./imagens/uso/historico-copiar-artes.png)
+
+## 8. Avisos de funcionamento
+
+Em feriados e datas especiais (Natal, Ano Novo, Carnaval, inventário), a tela **Avisos** monta a arte que conta como a loja vai funcionar, com o logo, o slogan e o Instagram do mercado. À direita, a **Pré-visualização** mostra a arte enquanto você preenche.
+
+![Tela de avisos com o formulário à esquerda e a arte de Natal à direita](./imagens/uso/avisos.png)
+
+- **Formato:** **Feed (4:5)**, para o feed do Instagram, ou **Stories (9:16)**, que ocupa a tela do celular. Nos Stories, a arte deixa livres o topo e o pé, onde o Instagram mostra o perfil e o campo de resposta.
+- **Tema:** **Cores da loja** usa um dos modelos de cores da [marca](#marca) (escolha em **Modelo**, quando houver mais de um); **Natal** tem cores e enfeites próprios.
+- **Título** e **Mensagem final (opcional)**, como "Funcionamento no Natal" e "Boas festas!".
+- **Dias:** de 1 a 6, cada um com a data, um nome opcional ("Véspera de Natal"; sem nome, a arte mostra o dia da semana) e **Aberto**, com o horário, ou **Fechado**. **Adicionar dia** repete o último dia na data seguinte.
+
+Clique em **Baixar imagem** para baixar o PNG, pronto para postar. Para ter a arte nos dois formatos, baixe uma vez em cada.
+
+![Arte de aviso nos Stories, com o tema das cores da loja](./imagens/uso/avisos-stories.png)
+
+O aviso ainda não fica salvo: recarregar a página ou sair dela perde o que foi digitado, então baixe a imagem antes. Se você mudou o aviso depois de baixar a imagem, o app pergunta antes de sair. Ele também não entra no **Histórico**.
 
 ## Configurações
 

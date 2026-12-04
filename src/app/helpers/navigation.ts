@@ -1,4 +1,5 @@
 export const OFFER_PATH = '/'
+export const NOTICES_PATH = '/avisos'
 export const RADIO_AD_PATH = '/comercial'
 export const PRODUCTS_PATH = '/produtos'
 export const BRAND_SETTINGS_PATH = '/configuracoes'

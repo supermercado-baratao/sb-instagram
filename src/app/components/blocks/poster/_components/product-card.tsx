@@ -1,5 +1,6 @@
 import { ImageOff } from 'lucide-react'
 
+import { posterCharWidth } from '@/app/components/blocks/art/fonts'
 import { fitFontSize } from '@/models/poster/fit-font-size'
 import {
   type OfferProduct,
@@ -8,7 +9,6 @@ import {
   resolvePosterField
 } from '@/models/poster/poster'
 
-import { posterCharWidth } from './fonts'
 import { posterPlaceholders } from './placeholders'
 import { PriceTag } from './price-tag'
 

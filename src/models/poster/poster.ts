@@ -111,13 +111,12 @@ export const isHiddenField = (value: string) =>
   value.trim() === HIDDEN_FIELD_MARKER
 
 // Never above 1, since an enlarged poster would show blurrier photos than the PNG
-export const getPosterFitScale = ({
-  width,
-  height
-}: {
-  width: number
-  height: number
-}) => Math.min(1, width / POSTER_SIZE.width, height / POSTER_SIZE.height)
+type Size = { width: number; height: number }
+
+export const getPosterFitScale = (
+  { width, height }: Size,
+  size: Size = POSTER_SIZE
+) => Math.min(1, width / size.width, height / size.height)
 
 // Returns null when the field is hidden, so the poster drops the whole line
 export const resolvePosterField = (value: string, placeholder: string) =>
