@@ -208,3 +208,15 @@ export const radioScriptTemplate = sqliteTable(
   },
   (table) => [check('radio_script_template_single_row', sql`${table.id} = 1`)]
 )
+
+// One notice per instance, like the brand. It is read and written whole, so it stays as the JSON
+// the editor holds
+export const notice = sqliteTable(
+  'notice',
+  {
+    id: integer().primaryKey(),
+    content: text({ mode: 'json' }).$type<unknown>().notNull(),
+    updatedAt: integer({ mode: 'timestamp_ms' }).notNull()
+  },
+  (table) => [check('notice_single_row', sql`${table.id} = 1`)]
+)

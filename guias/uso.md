@@ -277,7 +277,7 @@ Clique em **Baixar imagem** para baixar o PNG, pronto para postar. Para ter a ar
 
 ![Arte de aviso nos Stories, com o tema das cores da loja](./imagens/uso/avisos-stories.png)
 
-O aviso ainda não fica salvo: recarregar a página ou sair dela perde o que foi digitado, então baixe a imagem antes. Se você mudou o aviso depois de baixar a imagem, o app pergunta antes de sair. Ele também não entra no **Histórico**.
+Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima vez, a tela abre com ele, pronto para mudar as datas do feriado seguinte. **Baixar imagem** não salva, e o app pergunta antes de sair quando há alterações não salvas. O mercado guarda um aviso só, que entra no backup, mas não no **Histórico**.
 
 ## Configurações
 

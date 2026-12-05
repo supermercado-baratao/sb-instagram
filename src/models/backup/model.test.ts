@@ -21,6 +21,8 @@ import { migrationsFolder } from '@/infra/database/file'
 import { relations } from '@/infra/database/relations'
 import { brand, generations, products } from '@/infra/database/schema'
 import { AppError } from '@/infra/errors'
+import { noticeModel } from '@/models/notice/model'
+import { getInitialNotice } from '@/models/notice/notice'
 
 import { createBackupManifest } from './backup'
 import { backupModel } from './model'
@@ -104,6 +106,8 @@ describe('backup', () => {
         description: 'Arroz'
       })
       .run()
+    const notice = { ...getInitialNotice(2026), templateId: 'principal' }
+    noticeModel.save(source.database, notice)
     await mkdir(path.join(source.dataDirectory, 'photos'))
     await writeFile(
       path.join(source.dataDirectory, 'photos', '7891000100103.png'),
@@ -150,6 +154,7 @@ describe('backup', () => {
     })
 
     expect(backupModel.summarize(target.database)).toEqual(prepared.summary)
+    expect(noticeModel.findCurrent(target.database)).toEqual(notice)
     const [generation] = target.database.select().from(generations).all()
     expect(generation.id).toBe(3)
     expect(

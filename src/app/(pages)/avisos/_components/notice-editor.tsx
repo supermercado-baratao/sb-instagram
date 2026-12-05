@@ -1,8 +1,8 @@
 'use client'
 
 import { Select as SelectPrimitive } from '@base-ui/react/select'
-import { Download, Plus, Trash2 } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { Download, Plus, Save, Trash2 } from 'lucide-react'
+import { type FormEvent, useId, useRef, useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
@@ -38,6 +38,7 @@ import {
   type PosterTemplate
 } from '@/models/poster/poster'
 
+import { saveNoticeAction } from './actions'
 import { NoticeStage } from './notice-stage'
 
 type NoticeEditorProps = {
@@ -72,9 +73,9 @@ export const NoticeEditor = ({
   const [content, setContent] = useState(initialContent)
   const [downloading, setDownloading] = useState(false)
   const [status, setStatus] = useState('')
-  // The notice isn't saved (#138), so what the store keeps is the last image it downloaded
-  const [downloadedContent, setDownloadedContent] = useState(initialContent)
-  useUnsavedChangesWarning(!isSameNoticeContent(content, downloadedContent))
+  const [savedContent, setSavedContent] = useState(initialContent)
+  const [saving, startSave] = useTransition()
+  useUnsavedChangesWarning(!isSameNoticeContent(content, savedContent))
   const addDayButton = useRef<HTMLButtonElement>(null)
   const template = getPageTemplate(templates, content.templateId)
 
@@ -108,14 +109,26 @@ export const NoticeEditor = ({
     addDayButton.current?.focus()
   }
 
-  const download = async () => {
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     const requested = content
+    startSave(async () => {
+      const result = await saveNoticeAction(requested)
+      if (result.status === 'error') {
+        // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
+        toast.error(result.message, { duration: Infinity })
+        return
+      }
+      setSavedContent(result.content)
+      toast.success('Aviso salvo.')
+    })
+  }
+
+  const download = async () => {
     setDownloading(true)
-    const downloaded = await downloadPng(requested)
+    const downloaded = await downloadPng(content)
     setDownloading(false)
-    if (downloaded) {
-      setDownloadedContent(requested)
-    } else {
+    if (!downloaded) {
       toast.error('Não foi possível gerar a imagem. Tente de novo.', {
         duration: Infinity
       })
@@ -127,13 +140,12 @@ export const NoticeEditor = ({
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Avisos</h1>
         <p className="text-muted-foreground">
-          Uma arte com os horários da loja em feriados e datas especiais. O que
-          você digita aqui não fica salvo: baixe a imagem antes de sair.
+          Uma arte com os horários da loja em feriados e datas especiais.
         </p>
       </header>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_min(40vw,calc((100dvh-6rem)*0.8))]">
-        <div className="flex min-w-0 flex-col gap-8">
+        <form onSubmit={save} className="flex min-w-0 flex-col gap-8">
           <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
             <div className="flex flex-col gap-2">
               <p id={`${id}-format`} className="text-sm font-medium">
@@ -346,7 +358,24 @@ export const NoticeEditor = ({
               </p>
             </div>
           </section>
-        </div>
+
+          <div className="flex border-t border-border pt-6">
+            <Button
+              type="submit"
+              size="lg"
+              disabled={saving}
+              focusableWhenDisabled
+              className="sm:ml-auto"
+            >
+              {saving ? (
+                <Spinner data-icon="inline-start" aria-hidden />
+              ) : (
+                <Save data-icon="inline-start" aria-hidden />
+              )}
+              {saving ? 'Salvando…' : 'Salvar'}
+            </Button>
+          </div>
+        </form>
 
         <aside
           aria-labelledby={`${id}-preview`}

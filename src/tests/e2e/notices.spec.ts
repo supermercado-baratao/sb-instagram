@@ -14,7 +14,9 @@ const downloadPng = async (page: Page) => {
   }
 }
 
-test('fills a notice and downloads it in both formats', async ({ page }) => {
+test('fills, saves and downloads a notice in both formats', async ({
+  page
+}) => {
   // Each PNG is rendered by the poster renderer's Chromium on a cold `next dev` (#35)
   test.slow()
   await page.goto('/')
@@ -25,23 +27,30 @@ test('fills a notice and downloads it in both formats', async ({ page }) => {
   await expect(page).toHaveURL('/avisos')
   await expect(page).toHaveTitle('Avisos · SB Instagram')
 
-  await page.getByLabel('Título').fill('Funcionamento no Ano Novo')
+  // The notice is saved, so a reused server opens the one a previous run left
+  const title = `Funcionamento no Ano Novo ${Date.now()}`
+  await page.getByLabel('Título').fill(title)
   await page.getByLabel('Mensagem final (opcional)').fill('Feliz 2027!')
   const days = page.getByRole('list').filter({
     has: page.getByRole('listitem', { name: 'Dia 1' })
   })
+  while ((await days.getByRole('listitem').count()) > 2) {
+    await page.getByRole('button', { name: 'Remover dia 3' }).click()
+  }
+  await days
+    .getByRole('listitem', { name: 'Dia 2' })
+    .getByLabel('Data')
+    .fill('2026-12-25')
   await page.getByRole('button', { name: 'Adicionar dia' }).click()
   const third = days.getByRole('listitem', { name: 'Dia 3' })
-  await expect(third.getByLabel('Data')).toHaveValue(/^\d{4}-12-26$/)
+  await expect(third.getByLabel('Data')).toHaveValue('2026-12-26')
   await third.getByLabel('Data').fill('2027-01-01')
   await third.getByLabel('Nome (opcional)').fill('Ano Novo')
   await third.getByRole('button', { name: 'Fechado' }).click()
   await expect(third.getByLabel('Das')).toHaveCount(0)
 
   const preview = page.getByRole('complementary', { name: 'Pré-visualização' })
-  const art = preview.getByRole('article', {
-    name: 'Funcionamento no Ano Novo'
-  })
+  const art = preview.getByRole('article', { name: title })
   await expect(art.getByText('Ano Novo', { exact: true })).toBeVisible()
   await expect(art.getByText('Feliz 2027!')).toBeVisible()
 
@@ -63,7 +72,20 @@ test('fills a notice and downloads it in both formats', async ({ page }) => {
     size: { width: 1080, height: 1920 }
   })
 
-  // What was downloaded is what the store keeps, so leaving now asks nothing
+  // Downloading doesn't save, so leaving still asks
+  await nav.getByRole('link', { name: 'Comercial' }).click()
+  await leave.getByRole('button', { name: 'Continuar editando' }).click()
+
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await expect(page.getByText('Aviso salvo.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Título')).toHaveValue(title)
+  await expect(
+    page.getByRole('button', { name: 'Stories (9:16)' })
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(third.getByLabel('Nome (opcional)')).toHaveValue('Ano Novo')
+  await expect(third.getByLabel('Das')).toHaveCount(0)
+
   await nav.getByRole('link', { name: 'Comercial' }).click()
   await expect(page).toHaveURL('/comercial')
   await expect(leave).toBeHidden()
