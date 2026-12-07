@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { getInitialNotice } from './notice'
 import { parseNoticeContent } from './schema'
 
-const notice = { ...getInitialNotice(2026), templateId: 'padrao' }
+const notice = { ...getInitialNotice('2026-12-01'), templateId: 'padrao' }
 
 describe('parseNoticeContent', () => {
   test('reads a notice sent as JSON', () => {
@@ -21,7 +21,7 @@ describe('parseNoticeContent', () => {
       parseNoticeContent(JSON.stringify({ ...notice, format: 'square' }))
     ).toBeUndefined()
     expect(
-      parseNoticeContent(JSON.stringify({ ...notice, theme: 'carnival' }))
+      parseNoticeContent(JSON.stringify({ ...notice, theme: 'halloween' }))
     ).toBeUndefined()
   })
 

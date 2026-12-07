@@ -106,7 +106,10 @@ describe('backup', () => {
         description: 'Arroz'
       })
       .run()
-    const notice = { ...getInitialNotice(2026), templateId: 'principal' }
+    const notice = {
+      ...getInitialNotice('2026-12-01'),
+      templateId: 'principal'
+    }
     noticeModel.save(source.database, notice)
     await mkdir(path.join(source.dataDirectory, 'photos'))
     await writeFile(

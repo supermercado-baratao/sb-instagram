@@ -7,7 +7,7 @@ import {
 } from '@/app/components/blocks/art/fonts'
 import { InstagramMark } from '@/app/components/blocks/art/instagram-mark'
 import { getPosterPalette } from '@/app/components/blocks/art/palette'
-import { CHRISTMAS_TEMPLATE, type NoticeContent } from '@/models/notice/notice'
+import { getNoticeTemplate, type NoticeContent } from '@/models/notice/notice'
 import { fitFontSize } from '@/models/poster/fit-font-size'
 import {
   type Brand,
@@ -16,8 +16,11 @@ import {
   STORY_SAFE_MARGINS
 } from '@/models/poster/poster'
 
-import { ChristmasDecorations } from './_components/christmas-decorations'
 import { DayList } from './_components/day-list'
+import {
+  getThemeBackground,
+  ThemeDecorations
+} from './_components/theme-decorations'
 
 type NoticePosterProps = {
   brand: Brand
@@ -51,8 +54,7 @@ export const NoticePoster = ({
   content
 }: NoticePosterProps) => {
   const size = getPosterFormatSize(content.format)
-  const christmas = content.theme === 'christmas'
-  const palette = getPosterPalette(christmas ? CHRISTMAS_TEMPLATE : template)
+  const palette = getPosterPalette(getNoticeTemplate(content.theme, template))
   const innerWidth = size.width - PADDING_X * 2
 
   const layout = formatLayouts[content.format]
@@ -92,25 +94,14 @@ export const NoticePoster = ({
         paddingInline: PADDING_X,
         paddingTop: layout.paddingTop,
         paddingBottom: layout.paddingBottom,
-        backgroundImage: christmas
-          ? 'radial-gradient(120% 70% at 50% 0%, var(--poster-primary-bright) 0%, var(--poster-primary) 55%, var(--poster-primary-deep) 100%)'
-          : 'repeating-linear-gradient(118deg, rgb(255 255 255 / 0.055) 0 46px, transparent 46px 96px), radial-gradient(130% 78% at 50% -6%, var(--poster-primary-light) 0%, var(--poster-primary-bright) 38%, var(--poster-primary) 70%, var(--poster-primary-deep) 100%)'
+        backgroundImage: getThemeBackground(content.theme)
       }}
     >
-      {christmas ? (
-        <ChristmasDecorations width={size.width} height={size.height} />
-      ) : (
-        <>
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-45 -left-35 size-[620px] rounded-full bg-radial from-(--poster-accent-glow) to-transparent to-68%"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-30 -right-40 size-[520px] rounded-full bg-radial from-white/20 to-transparent to-70%"
-          />
-        </>
-      )}
+      <ThemeDecorations
+        theme={content.theme}
+        width={size.width}
+        height={size.height}
+      />
 
       <header className="relative mx-auto flex w-105 flex-col items-center justify-center gap-2 rounded-[26px] border-2 border-white/25 bg-(--poster-primary-deep)/60 px-4 pt-4 pb-3.5 shadow-[0_8px_24px_var(--poster-shadow)]">
         {brand.logo ? (

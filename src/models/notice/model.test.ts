@@ -18,7 +18,7 @@ const setup = () => {
 }
 
 const NOTICE: NoticeContent = {
-  ...getInitialNotice(2026),
+  ...getInitialNotice('2026-12-01'),
   format: 'story',
   theme: 'store',
   templateId: 'principal',

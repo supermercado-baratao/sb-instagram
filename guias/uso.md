@@ -269,7 +269,7 @@ Em feriados e datas especiais (Natal, Ano Novo, Carnaval, inventário), a tela *
 ![Tela de avisos com o formulário à esquerda e a arte de Natal à direita](./imagens/uso/avisos.png)
 
 - **Formato:** **Feed (4:5)**, para o feed do Instagram, ou **Stories (9:16)**, que ocupa a tela do celular. Nos Stories, a arte deixa livres o topo e o pé, onde o Instagram mostra o perfil e o campo de resposta.
-- **Tema:** **Cores da loja** usa um dos modelos de cores da [marca](#marca) (escolha em **Modelo**, quando houver mais de um); **Natal** tem cores e enfeites próprios.
+- **Tema:** **Cores da loja** usa um dos modelos de cores da [marca](#marca) (escolha em **Modelo**, quando houver mais de um). **Feriado**, **Ano Novo**, **Carnaval**, **Páscoa**, **São João** e **Natal** têm cores e enfeites próprios e já preenchem título, mensagem e dias com as próximas datas: o Carnaval e a Páscoa mudam de data a cada ano, e o Feriado traz o próximo feriado nacional. Confira o horário de cada dia antes de baixar. Depois que você muda o aviso, trocar de tema muda só as cores e os enfeites, sem apagar o que você escreveu. Um aviso novo já abre no tema da próxima data.
 - **Título** e **Mensagem final (opcional)**, como "Funcionamento no Natal" e "Boas festas!".
 - **Dias:** de 1 a 6, cada um com a data, um nome opcional ("Véspera de Natal"; sem nome, a arte mostra o dia da semana) e **Aberto**, com o horário, ou **Fechado**. **Adicionar dia** repete o último dia na data seguinte.
 

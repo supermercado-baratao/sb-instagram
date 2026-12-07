@@ -23,7 +23,9 @@ import {
   ToggleGroupItem
 } from '@/app/components/ui/shadcn/toggle-group'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
+import { toLocalIsoDate } from '@/models/notice/dates'
 import {
+  applyNoticeTheme,
   getNextNoticeDay,
   isNoticeTheme,
   isSameNoticeContent,
@@ -158,26 +160,35 @@ export const NoticeEditor = ({
               />
             </div>
 
-            <div className="flex flex-col gap-2">
-              <p id={`${id}-theme`} className="text-sm font-medium">
-                Tema
-              </p>
-              <ToggleGroup
-                variant="outline"
-                spacing={0}
-                aria-labelledby={`${id}-theme`}
-                value={[content.theme]}
-                onValueChange={([theme]) => {
-                  if (isNoticeTheme(theme)) update({ theme })
-                }}
-              >
-                {noticeThemes.map(({ id: theme, name }) => (
-                  <ToggleGroupItem key={theme} value={theme}>
-                    {name}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
+            <Select
+              items={noticeThemes.map(({ id: value, name }) => ({
+                value,
+                label: name
+              }))}
+              value={content.theme}
+              onValueChange={(theme) => {
+                if (!isNoticeTheme(theme)) return
+                setContent((current) =>
+                  applyNoticeTheme(current, theme, toLocalIsoDate(new Date()))
+                )
+              }}
+            >
+              <div className="flex flex-col gap-2">
+                <SelectPrimitive.Label className="w-fit text-sm font-medium">
+                  Tema
+                </SelectPrimitive.Label>
+                <SelectTrigger className="min-w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {noticeThemes.map(({ id: value, name }) => (
+                    <SelectItem key={value} value={value}>
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </div>
+            </Select>
 
             {content.theme === 'store' && templates.length > 1 && (
               <Select

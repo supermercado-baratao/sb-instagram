@@ -5,6 +5,7 @@ import { AppLayout } from '@/app/components/layouts/app'
 import { getPosterBrand } from '@/app/helpers/brand-poster'
 import { requireBrandSettings } from '@/entry/brand'
 import { database } from '@/infra/database/client'
+import { toLocalIsoDate } from '@/models/notice/dates'
 import { noticeModel } from '@/models/notice/model'
 import { getInitialNotice } from '@/models/notice/notice'
 
@@ -24,7 +25,7 @@ const NoticesPage = async () => {
           templates={templates}
           initialContent={
             noticeModel.findCurrent(database) ?? {
-              ...getInitialNotice(new Date().getFullYear()),
+              ...getInitialNotice(toLocalIsoDate(new Date())),
               templateId: templates[0]?.id ?? ''
             }
           }
