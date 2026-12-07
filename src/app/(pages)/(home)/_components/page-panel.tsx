@@ -32,10 +32,12 @@ import {
   setSlot
 } from '@/models/offer/offer'
 import {
+  getOfferThemeName,
   getPageTemplate,
   getPosterLayout,
   isPosterLayout,
   isPriceTagSize,
+  type OfferTheme,
   type PosterLayoutConfig,
   posterLayouts,
   type PosterTemplate,
@@ -72,6 +74,7 @@ const describeCleared = (productCount: number, outsideCount: number) => {
 type PagePanelProps = {
   index: number
   pages: OfferPage[]
+  theme: OfferTheme
   templates: PosterTemplate[]
   noEanImages: string[]
   photoVersion?: number
@@ -88,6 +91,7 @@ type PagePanelProps = {
 export const PagePanel = ({
   index,
   pages,
+  theme,
   templates,
   noEanImages,
   photoVersion,
@@ -217,7 +221,12 @@ export const PagePanel = ({
             <SelectPrimitive.Label className="w-fit text-sm font-medium">
               Modelo
             </SelectPrimitive.Label>
-            <SelectTrigger className="min-w-40">
+            <SelectTrigger
+              className="min-w-40"
+              aria-describedby={
+                theme === 'store' ? undefined : `${id}-template-hint`
+              }
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -278,6 +287,16 @@ export const PagePanel = ({
             ))}
           </ToggleGroup>
         </div>
+
+        {theme !== 'store' && (
+          <p
+            id={`${id}-template-hint`}
+            className="-mt-2 basis-full text-sm text-muted-foreground"
+          >
+            O tema {getOfferThemeName(theme)} usa cores próprias. O modelo volta
+            ao escolher Cores da loja.
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2 sm:ml-auto">
           <Button

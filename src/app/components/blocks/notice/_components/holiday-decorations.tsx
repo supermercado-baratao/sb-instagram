@@ -1,4 +1,7 @@
-import { type ArtSize, scatter } from './decoration-helpers'
+import {
+  type ArtSize,
+  scatter
+} from '@/app/components/blocks/art/decoration-helpers'
 
 // Tailwind's yellow-400, blue-800 and green-800
 const YELLOW = 'oklch(85.2% 0.199 91.936)'

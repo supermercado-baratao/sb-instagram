@@ -1,8 +1,8 @@
+import type { ArtSize } from '@/app/components/blocks/art/decoration-helpers'
 import type { NoticeTheme } from '@/models/notice/notice'
 
 import { CarnivalDecorations } from './carnival-decorations'
 import { ChristmasDecorations } from './christmas-decorations'
-import type { ArtSize } from './decoration-helpers'
 import { EasterDecorations } from './easter-decorations'
 import { HolidayDecorations } from './holiday-decorations'
 import { JuneFestivalDecorations } from './june-festival-decorations'

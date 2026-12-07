@@ -32,6 +32,7 @@ export const templates: PosterTemplate[] = [
 ]
 
 export const offer: Offer = {
+  theme: 'store',
   validUntil: '20/10/2026',
   highlightTitle: 'Ofertas da semana',
   highlightMessage: 'Só nesta loja'

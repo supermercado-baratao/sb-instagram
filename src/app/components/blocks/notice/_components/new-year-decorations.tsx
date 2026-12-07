@@ -1,4 +1,7 @@
-import { type ArtSize, scatter } from './decoration-helpers'
+import {
+  type ArtSize,
+  scatter
+} from '@/app/components/blocks/art/decoration-helpers'
 
 // Tailwind's yellow-300, amber-400, pink-400 and sky-300
 const GOLD = 'oklch(90.5% 0.182 98.111)'

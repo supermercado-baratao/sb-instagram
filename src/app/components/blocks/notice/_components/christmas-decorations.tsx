@@ -1,4 +1,7 @@
-import { type ArtSize, pseudoRandom } from './decoration-helpers'
+import {
+  type ArtSize,
+  pseudoRandom
+} from '@/app/components/blocks/art/decoration-helpers'
 
 // Tailwind's yellow-400, amber-500, red-600, green-800 and green-900
 const GOLD = 'oklch(85.2% 0.199 91.936)'

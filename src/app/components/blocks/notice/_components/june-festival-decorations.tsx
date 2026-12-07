@@ -1,4 +1,7 @@
-import { type ArtSize, scatter } from './decoration-helpers'
+import {
+  type ArtSize,
+  scatter
+} from '@/app/components/blocks/art/decoration-helpers'
 
 // Tailwind's red-500, yellow-400, green-500, blue-500, pink-400, orange-400, amber-800 and
 // amber-950

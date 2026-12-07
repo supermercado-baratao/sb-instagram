@@ -39,6 +39,7 @@ export const getPosterProducts = (
   )
 
 export const getPosterOffer = (content: OfferContent): Offer => ({
+  theme: content.theme,
   validUntil: formatValidUntil(content.validUntil) ?? VALIDITY_PLACEHOLDER,
   highlightTitle: content.highlightTitle,
   highlightMessage: content.highlightMessage

@@ -1,9 +1,12 @@
 import { z } from 'zod'
 
 import {
+  DEFAULT_OFFER_THEME,
   DEFAULT_PRICE_TAG_SIZE,
+  isOfferTheme,
   isPosterLayout,
   isPriceTagSize,
+  type OfferTheme,
   PAGE_PRODUCT_COUNT,
   type PosterLayout,
   type PriceTagSize
@@ -11,6 +14,8 @@ import {
 import { productIdSchema, productSchema } from '@/models/product/schema'
 
 import { ISO_DATE_PATTERN } from './offer'
+
+const themeSchema = z.custom<OfferTheme>((value) => isOfferTheme(value))
 
 const layoutSchema = z.custom<PosterLayout>((value) => isPosterLayout(value))
 
@@ -39,6 +44,7 @@ const pageSchema = z.object({
 
 // A Server Action is a public endpoint, so the editor's content is checked again on the server
 export const offerContentSchema = z.object({
+  theme: themeSchema,
   validUntil: z.string().regex(ISO_DATE_PATTERN).nullable(),
   highlightTitle: z.string(),
   highlightMessage: z.string(),
@@ -65,6 +71,8 @@ const snapshotPageSchema = z.object({
 
 // The stored copy is JSON, so one written by a future version or edited by hand is never restored
 export const offerSnapshotSchema = z.object({
+  // A copy stored before #150 has no theme
+  theme: themeSchema.default(DEFAULT_OFFER_THEME),
   validUntil: z.string().nullable(),
   highlightTitle: z.string(),
   highlightMessage: z.string(),

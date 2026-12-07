@@ -18,6 +18,37 @@ export type PosterTemplate = {
   }
 }
 
+// The id is stored with the offer, so never rename one
+export const offerThemes = [
+  { id: 'store', name: 'Cores da loja' },
+  { id: 'black-friday', name: 'Black Friday' }
+] as const
+
+export type OfferTheme = (typeof offerThemes)[number]['id']
+
+export const DEFAULT_OFFER_THEME: OfferTheme = 'store'
+
+export const getOfferThemeName = (theme: OfferTheme) =>
+  offerThemes.find(({ id }) => id === theme)?.name ?? theme
+
+export const isOfferTheme = (value: unknown): value is OfferTheme =>
+  offerThemes.some(({ id }) => id === value)
+
+// A seasonal theme has its own colors whatever the brand, all from Tailwind's palette
+const BLACK_FRIDAY_TEMPLATE: PosterTemplate = {
+  id: 'black-friday',
+  name: getOfferThemeName('black-friday'),
+  // neutral-950 and red-600
+  colors: { primary: 'oklch(14.5% 0 0)', accent: 'oklch(57.7% 0.245 27.325)' }
+}
+
+// Each page keeps its template under a seasonal theme, so choosing the store's colors again
+// brings it back (#150)
+export const getOfferTemplate = (
+  theme: OfferTheme,
+  pageTemplate: PosterTemplate
+) => (theme === 'black-friday' ? BLACK_FRIDAY_TEMPLATE : pageTemplate)
+
 export type CodeType = 'ean' | 'internal'
 
 export type Product = {
@@ -34,6 +65,7 @@ export type OfferProduct = Product & {
 }
 
 export type Offer = {
+  theme: OfferTheme
   validUntil: string
   highlightTitle: string
   highlightMessage: string

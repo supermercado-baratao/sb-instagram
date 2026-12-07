@@ -1,0 +1,1 @@
+ALTER TABLE `offers` ADD `theme` text DEFAULT 'store' NOT NULL;
