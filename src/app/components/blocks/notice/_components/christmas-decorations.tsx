@@ -1,4 +1,4 @@
-type Size = { width: number; height: number }
+import { type ArtSize, pseudoRandom } from './decoration-helpers'
 
 // Tailwind's yellow-400, amber-500, red-600, green-800 and green-900
 const GOLD = 'oklch(85.2% 0.199 91.936)'
@@ -6,12 +6,6 @@ const GOLD_DARK = 'oklch(76.9% 0.188 70.08)'
 const RED = 'oklch(57.7% 0.245 27.325)'
 const PINE = 'oklch(44.8% 0.119 151.328)'
 const PINE_DARK = 'oklch(39.3% 0.095 152.535)'
-
-// A fixed sequence, so the preview and the PNG place every flake in the same spot
-const pseudoRandom = (seed: number) => {
-  const value = Math.sin(seed * 12.9898) * 43_758.5453
-  return value - Math.floor(value)
-}
 
 const Needles = ({
   x1,
@@ -139,7 +133,7 @@ const Branch = ({ flip, width }: { flip: boolean; width: number }) => (
 )
 
 // Ornaments drawn in SVG, so the theme needs no image file and scales with the art
-export const ChristmasDecorations = ({ width, height }: Size) => {
+export const ChristmasDecorations = ({ width, height }: ArtSize) => {
   const flakes = Array.from({ length: 34 }, (_, index) => ({
     x: pseudoRandom(index + 1) * width,
     y: pseudoRandom(index + 101) * height,
