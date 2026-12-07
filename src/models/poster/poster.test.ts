@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { POSTER_SIZE } from '@/constants/poster'
 
 import {
+  getOfferTemplate,
   getPageTemplate,
   getPosterFitScale,
   getPosterFormatSize,
@@ -83,6 +84,20 @@ describe('getPageTemplate', () => {
 
   test('returns undefined when the instance has no templates', () => {
     expect(getPageTemplate([], 'a')).toBeUndefined()
+  })
+})
+
+describe('getOfferTemplate', () => {
+  test("keeps the page's template on the store colors", () => {
+    expect(getOfferTemplate('store', templates[1])).toBe(templates[1])
+  })
+
+  test('takes the same colors on every page under a seasonal theme', () => {
+    const colors = templates.map(
+      (template) => getOfferTemplate('black-friday', template).colors
+    )
+    expect(new Set(colors).size).toBe(1)
+    expect(colors[0]).not.toEqual(templates[0].colors)
   })
 })
 

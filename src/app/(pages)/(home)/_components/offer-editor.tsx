@@ -1,5 +1,6 @@
 'use client'
 
+import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { cn } from 'cn'
 import { CircleAlert, Eraser, Images, Plus, Save } from 'lucide-react'
 import { useState, useTransition } from 'react'
@@ -11,6 +12,13 @@ import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
 import { Field, FieldGroup, FieldLabel } from '@/app/components/ui/shadcn/field'
 import { Input } from '@/app/components/ui/shadcn/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/app/components/ui/shadcn/select'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import {
   Tabs,
@@ -43,6 +51,8 @@ import {
 import {
   type Brand,
   DEFAULT_POSTER_FORMAT,
+  isOfferTheme,
+  offerThemes,
   type PosterFormat,
   type PosterTemplate
 } from '@/models/poster/poster'
@@ -477,13 +487,39 @@ export const OfferEditor = ({
           >
             <div className="flex flex-col gap-1">
               <h2 id="offer-texts-heading" className="text-lg font-semibold">
-                Textos da oferta
+                Tema e textos da oferta
               </h2>
               <p className="text-sm text-muted-foreground">
                 Valem para todas as artes.
               </p>
             </div>
             <FieldGroup className="grid gap-4 sm:grid-cols-2">
+              <Select
+                items={offerThemes.map(({ id: value, name }) => ({
+                  value,
+                  label: name
+                }))}
+                value={content.theme}
+                onValueChange={(theme) => {
+                  if (isOfferTheme(theme)) update({ theme })
+                }}
+              >
+                <div className="flex flex-col gap-2 sm:col-span-2">
+                  <SelectPrimitive.Label className="w-fit text-sm font-medium">
+                    Tema
+                  </SelectPrimitive.Label>
+                  <SelectTrigger className="min-w-40 self-start">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {offerThemes.map(({ id: value, name }) => (
+                      <SelectItem key={value} value={value}>
+                        {name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </div>
+              </Select>
               <Field>
                 <FieldLabel htmlFor="offer-valid-until">Válida até</FieldLabel>
                 <Input
@@ -603,6 +639,7 @@ export const OfferEditor = ({
                 <PagePanel
                   index={selectedIndex}
                   pages={content.pages}
+                  theme={content.theme}
                   templates={templates}
                   noEanImages={noEanImages}
                   photoVersion={photoVersion}

@@ -70,6 +70,8 @@ export const offers = sqliteTable(
   'offers',
   {
     id: integer().primaryKey(),
+    // An id of offerThemes, stored, so never renamed (#150)
+    theme: text().notNull().default('store'),
     // ISO date (YYYY-MM-DD), formatted for the poster only when it is rendered
     validUntil: text(),
     highlightTitle: text().notNull(),

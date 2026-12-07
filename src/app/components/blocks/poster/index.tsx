@@ -9,6 +9,7 @@ import { getPosterPalette } from '@/app/components/blocks/art/palette'
 import {
   type Brand,
   DEFAULT_POSTER_FORMAT,
+  getOfferTemplate,
   getPosterFormatSize,
   getPosterLayout,
   getPosterPadding,
@@ -21,6 +22,7 @@ import {
   type PriceTagSize
 } from '@/models/poster/poster'
 
+import { BlackFridayDecorations } from './_components/black-friday-decorations'
 import { ProductCard } from './_components/product-card'
 
 type PosterProps = {
@@ -35,6 +37,12 @@ type PosterProps = {
 
 const POSTER_PADDING_X = 24
 const GRID_GAP = 16
+
+const STORE_BACKGROUND =
+  'repeating-linear-gradient(118deg, rgb(255 255 255 / 0.055) 0 46px, transparent 46px 96px), radial-gradient(130% 78% at 50% -6%, var(--poster-primary-light) 0%, var(--poster-primary-bright) 38%, var(--poster-primary) 70%, var(--poster-primary-deep) 100%)'
+
+const BLACK_FRIDAY_BACKGROUND =
+  'radial-gradient(70% 40% at 0% 100%, var(--poster-accent-glow) 0%, transparent 70%), radial-gradient(60% 35% at 100% 0%, var(--poster-accent-glow) 0%, transparent 70%), linear-gradient(180deg, var(--poster-primary-bright) 0%, var(--poster-primary) 45%, var(--poster-primary-deep) 100%)'
 
 export const Poster = ({
   brand,
@@ -63,24 +71,37 @@ export const Poster = ({
         'relative flex shrink-0 flex-col gap-[18px] overflow-hidden bg-(--poster-primary) font-(family-name:--font-poster-body) text-white'
       )}
       style={{
-        ...getPosterPalette(template),
+        ...getPosterPalette(getOfferTemplate(offer.theme, template)),
         width: size.width,
         height: size.height,
         paddingTop: padding.top,
         paddingBottom: padding.bottom,
         paddingInline: POSTER_PADDING_X,
         backgroundImage:
-          'repeating-linear-gradient(118deg, rgb(255 255 255 / 0.055) 0 46px, transparent 46px 96px), radial-gradient(130% 78% at 50% -6%, var(--poster-primary-light) 0%, var(--poster-primary-bright) 38%, var(--poster-primary) 70%, var(--poster-primary-deep) 100%)'
+          offer.theme === 'black-friday'
+            ? BLACK_FRIDAY_BACKGROUND
+            : STORE_BACKGROUND
       }}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-45 -left-35 size-[620px] rounded-full bg-radial from-(--poster-accent-glow) to-transparent to-68%"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-30 -right-40 size-[520px] rounded-full bg-radial from-white/20 to-transparent to-70%"
-      />
+      {offer.theme === 'black-friday' ? (
+        <BlackFridayDecorations
+          width={size.width}
+          height={size.height}
+          paddingTop={padding.top}
+          paddingBottom={padding.bottom}
+        />
+      ) : (
+        <>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-45 -left-35 size-[620px] rounded-full bg-radial from-(--poster-accent-glow) to-transparent to-68%"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-30 -right-40 size-[520px] rounded-full bg-radial from-white/20 to-transparent to-70%"
+          />
+        </>
+      )}
 
       <header className="relative grid grid-cols-[352px_minmax(0,1fr)] gap-[18px]">
         <div className="flex flex-col items-center justify-center gap-1.5 rounded-[26px] border-[5px] border-(--poster-accent) bg-linear-to-b from-white to-(--poster-primary-tint) px-4 pt-3.5 pb-3 shadow-[0_8px_0_var(--poster-shadow)]">

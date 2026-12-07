@@ -720,3 +720,30 @@ test('keeps the products outside the page layout on screen and brings them back'
   await layout.getByRole('button', { name: '4' }).click()
   await expect(outside).toHaveCount(0)
 })
+
+test('switches the offer to the Black Friday theme and back, keeping each page template', async ({
+  page
+}) => {
+  await openEmptyOffer(page)
+  const theme = page.getByRole('combobox', { name: 'Tema' })
+  const template = page.getByRole('combobox', { name: 'Modelo' })
+  const templateName = await template.textContent()
+
+  await theme.click()
+  await page.getByRole('option', { name: 'Black Friday' }).click()
+  await expect(template).toHaveAccessibleDescription(
+    'O tema Black Friday usa cores próprias. O modelo volta ao escolher Cores da loja.'
+  )
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByText('Oferta salva.')).toBeVisible()
+
+  await page.reload()
+  await expect(theme).toContainText('Black Friday')
+  await expect(template).toHaveText(templateName ?? '')
+
+  await theme.click()
+  await page.getByRole('option', { name: 'Cores da loja' }).click()
+  await expect(template).not.toHaveAccessibleDescription(/Black Friday/)
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByText('Oferta salva.')).toBeVisible()
+})

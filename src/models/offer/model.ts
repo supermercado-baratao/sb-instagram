@@ -3,8 +3,10 @@ import 'server-only'
 import type { Database } from '@/infra/database/relations'
 import { AppError } from '@/infra/errors'
 import {
+  DEFAULT_OFFER_THEME,
   DEFAULT_POSTER_LAYOUT,
   DEFAULT_PRICE_TAG_SIZE,
+  isOfferTheme,
   isPosterLayout,
   isPriceTagSize
 } from '@/models/poster/poster'
@@ -32,6 +34,7 @@ const findCurrent = (
   if (!offer) return undefined
 
   return {
+    theme: isOfferTheme(offer.theme) ? offer.theme : DEFAULT_OFFER_THEME,
     validUntil: offer.validUntil,
     highlightTitle: offer.highlightTitle,
     highlightMessage: offer.highlightMessage,
@@ -55,6 +58,7 @@ const write = (transaction: Transaction, snapshot: OfferSnapshot) =>
   offerRepo.write(
     transaction,
     {
+      theme: snapshot.theme,
       validUntil: snapshot.validUntil,
       highlightTitle: snapshot.highlightTitle,
       highlightMessage: snapshot.highlightMessage

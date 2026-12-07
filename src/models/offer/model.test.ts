@@ -18,7 +18,7 @@ import { PAGE_PRODUCT_COUNT } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
 
 import { offerModel } from './model'
-import { createOfferContent, type OfferContent } from './offer'
+import { createOfferContent, type OfferContent, toOfferSnapshot } from './offer'
 
 const product: Product = {
   id: '0b6f3c1e-5d2a-4f8b-9c1d-2e3f4a5b6c7d',
@@ -85,6 +85,7 @@ describe('save and findCurrent', () => {
     const database = setup()
     offerModel.save(database, withProduct())
     const changed = withProduct()
+    changed.theme = 'black-friday'
     changed.validUntil = '2026-10-31'
     changed.pages.reverse()
     changed.pages[1].slots = changed.pages[1].slots.toReversed()
@@ -206,6 +207,31 @@ describe('the offer backup', () => {
     expect(restored?.pages.flatMap((page) => page.slots)).toEqual(
       Array.from({ length: PAGE_PRODUCT_COUNT * 2 }, () => null)
     )
+  })
+
+  test('keeps the version a theme change alone replaces', () => {
+    const database = setup()
+    offerModel.save(database, withProduct())
+    offerModel.save(database, { ...withProduct(), theme: 'black-friday' })
+
+    offerModel.restoreBackup(database)
+
+    expect(offerModel.findCurrent(database)).toEqual(withProduct())
+  })
+
+  test('restores a version stored before themes on the store colors', () => {
+    const database = setup()
+    offerModel.save(database, { ...withProduct(), theme: 'black-friday' })
+    // JSON leaves out an undefined field, as in a copy stored before #150
+    const legacy = { ...toOfferSnapshot(withProduct()), theme: undefined }
+    database
+      .insert(offerBackup)
+      .values({ id: 1, content: legacy, replacedAt: new Date() })
+      .run()
+
+    offerModel.restoreBackup(database)
+
+    expect(offerModel.findCurrent(database)).toEqual(withProduct())
   })
 
   test('ignores a stored version that is not a valid offer', () => {

@@ -1,6 +1,8 @@
 import {
+  DEFAULT_OFFER_THEME,
   DEFAULT_POSTER_LAYOUT,
   DEFAULT_PRICE_TAG_SIZE,
+  type OfferTheme,
   PAGE_PRODUCT_COUNT,
   type PosterLayout,
   type PriceTagSize
@@ -23,6 +25,7 @@ export type OfferPage = {
 }
 
 export type OfferContent = {
+  theme: OfferTheme
   // ISO date (YYYY-MM-DD), the value of a date input
   validUntil: string | null
   highlightTitle: string
@@ -38,6 +41,7 @@ export const createOfferPage = (templateId: string): OfferPage => ({
 })
 
 export const createOfferContent = (templateId: string): OfferContent => ({
+  theme: DEFAULT_OFFER_THEME,
   validUntil: null,
   highlightTitle: 'Ofertas da semana',
   highlightMessage: 'Só nesta loja',
@@ -369,6 +373,7 @@ export type OfferSnapshot = Omit<OfferContent, 'pages'> & {
 }
 
 export const toOfferSnapshot = (content: OfferContent): OfferSnapshot => ({
+  theme: content.theme,
   validUntil: content.validUntil,
   highlightTitle: content.highlightTitle,
   highlightMessage: content.highlightMessage,
@@ -391,6 +396,7 @@ export const toOfferSnapshot = (content: OfferContent): OfferSnapshot => ({
 })
 
 export const isSameOfferSnapshot = (a: OfferSnapshot, b: OfferSnapshot) =>
+  a.theme === b.theme &&
   a.validUntil === b.validUntil &&
   a.highlightTitle === b.highlightTitle &&
   a.highlightMessage === b.highlightMessage &&
