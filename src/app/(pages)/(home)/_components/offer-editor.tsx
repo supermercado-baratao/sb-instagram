@@ -2,7 +2,14 @@
 
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { cn } from 'cn'
-import { CircleAlert, Eraser, Images, Plus, Save } from 'lucide-react'
+import {
+  CircleAlert,
+  Eraser,
+  Images,
+  Plus,
+  RefreshCw,
+  Save
+} from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
@@ -30,6 +37,7 @@ import { GENERATIONS_PATH } from '@/app/helpers/generation'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import {
   addPage,
+  applyProductPrices,
   clearOfferPrices,
   clearOfferProducts,
   copySlotToNewPage,
@@ -37,6 +45,7 @@ import {
   countProducts,
   findPageWithoutPrice,
   getPageConflict,
+  listOfferProductIds,
   movePage,
   moveSlotToNewPage,
   moveSlotToPage,
@@ -45,6 +54,7 @@ import {
   type OfferPage,
   removePage,
   replaceProduct,
+  setMissingProductPrice,
   setProductPrice,
   setSlot
 } from '@/models/offer/offer'
@@ -57,9 +67,11 @@ import {
   type PosterTemplate
 } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
+import { describePriceRefresh } from '@/models/store-system/store-system'
 
 import {
   generateOfferAction,
+  refreshStorePricesAction,
   restoreOfferAction,
   saveOfferAction
 } from './actions'
@@ -70,6 +82,7 @@ import { PosterFullView } from './poster-full-view'
 import { PosterStage } from './poster-stage'
 import { PRICE_MISSING_ATTRIBUTE } from './price-field'
 import { RestoreOfferButton } from './restore-offer-button'
+import { showStoreSystemFailure } from './store-system-toast'
 
 type OfferEditorProps = {
   offer: OfferContent
@@ -77,6 +90,8 @@ type OfferEditorProps = {
   brand: Brand
   templates: PosterTemplate[]
   noEanImages: string[]
+  // Prices come from the store's management system (#154)
+  storeSystem: boolean
 }
 
 type Status = {
@@ -138,7 +153,8 @@ export const OfferEditor = ({
   backup: initialBackup,
   brand,
   templates,
-  noEanImages
+  noEanImages,
+  storeSystem
 }: OfferEditorProps) => {
   const [content, setContent] = useState(offer)
   const [saved, setSaved] = useState(offer)
@@ -160,7 +176,8 @@ export const OfferEditor = ({
   const [generating, startGenerate] = useTransition()
   const [backup, setBackup] = useState(initialBackup)
   const [restoring, startRestore] = useTransition()
-  const busy = saving || generating || restoring
+  const [refreshing, startRefresh] = useTransition()
+  const busy = saving || generating || restoring || refreshing
   const dirty = content !== saved
 
   const selectedIndex = Math.max(pageKeys.indexOf(selectedKey), 0)
@@ -189,6 +206,47 @@ export const OfferEditor = ({
 
   const updatePrice = (productId: string, priceInCents: number) =>
     update({ pages: setProductPrice(content.pages, productId, priceInCents) })
+
+  // Arrives after the product went in, so it reads the content of that moment
+  const fillStorePrice = (productId: string, priceInCents: number) =>
+    setContent((current) => ({
+      ...current,
+      pages: setMissingProductPrice(current.pages, productId, priceInCents)
+    }))
+
+  // The forms are inert meanwhile, so only a price from a scan made before can come in
+  const refreshPrices = () => {
+    startRefresh(async () => {
+      const result = await refreshStorePricesAction(
+        listOfferProductIds(content.pages)
+      )
+      toast.dismiss()
+      if (result.status === 'error') {
+        showStoreSystemFailure(result.message, 'error')
+        return
+      }
+      const { prices, missing, failed } = result
+      const { changed } = applyProductPrices(content.pages, prices)
+      setContent((current) => ({
+        ...current,
+        pages: applyProductPrices(current.pages, prices).pages
+      }))
+      setStatus(undefined)
+      const summary = describePriceRefresh({
+        found: Object.keys(prices).length,
+        changed,
+        missing,
+        failed
+      })
+      // "Gerar oferta" uses the saved offer, so the new prices only count once saved
+      const message =
+        changed > 0
+          ? `${summary} Salve a oferta para usar os novos preços.`
+          : summary
+      if (failed > 0) toast.warning(message, { duration: Infinity })
+      else toast.success(message, { duration: 10_000 })
+    })
+  }
 
   // The product is already saved, so the saved copy takes it too and the offer doesn't look changed
   const updateProduct = (product: Product) => {
@@ -406,6 +464,24 @@ export const OfferEditor = ({
               describedBy={restoreHint}
               onConfirm={restore}
             />
+            {storeSystem && (
+              <Button
+                variant="outline"
+                disabled={productCount === 0 || busy}
+                focusableWhenDisabled
+                aria-describedby={
+                  productCount === 0 ? 'refresh-prices-hint' : undefined
+                }
+                onClick={refreshPrices}
+              >
+                {refreshing ? (
+                  <Spinner data-icon="inline-start" aria-hidden />
+                ) : (
+                  <RefreshCw data-icon="inline-start" aria-hidden />
+                )}
+                {refreshing ? 'Atualizando preços…' : 'Atualizar preços'}
+              </Button>
+            )}
             <Button
               variant="outline"
               disabled={dirty || busy}
@@ -452,6 +528,12 @@ export const OfferEditor = ({
             )}
           </p>
         )}
+        {storeSystem && productCount === 0 && (
+          <p id="refresh-prices-hint" className="text-sm text-muted-foreground">
+            Coloque produtos na oferta para atualizar os preços pelo sistema da
+            loja.
+          </p>
+        )}
         {!backup && (
           <p id="restore-hint" className="text-sm text-muted-foreground">
             Ainda não há versão anterior para voltar. Ela fica guardada quando
@@ -480,7 +562,10 @@ export const OfferEditor = ({
       {/* The preview column is as wide as a poster as tall as the screen, up to 40% of the width */}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_min(40vw,calc((100dvh-6rem)*0.8))]">
         {/* What is typed while restoring would be replaced by the restored offer */}
-        <div className="flex min-w-0 flex-col gap-10" inert={restoring}>
+        <div
+          className="flex min-w-0 flex-col gap-10"
+          inert={restoring || refreshing}
+        >
           <section
             aria-labelledby="offer-texts-heading"
             className="flex flex-col gap-4"
@@ -645,6 +730,7 @@ export const OfferEditor = ({
                   photoVersion={photoVersion}
                   onChange={(page) => updatePage(selectedIndex, page)}
                   onPriceChange={updatePrice}
+                  onStorePrice={storeSystem ? fillStorePrice : undefined}
                   onProductSaved={updateProduct}
                   onNotice={(message) => show({ kind: 'info', message })}
                   onMove={moveSelectedPage}

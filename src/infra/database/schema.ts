@@ -222,3 +222,15 @@ export const notice = sqliteTable(
   },
   (table) => [check('notice_single_row', sql`${table.id} = 1`)]
 )
+
+// One row per instance, like the brand: the store's management system API (#154). The key never
+// leaves the server, so only the models read it
+export const storeSystem = sqliteTable(
+  'store_system',
+  {
+    id: integer().primaryKey(),
+    url: text().notNull(),
+    apiKey: text().notNull()
+  },
+  (table) => [check('store_system_single_row', sql`${table.id} = 1`)]
+)

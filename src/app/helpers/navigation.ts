@@ -4,6 +4,7 @@ export const RADIO_AD_PATH = '/comercial'
 export const PRODUCTS_PATH = '/produtos'
 export const BRAND_SETTINGS_PATH = '/configuracoes'
 export const BACKUP_PATH = '/configuracoes/backup'
+export const STORE_SYSTEM_PATH = '/configuracoes/sistema-da-loja'
 
 const LEGACY_TAB_PATHS = new Map([
   ['marca', BRAND_SETTINGS_PATH],

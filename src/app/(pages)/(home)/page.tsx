@@ -10,6 +10,7 @@ import { database } from '@/infra/database/client'
 import { brandModel } from '@/models/brand/model'
 import { catalogModel } from '@/models/catalog/model'
 import { offerModel } from '@/models/offer/model'
+import { storeSystemModel } from '@/models/store-system/model'
 
 import { FirstSetup } from './_components/first-setup'
 import { OfferEditor } from './_components/offer-editor'
@@ -54,6 +55,7 @@ const HomePage = async ({ searchParams }: PageProps<'/'>) => {
           brand={getPosterBrand(brand)}
           templates={templates}
           noEanImages={await catalogModel.listNoEanImages()}
+          storeSystem={storeSystemModel.isConfigured(database)}
         />
       </main>
     </AppLayout>

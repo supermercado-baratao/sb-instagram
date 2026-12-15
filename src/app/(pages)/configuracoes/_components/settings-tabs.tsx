@@ -9,10 +9,15 @@ import {
   TabsList,
   TabsTrigger
 } from '@/app/components/ui/shadcn/tabs'
-import { BACKUP_PATH, BRAND_SETTINGS_PATH } from '@/app/helpers/navigation'
+import {
+  BACKUP_PATH,
+  BRAND_SETTINGS_PATH,
+  STORE_SYSTEM_PATH
+} from '@/app/helpers/navigation'
 
 const SETTINGS_TABS = [
   { href: BRAND_SETTINGS_PATH, label: 'Marca' },
+  { href: STORE_SYSTEM_PATH, label: 'Sistema da loja' },
   { href: BACKUP_PATH, label: 'Backup' }
 ] as const
 

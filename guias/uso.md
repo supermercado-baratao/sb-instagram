@@ -30,7 +30,7 @@ O menu no topo segue a ordem do trabalho da semana:
 - **Comercial:** o roteiro do comercial e como a voz fala cada produto.
 - **Produtos:** o cadastro dos produtos do mercado.
 - **Histórico:** as ofertas já geradas, com as artes, o PDF e os textos.
-- **Configurações**, no canto direito: a marca do mercado e o backup.
+- **Configurações**, no canto direito: a marca do mercado, o sistema da loja e o backup.
 
 ## 1. Primeira configuração
 
@@ -149,6 +149,8 @@ Também dá para digitar parte da descrição: o campo sugere os produtos cadast
 
 Se o produto ainda não estiver cadastrado, clique em **Cadastrar produto** no espaço: ao salvar, ele já entra na arte.
 
+Com o [sistema da loja](#sistema-da-loja) configurado, o preço do dia entra sozinho logo depois do produto, e o campo avisa "Preço do dia no sistema da loja". Confira e, se quiser outro preço, é só digitar por cima. Um preço que você já digitou nunca é trocado.
+
 > [!TIP]
 > Um produto tem o mesmo preço em toda a oferta. Se ele aparece em mais de uma arte, mudar o preço numa delas muda em todas, e o campo avisa em quais outras artes ele está ("Produto repetido na arte 2").
 
@@ -185,6 +187,8 @@ Acima da pré-visualização, e também na tela cheia, escolha **Feed (4:5)** ou
 ### Salvar
 
 Clique em **Salvar**, no topo, quando terminar. Abaixo do título, a tela diz se está tudo salvo. Se você tentar sair da página, ou fechar o navegador, com alterações não salvas, o app pergunta antes.
+
+Com o [sistema da loja](#sistema-da-loja) configurado, **Atualizar preços**, no topo, busca o preço do dia de todos os produtos da oferta e troca os que mudaram, mesmo os digitados à mão. Um aviso diz quantos preços foram conferidos e quantos mudaram. Os produtos que o sistema não encontra mantêm o preço. A troca só vale depois de **Salvar**: se não era o que você queria, recarregue a página sem salvar.
 
 Salvou por engano, ou limpou o que não devia? **Voltar à versão anterior** desfaz o último salvamento. A janela mostra quando aquela versão foi substituída e quantas artes e produtos voltam. Voltar de novo desfaz a volta.
 
@@ -289,6 +293,16 @@ Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima v
 Em **Configurações** → **Marca**, você muda o nome, o slogan, o Instagram, o logo e os modelos de cores, com a mesma tela da [primeira configuração](#1-primeira-configuração). Clique em **Salvar** no fim. As ofertas já geradas não mudam.
 
 ![Aba Marca nas configurações](./imagens/uso/configuracoes-marca.png)
+
+### Sistema da loja
+
+Se o sistema de gestão da loja tem uma API de produtos, o app pode buscar nela o preço do dia de cada produto da oferta. Em **Configurações** → **Sistema da loja**, preencha o **Endereço da API** (por exemplo, `http://192.168.0.10:3333`) e a **Chave da API**, se ela pedir uma. **Testar conexão** diz se o sistema respondeu; depois, clique em **Salvar**.
+
+![Aba Sistema da loja com o endereço e a chave da API](./imagens/uso/configuracoes-sistema-da-loja.png)
+
+Do sistema, o app usa só o preço: descrição, unidade, códigos e foto continuam sendo cadastrados no app. Veja como o preço entra em [Colocar produtos](#colocar-produtos) e em [Salvar](#salvar).
+
+A chave salva não aparece mais na tela; deixe o campo em branco para mantê-la. Para parar de usar o sistema da loja, apague o endereço e salve.
 
 ### Backup
 

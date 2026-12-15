@@ -4,6 +4,7 @@ import { PAGE_PRODUCT_COUNT } from '@/models/poster/poster'
 
 import {
   addPage,
+  applyProductPrices,
   canSwapSlots,
   clearOfferPrices,
   clearOfferProducts,
@@ -24,6 +25,7 @@ import {
   getSlotMoveTarget,
   getSlotRowTarget,
   isSameOfferSnapshot,
+  listOfferProductIds,
   movePage,
   moveSlot,
   moveSlotToNewPage,
@@ -35,6 +37,7 @@ import {
   placeSlots,
   removePage,
   replaceProduct,
+  setMissingProductPrice,
   setProductPrice,
   setSlot,
   toOfferSnapshot
@@ -536,6 +539,73 @@ describe('sharing a price across the offer', () => {
 
   test('leaves out a page that only holds the product past the layout', () => {
     expect(findOtherPagesWithProduct(pages, item.product.id, 0)).toEqual([])
+  })
+})
+
+describe('prices from the store system', () => {
+  const other: OfferItem = {
+    product: {
+      ...item.product,
+      id: '7a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b',
+      codes: ['5678']
+    },
+    priceInCents: 0
+  }
+  const unpriced = { ...item, priceInCents: 0 }
+  const slots: OfferSlot[] = emptySlots
+  const pages = [
+    { ...createOfferPage('mercado'), slots: slots.with(0, unpriced) },
+    {
+      ...createOfferPage('mercado'),
+      layout: 4 as const,
+      slots: slots.with(1, other).with(6, unpriced)
+    }
+  ]
+
+  test('fills an unpriced product in every slot, past the layout too', () => {
+    const next = setMissingProductPrice(pages, item.product.id, 899)
+
+    expect(next[0].slots[0]?.priceInCents).toBe(899)
+    expect(next[1].slots[6]?.priceInCents).toBe(899)
+    expect(next[1].slots[1]).toBe(other)
+  })
+
+  test('keeps a price the product already has on any slot', () => {
+    const priced = setProductPrice(pages, item.product.id, 1290)
+
+    expect(setMissingProductPrice(priced, item.product.id, 899)).toBe(priced)
+  })
+
+  test('ignores a product that left the offer meanwhile', () => {
+    const missing = '0e9d8c7b-6a5f-4e3d-8c2b-1a0f9e8d7c6b'
+
+    expect(setMissingProductPrice(pages, missing, 899)).toBe(pages)
+  })
+
+  test('lists each product once, past the layout too', () => {
+    expect(listOfferProductIds(pages)).toEqual([
+      item.product.id,
+      other.product.id
+    ])
+  })
+
+  test('replaces typed prices and counts the products whose price changed', () => {
+    const priced = setProductPrice(pages, item.product.id, 1290)
+    const { pages: next, changed } = applyProductPrices(priced, {
+      [item.product.id]: 899,
+      [other.product.id]: 0
+    })
+
+    expect(next[0].slots[0]?.priceInCents).toBe(899)
+    expect(next[1].slots[6]?.priceInCents).toBe(899)
+    expect(changed).toBe(1)
+  })
+
+  test('keeps the price of a product the system left out', () => {
+    const { pages: next, changed } = applyProductPrices(pages, {})
+
+    expect(next[1].slots[1]).toBe(other)
+    expect(changed).toBe(0)
   })
 })
 
