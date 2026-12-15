@@ -80,6 +80,8 @@ type PagePanelProps = {
   photoVersion?: number
   onChange: (page: OfferPage) => void
   onPriceChange: (productId: string, priceInCents: number) => void
+  // Set only with the store system on (#154)
+  onStorePrice?: (productId: string, priceInCents: number) => void
   onProductSaved: (product: Product) => void
   onNotice: (message: string) => void
   onMove: (to: number) => void
@@ -97,6 +99,7 @@ export const PagePanel = ({
   photoVersion,
   onChange,
   onPriceChange,
+  onStorePrice,
   onProductSaved,
   onNotice,
   onMove,
@@ -140,6 +143,7 @@ export const PagePanel = ({
         canMoveAfter={getSlotMoveTarget(page, position, 'after') !== null}
         onChange={(next) => onChange(setSlot(page, position, next))}
         onPriceChange={onPriceChange}
+        onStorePrice={onStorePrice}
         onMove={(direction) => {
           const to = getSlotMoveTarget(page, position, direction)
           if (to !== null) moveSlotTo(position, to, 'move-menu')

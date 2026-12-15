@@ -12,6 +12,10 @@ import {
   productModel,
   type SlotLookupResult as ProductSlotLookup
 } from '@/models/product/model'
+import {
+  type PriceRefresh,
+  storeSystemModel
+} from '@/models/store-system/model'
 
 export type SlotLookupResult = ProductSlotLookup | ActionError
 
@@ -37,6 +41,36 @@ export const lookupSlotProduct = async (
   runAction(
     { fallback: 'Não foi possível buscar o produto. Tente de novo.' },
     () => productModel.lookupForSlot(database, rawCode)
+  )
+
+export type StorePriceResult =
+  | ActionError
+  | { status: 'found'; priceInCents: number }
+  | { status: 'missing' }
+
+// The product is already in the slot, so this only fills its price (#154)
+export const findStorePriceAction = async (
+  productId: string
+): Promise<StorePriceResult> =>
+  runAction(
+    { fallback: 'Não foi possível buscar o preço no sistema da loja.' },
+    async () => {
+      const priceInCents = await storeSystemModel.findPrice(database, productId)
+      return priceInCents === undefined
+        ? { status: 'missing' as const }
+        : { status: 'found' as const, priceInCents }
+    }
+  )
+
+export const refreshStorePricesAction = async (
+  productIds: string[]
+): Promise<({ status: 'refreshed' } & PriceRefresh) | ActionError> =>
+  runAction(
+    { fallback: 'Não foi possível atualizar os preços. Tente de novo.' },
+    async () => ({
+      status: 'refreshed' as const,
+      ...(await storeSystemModel.refreshPrices(database, productIds))
+    })
   )
 
 export const saveOfferAction = async (

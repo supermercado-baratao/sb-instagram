@@ -30,6 +30,7 @@ import { useProductSuggestions } from '@/app/hooks/use-product-suggestions'
 import {
   findOtherPagesWithProduct,
   findProductPrice,
+  formatPrice,
   getPageConflict,
   type OfferPage,
   type OfferSlot,
@@ -37,9 +38,10 @@ import {
 } from '@/models/offer/offer'
 import { getCodeType, type Product } from '@/models/product/product'
 
-import { lookupSlotProduct } from './actions'
+import { findStorePriceAction, lookupSlotProduct } from './actions'
 import { MoveProductButton, type MoveTarget } from './move-product-button'
 import { PriceField } from './price-field'
+import { showStoreSystemFailure } from './store-system-toast'
 
 export type SlotKeyboardMove = {
   axis: 'column' | 'row'
@@ -71,6 +73,8 @@ type SlotFieldProps = {
   canMoveAfter: boolean
   onChange: (slot: OfferSlot) => void
   onPriceChange: (productId: string, priceInCents: number) => void
+  // Set only with the store system on (#154)
+  onStorePrice?: (productId: string, priceInCents: number) => void
   onMove: (direction: SlotMoveDirection) => void
   onKeyboardMove: (move: SlotKeyboardMove) => void
   onEmptied: () => void
@@ -98,6 +102,7 @@ export const SlotField = ({
   canMoveAfter,
   onChange,
   onPriceChange,
+  onStorePrice,
   onMove,
   onKeyboardMove,
   onEmptied,
@@ -109,6 +114,10 @@ export const SlotField = ({
   const [error, setError] = useState<LookupError>()
   const [focusPrice, setFocusPrice] = useState(false)
   const [priceBrought, setPriceBrought] = useState(false)
+  const [storePrice, setStorePrice] = useState<{
+    productId: string
+    priceInCents: number
+  }>()
   const [searching, startSearch] = useTransition()
   // Holds the code the dialog starts from, if any, while it is open
   const [creating, setCreating] = useState<{
@@ -130,6 +139,33 @@ export const SlotField = ({
   const label = `Produto ${position + 1}`
   const priceId = `${id}-price`
 
+  // The product is already in, so a slow or absent system never holds the next scan (#154)
+  const fillStorePrice = async (product: Product) => {
+    if (!onStorePrice) return
+    const productId = product.id
+    const result = await findStorePriceAction(productId)
+    if (result.status === 'missing') return
+    if (result.status === 'error') {
+      showStoreSystemFailure(result.message, 'warning')
+      return
+    }
+    // What was typed meanwhile wins, even a price not finished yet ("12,")
+    const input = document.querySelector<HTMLInputElement>(
+      `#${CSS.escape(priceId)}`
+    )
+    if (input && input.value.trim() !== '') return
+    flushSync(() => {
+      setStorePrice({ productId, priceInCents: result.priceInCents })
+      onStorePrice(productId, result.priceInCents)
+    })
+    // Typing replaces it, like a price brought from another page
+    if (input && document.activeElement === input) input.select()
+    // A value changed under the focus isn't announced, and the next key would replace it unheard
+    onNotice(
+      `Preço de ${product.description} preenchido pelo sistema da loja: R$ ${formatPrice(result.priceInCents)}.`
+    )
+  }
+
   // Returns whether the product went in, since a product the page already has stays out
   const placeProduct = (product: Product) => {
     suggestions.close()
@@ -147,6 +183,7 @@ export const SlotField = ({
     const priceInCents = findProductPrice(pages, product.id)
     setPriceBrought(priceInCents > 0)
     onChange({ product, priceInCents })
+    if (priceInCents === 0) void fillStorePrice(product)
     if (conflict === 'shared-code') {
       toast.dismiss()
       toast.warning(
@@ -444,6 +481,10 @@ export const SlotField = ({
             selectOnFocus={priceBrought}
             required={!outside}
             otherPages={findOtherPagesWithProduct(pages, product.id, pageIndex)}
+            fromStore={
+              storePrice?.productId === product.id &&
+              storePrice.priceInCents === priceInCents
+            }
             onChange={(cents) => onPriceChange(product.id, cents)}
           />
           <div className="flex flex-wrap gap-2">

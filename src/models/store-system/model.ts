@@ -1,0 +1,197 @@
+import 'server-only'
+
+import type { Database } from '@/infra/database/relations'
+import { AppError } from '@/infra/errors'
+import {
+  checkStoreSystemHealth,
+  fetchStoreSystemProduct,
+  type StoreSystemConnection,
+  StoreSystemError,
+  type StoreSystemFailure
+} from '@/infra/store-system-client'
+import { productModel } from '@/models/product/model'
+import type { Product } from '@/models/product/product'
+import { storeSystemRepo } from '@/repositories/store-system-repo'
+
+import {
+  productIdsSchema,
+  storeSystemMatchSchema,
+  storeSystemSettingsSchema
+} from './schema'
+import { getStorePrice } from './store-system'
+
+export type StoreSystemSettings = {
+  url: string
+  // The key never goes back to the browser, only whether there is one
+  hasApiKey: boolean
+}
+
+const FAILURE_MESSAGES: Record<StoreSystemFailure | 'invalid', string> = {
+  unreachable:
+    'Não foi possível conectar ao sistema da loja. Confira o endereço em Configurações e se o sistema está ligado.',
+  unauthorized:
+    'O sistema da loja recusou a chave. Confira a chave em Configurações.',
+  unavailable: 'O sistema da loja respondeu com um erro. Tente de novo.',
+  invalid:
+    'O sistema da loja respondeu num formato que o app não entende. Confira se o endereço é o da API de produtos.'
+}
+
+// Few at a time, so a long offer neither waits on each product nor floods the store's system
+const REFRESH_CONCURRENCY = 4
+
+const findConnection = (
+  database: Database
+): StoreSystemConnection | undefined => {
+  const row = storeSystemRepo.findCurrent(database)
+  return row && { url: row.url, apiKey: row.apiKey }
+}
+
+const findSettings = (database: Database): StoreSystemSettings | undefined => {
+  const connection = findConnection(database)
+  return (
+    connection && { url: connection.url, hasApiKey: connection.apiKey !== '' }
+  )
+}
+
+const isConfigured = (database: Database) =>
+  findConnection(database) !== undefined
+
+// A blank key keeps the saved one, since the form never shows it
+const toConnection = (database: Database, input: unknown) => {
+  const { url, apiKey, removeApiKey } = storeSystemSettingsSchema.parse(input)
+  if (removeApiKey) return { url, apiKey: '' }
+  return { url, apiKey: apiKey || findConnection(database)?.apiKey || '' }
+}
+
+const save = (database: Database, input: unknown) => {
+  const connection = toConnection(database, input)
+  if (connection.url === '') storeSystemRepo.remove(database)
+  else storeSystemRepo.write(database, connection)
+  return findSettings(database)
+}
+
+const toAppError = (error: unknown) =>
+  error instanceof StoreSystemError
+    ? new AppError(FAILURE_MESSAGES[error.failure], { cause: error })
+    : error
+
+const testConnection = async (database: Database, input: unknown) => {
+  const connection = toConnection(database, input)
+  if (connection.url === '') {
+    throw new AppError('Digite o endereço do sistema da loja para testar.')
+  }
+  try {
+    await checkStoreSystemHealth(connection)
+  } catch (error) {
+    throw toAppError(error)
+  }
+}
+
+// The first code the system prices wins, in the product's order (#154)
+const findProductPrice = async (
+  connection: StoreSystemConnection,
+  product: Product
+) => {
+  for (const code of product.codes) {
+    let answer: unknown
+    try {
+      answer = await fetchStoreSystemProduct(connection, code)
+    } catch (error) {
+      throw toAppError(error)
+    }
+    if (answer === undefined) continue
+    const match = storeSystemMatchSchema.safeParse(answer)
+    if (!match.success) {
+      throw new AppError(FAILURE_MESSAGES.invalid, { cause: match.error })
+    }
+    const price = getStorePrice(match.data)
+    if (price !== undefined) return price
+  }
+}
+
+// Undefined when the store system is off or doesn't price the product
+const findPrice = async (database: Database, productId: unknown) => {
+  const connection = findConnection(database)
+  if (!connection) return
+  const [id] = productIdsSchema.parse([productId])
+  const product = productModel.findById(database, id)
+  return product && findProductPrice(connection, product)
+}
+
+export type PriceRefresh = {
+  prices: Record<string, number>
+  missing: number
+  failed: number
+}
+
+const mapWithConcurrency = async <TItem, TResult>(
+  items: TItem[],
+  limit: number,
+  map: (item: TItem) => Promise<TResult>
+) => {
+  const results: TResult[] = []
+  let next = 0
+  const work = async () => {
+    while (next < items.length) {
+      const index = next
+      next += 1
+      results[index] = await map(items[index])
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, work))
+  return results
+}
+
+// A product the system fails on keeps its price, unless it fails on every one, which is a
+// connection to fix rather than a product
+const refreshPrices = async (
+  database: Database,
+  productIds: unknown
+): Promise<PriceRefresh> => {
+  const connection = findConnection(database)
+  if (!connection) {
+    throw new AppError(
+      'Configure o sistema da loja em Configurações para atualizar os preços.'
+    )
+  }
+  const ids = [...new Set(productIdsSchema.parse(productIds))]
+  const products = ids.flatMap((id) => {
+    const product = productModel.findById(database, id)
+    return product ? [product] : []
+  })
+
+  const outcomes = await mapWithConcurrency(
+    products,
+    REFRESH_CONCURRENCY,
+    async (product) => {
+      try {
+        return { product, price: await findProductPrice(connection, product) }
+      } catch (error) {
+        return { product, error }
+      }
+    }
+  )
+
+  const failures = outcomes.filter((outcome) => 'error' in outcome)
+  if (failures.length > 0 && failures.length === outcomes.length) {
+    throw failures[0].error
+  }
+
+  const prices: Record<string, number> = {}
+  let missing = 0
+  for (const outcome of outcomes) {
+    if ('error' in outcome) continue
+    if (outcome.price === undefined) missing += 1
+    else prices[outcome.product.id] = outcome.price
+  }
+  return { prices, missing, failed: failures.length }
+}
+
+export const storeSystemModel = {
+  findSettings,
+  isConfigured,
+  save,
+  testConnection,
+  findPrice,
+  refreshPrices
+}

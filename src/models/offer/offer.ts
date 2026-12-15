@@ -279,6 +279,51 @@ export const setProductPrice = (
     )
   }))
 
+// A price from the store's system arrives after the product went in (#154), and never replaces one
+// the store typed meanwhile or one the product has on another page
+export const setMissingProductPrice = (
+  pages: OfferPage[],
+  productId: string,
+  priceInCents: number
+) => {
+  const slots = pages.flatMap((page) => page.slots)
+  const hasPrice = slots.some(
+    (slot) => slot?.product.id === productId && slot.priceInCents > 0
+  )
+  const isPlaced = slots.some((slot) => slot?.product.id === productId)
+  return hasPrice || !isPlaced
+    ? pages
+    : setProductPrice(pages, productId, priceInCents)
+}
+
+// Past the layout too, since those slots come back with their price if the layout grows
+export const listOfferProductIds = (pages: OfferPage[]) => [
+  ...new Set(
+    pages.flatMap((page) =>
+      page.slots.flatMap((slot) => (slot ? [slot.product.id] : []))
+    )
+  )
+]
+
+// The store asked for the system's prices, so they replace typed ones (#154)
+export const applyProductPrices = (
+  pages: OfferPage[],
+  prices: Record<string, number>
+) => {
+  const changed = new Set<string>()
+  const next = pages.map((page) => ({
+    ...page,
+    slots: page.slots.map((slot) => {
+      if (!slot) return slot
+      const priceInCents = prices[slot.product.id] as number | undefined
+      if (priceInCents === undefined) return slot
+      if (slot.priceInCents !== priceInCents) changed.add(slot.product.id)
+      return { ...slot, priceInCents }
+    })
+  }))
+  return { pages: next, changed: changed.size }
+}
+
 // Only a slot the layout shows lends its price, like the notice under the price field, so a price
 // never comes in unexplained. The first one wins, since an offer saved before #93 may hold two
 export const findProductPrice = (pages: OfferPage[], productId: string) =>

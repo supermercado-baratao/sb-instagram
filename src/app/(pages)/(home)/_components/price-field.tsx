@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { Field, FieldLabel } from '@/app/components/ui/shadcn/field'
 import { Input } from '@/app/components/ui/shadcn/input'
@@ -16,6 +16,8 @@ type PriceFieldProps = {
   // A slot outside the poster isn't printed, so its empty price never holds a save or a generation
   required: boolean
   otherPages: number[]
+  // Filled from the store system after the product went in (#154)
+  fromStore: boolean
   onChange: (priceInCents: number) => void
 }
 
@@ -37,20 +39,34 @@ export const PriceField = ({
   selectOnFocus,
   required,
   otherPages,
+  fromStore,
   onChange
 }: PriceFieldProps) => {
   const [text, setText] = useState(
     priceInCents > 0 ? formatPrice(priceInCents) : ''
   )
+  const [shownPrice, setShownPrice] = useState(priceInCents)
   const [left, setLeft] = useState(false)
-  const selectPending = useRef(selectOnFocus)
+  const [selectPending, setSelectPending] = useState(selectOnFocus)
   const invalid = left && text !== '' && parsePrice(text) === null
   const errorId = `${id}-error`
   const sharedId = `${id}-shared`
+  const storeId = `${id}-store`
   const describedBy = [
     invalid && errorId,
-    otherPages.length > 0 && sharedId
+    otherPages.length > 0 && sharedId,
+    fromStore && storeId
   ].filter(Boolean)
+
+  // A price from elsewhere (the store system, "Atualizar preços") replaces the text, while what is
+  // typed comes back as the same price and is kept as typed
+  if (priceInCents !== shownPrice) {
+    setShownPrice(priceInCents)
+    if ((parsePrice(text) ?? 0) !== priceInCents) {
+      setText(priceInCents > 0 ? formatPrice(priceInCents) : '')
+      setSelectPending(true)
+    }
+  }
 
   return (
     <Field data-invalid={invalid ? true : undefined}>
@@ -73,12 +89,14 @@ export const PriceField = ({
           describedBy.length > 0 ? describedBy.join(' ') : undefined
         }
         onFocus={(event) => {
-          if (!selectPending.current) return
-          selectPending.current = false
+          if (!selectPending) return
+          setSelectPending(false)
           event.target.select()
         }}
         onChange={(event) => {
           setText(event.target.value)
+          // A price brought while the field had the focus is replaced as it is typed
+          setSelectPending(false)
           onChange(parsePrice(event.target.value) ?? 0)
         }}
         onBlur={() => setLeft(true)}
@@ -92,6 +110,11 @@ export const PriceField = ({
       {otherPages.length > 0 && (
         <p id={sharedId} className="text-sm text-muted-foreground">
           {describeOtherPages(otherPages)}
+        </p>
+      )}
+      {fromStore && (
+        <p id={storeId} className="text-sm text-muted-foreground">
+          Preço do dia no sistema da loja.
         </p>
       )}
     </Field>
