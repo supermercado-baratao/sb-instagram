@@ -29,8 +29,8 @@ test('saves a scanned product and opens it in a dialog when it is scanned again'
     .getByRole('button', { name: `Cadastrar produto com o código ${code}` })
     .click()
   await expect(dialog.getByText('Código interno novo')).toBeVisible()
-  await dialog.getByLabel('Descrição').fill('Picanha bovina')
-  await dialog.getByLabel('Unidade').fill('1 kg')
+  await dialog.getByLabel('Descrição', { exact: true }).fill('Picanha bovina')
+  await dialog.getByLabel('Unidade', { exact: true }).fill('1 kg')
   await dialog.getByLabel('Enviar foto').setInputFiles({
     name: 'picanha.png',
     mimeType: 'image/png',
@@ -45,17 +45,23 @@ test('saves a scanned product and opens it in a dialog when it is scanned again'
   await codeField.press('Enter')
 
   await expect(editDialog.getByText('Produto já cadastrado')).toBeVisible()
-  await expect(editDialog.getByLabel('Descrição')).toHaveValue('Picanha bovina')
-  await expect(editDialog.getByLabel('Unidade')).toHaveValue('1 kg')
+  await expect(editDialog.getByLabel('Descrição', { exact: true })).toHaveValue(
+    'Picanha bovina'
+  )
+  await expect(editDialog.getByLabel('Unidade', { exact: true })).toHaveValue(
+    '1 kg'
+  )
   await expect(
     editDialog.getByAltText('Foto do produto Picanha bovina')
   ).toHaveJSProperty('naturalWidth', 1)
 
   // Closing with changes asks first: staying keeps them, leaving drops them
-  await editDialog.getByLabel('Unidade').fill('500 g')
+  await editDialog.getByLabel('Unidade', { exact: true }).fill('500 g')
   await page.keyboard.press('Escape')
   await leave.getByRole('button', { name: 'Continuar editando' }).click()
-  await expect(editDialog.getByLabel('Unidade')).toHaveValue('500 g')
+  await expect(editDialog.getByLabel('Unidade', { exact: true })).toHaveValue(
+    '500 g'
+  )
   await editDialog.getByRole('button', { name: 'Fechar' }).click()
   await leave.getByRole('button', { name: 'Sair sem salvar' }).click()
   await expect(editDialog).toBeHidden()
@@ -63,8 +69,10 @@ test('saves a scanned product and opens it in a dialog when it is scanned again'
 
   await codeField.fill(code)
   await codeField.press('Enter')
-  await expect(editDialog.getByLabel('Unidade')).toHaveValue('1 kg')
-  await editDialog.getByLabel('Unidade').fill('500 g')
+  await expect(editDialog.getByLabel('Unidade', { exact: true })).toHaveValue(
+    '1 kg'
+  )
+  await editDialog.getByLabel('Unidade', { exact: true }).fill('500 g')
   await editDialog.getByRole('button', { name: 'Salvar produto' }).click()
   await expect(editDialog).toBeHidden()
   // The first notice is still fading out
@@ -86,7 +94,7 @@ test('finds a saved product by name and opens it from the list', async ({
   await page.getByRole('button', { name: 'Cadastrar produto' }).click()
   await dialog.getByLabel('Código de barras ou código interno').fill(code)
   await dialog.getByLabel('Código de barras ou código interno').press('Enter')
-  await dialog.getByLabel('Descrição').fill(name)
+  await dialog.getByLabel('Descrição', { exact: true }).fill(name)
   await dialog.getByRole('button', { name: 'Salvar produto' }).click()
   await expect(page.getByText(`${name} salvo`)).toBeVisible()
 
@@ -100,8 +108,12 @@ test('finds a saved product by name and opens it from the list', async ({
 
   const editDialog = page.getByRole('dialog', { name: 'Editar produto' })
   await expect(editDialog.getByText('Produto já cadastrado')).toBeVisible()
-  await expect(editDialog.getByLabel('Descrição')).toHaveValue(name)
-  await expect(editDialog.getByLabel('Descrição')).toBeFocused()
+  await expect(editDialog.getByLabel('Descrição', { exact: true })).toHaveValue(
+    name
+  )
+  await expect(
+    editDialog.getByLabel('Descrição', { exact: true })
+  ).toBeFocused()
 
   // Nothing changed, so it closes without asking and the focus goes back to the row
   await page.keyboard.press('Escape')
@@ -123,8 +135,8 @@ test('registers a product from the create dialog', async ({ page }) => {
   await codeField.press('Enter')
 
   await expect(dialog.getByText('Código interno novo')).toBeVisible()
-  await expect(dialog.getByLabel('Descrição')).toBeFocused()
-  await dialog.getByLabel('Descrição').fill(name)
+  await expect(dialog.getByLabel('Descrição', { exact: true })).toBeFocused()
+  await dialog.getByLabel('Descrição', { exact: true }).fill(name)
   await dialog.getByRole('button', { name: 'Salvar produto' }).click()
 
   await expect(dialog).toBeHidden()
@@ -147,7 +159,7 @@ test('opens the registered product when its code is typed in the create dialog',
   await page.getByRole('button', { name: 'Cadastrar produto' }).click()
   await dialogCode.fill(code)
   await dialogCode.press('Enter')
-  await dialog.getByLabel('Descrição').fill(name)
+  await dialog.getByLabel('Descrição', { exact: true }).fill(name)
   await dialog.getByRole('button', { name: 'Salvar produto' }).click()
   await expect(page.getByText(`${name} salvo`)).toBeVisible()
 
@@ -161,8 +173,12 @@ test('opens the registered product when its code is typed in the create dialog',
 
   await expect(dialog).toBeHidden()
   const editDialog = page.getByRole('dialog', { name: 'Editar produto' })
-  await expect(editDialog.getByLabel('Descrição')).toHaveValue(name)
-  await expect(editDialog.getByLabel('Descrição')).toBeFocused()
+  await expect(editDialog.getByLabel('Descrição', { exact: true })).toHaveValue(
+    name
+  )
+  await expect(
+    editDialog.getByLabel('Descrição', { exact: true })
+  ).toBeFocused()
 
   await editDialog.press('Escape')
   await expect(editDialog).toBeHidden()
@@ -183,7 +199,7 @@ test('asks before replacing a product registered again with other data', async (
     await page.getByRole('button', { name: 'Cadastrar produto' }).click()
     await codeField.fill(code)
     await codeField.press('Enter')
-    await dialog.getByLabel('Descrição').fill(productName)
+    await dialog.getByLabel('Descrição', { exact: true }).fill(productName)
     await dialog.getByRole('button', { name: 'Salvar produto' }).click()
   }
 
@@ -227,7 +243,7 @@ test('chooses between a single product and a group with the same code', async ({
   await page.getByRole('button', { name: 'Cadastrar produto' }).click()
   await dialogCode.fill(lavender)
   await dialogCode.press('Enter')
-  await dialog.getByLabel('Descrição').fill(single)
+  await dialog.getByLabel('Descrição', { exact: true }).fill(single)
   await dialog.getByRole('button', { name: 'Salvar produto' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByText(`${single} salvo`)).toBeVisible()
@@ -238,7 +254,7 @@ test('chooses between a single product and a group with the same code', async ({
   await expect(
     dialog.getByText(`Este código já está cadastrado em ${single}.`)
   ).toBeVisible()
-  await dialog.getByLabel('Descrição').fill(group)
+  await dialog.getByLabel('Descrição', { exact: true }).fill(group)
   await dialog.getByLabel('Adicionar código').fill(fennel)
   await dialog.getByLabel('Adicionar código').press('Enter')
   await expect(
@@ -260,8 +276,12 @@ test('chooses between a single product and a group with the same code', async ({
   await choice.getByRole('button', { name: new RegExp(`^${group}`) }).click()
 
   const editDialog = page.getByRole('dialog', { name: 'Editar produto' })
-  await expect(editDialog.getByLabel('Descrição')).toHaveValue(group)
-  await expect(editDialog.getByLabel('Descrição')).toBeFocused()
+  await expect(editDialog.getByLabel('Descrição', { exact: true })).toHaveValue(
+    group
+  )
+  await expect(
+    editDialog.getByLabel('Descrição', { exact: true })
+  ).toBeFocused()
   await expect(editDialog.getByRole('list', { name: 'Códigos' })).toHaveText(
     new RegExp(`${fennel}.*${lavender}`)
   )
@@ -298,7 +318,7 @@ test('merges two products and finds the kept one by the merged code', async ({
     await page.getByRole('button', { name: 'Cadastrar produto' }).click()
     await dialogCode.fill(code)
     await dialogCode.press('Enter')
-    await dialog.getByLabel('Descrição').fill(name)
+    await dialog.getByLabel('Descrição', { exact: true }).fill(name)
     await dialog.getByRole('button', { name: 'Salvar produto' }).click()
     await expect(page.getByText(`${name} salvo`)).toBeVisible()
   }
@@ -324,7 +344,9 @@ test('merges two products and finds the kept one by the merged code', async ({
   await codeField.fill(fennel)
   await codeField.press('Enter')
   const editDialog = page.getByRole('dialog', { name: 'Editar produto' })
-  await expect(editDialog.getByLabel('Descrição')).toHaveValue(kept)
+  await expect(editDialog.getByLabel('Descrição', { exact: true })).toHaveValue(
+    kept
+  )
   await expect(editDialog.getByRole('list', { name: 'Códigos' })).toHaveText(
     new RegExp(`${fennel}.*${lavender}`)
   )
@@ -344,7 +366,7 @@ test('adds a new code to an existing product from the create dialog', async ({
   await page.getByRole('button', { name: 'Cadastrar produto' }).click()
   await dialogCode.fill(code)
   await dialogCode.press('Enter')
-  await dialog.getByLabel('Descrição').fill(name)
+  await dialog.getByLabel('Descrição', { exact: true }).fill(name)
   await dialog.getByRole('button', { name: 'Salvar produto' }).click()
   await expect(page.getByText(`${name} salvo`)).toBeVisible()
 
@@ -366,7 +388,9 @@ test('adds a new code to an existing product from the create dialog', async ({
   await codeField.fill(variation)
   await codeField.press('Enter')
   await expect(
-    page.getByRole('dialog', { name: 'Editar produto' }).getByLabel('Descrição')
+    page
+      .getByRole('dialog', { name: 'Editar produto' })
+      .getByLabel('Descrição', { exact: true })
   ).toHaveValue(name)
 })
 

@@ -20,7 +20,9 @@ import {
   Field,
   FieldDescription,
   FieldGroup,
-  FieldLabel
+  FieldLabel,
+  FieldLegend,
+  FieldSet
 } from '@/app/components/ui/shadcn/field'
 import { Input } from '@/app/components/ui/shadcn/input'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
@@ -35,7 +37,7 @@ import {
 import { saveProductForm, suggestProductVoiceText } from './actions'
 import { CatalogImagePicker } from './catalog-image-picker'
 import { CodesField } from './codes-field'
-import { hasProductFormChanges } from './product-form-changes'
+import { getSavedSignText, hasProductFormChanges } from './product-form-changes'
 import {
   ReplaceProductDialog,
   type ReplaceRequest
@@ -47,8 +49,9 @@ type ProductFormProps = {
   codes: string[]
   // The product's saved codes when `codes` comes in already changed, so the form starts unsaved
   savedCodes?: string[]
-  // A catalog product has no voice text yet
-  product?: ProductDetails & Partial<Pick<Product, 'voiceText'>>
+  // A catalog product has no voice or sign text yet
+  product?: ProductDetails &
+    Partial<Pick<Product, 'voiceText' | 'signName' | 'signBrand' | 'signUnit'>>
   photoUrl?: string
   // The catalog image photoUrl shows, copied when a new product is saved
   catalogEan?: string
@@ -91,10 +94,17 @@ export const ProductForm = ({
   // The inputs stay uncontrolled, so these copies only tell whether something changed
   const [description, setDescription] = useState(product?.description ?? '')
   const [unit, setUnit] = useState(product?.unit ?? '')
+  // Null follows the description or unit as they are typed, until the field is edited
+  const [signName, setSignName] = useState(product?.signName ?? null)
+  const [signBrand, setSignBrand] = useState(product?.signBrand ?? '')
+  const [signUnit, setSignUnit] = useState(product?.signUnit ?? null)
   const [initialValues] = useState(() => ({
     description: product?.description ?? '',
     unit: product?.unit ?? '',
     voiceText: product?.voiceText ?? '',
+    signName: product?.signName ?? '',
+    signBrand: product?.signBrand ?? '',
+    signUnit: product?.signUnit ?? '',
     codes: savedCodes,
     newPhoto: false
   }))
@@ -144,6 +154,9 @@ export const ProductForm = ({
     description,
     unit,
     voiceText,
+    signName: getSavedSignText(signName, description),
+    signBrand,
+    signUnit: getSavedSignText(signUnit, unit),
     codes,
     newPhoto: uploadPreview !== undefined || catalogPreview !== undefined
   })
@@ -374,6 +387,57 @@ export const ProductForm = ({
                 texto do campo.
               </FieldDescription>
             </Field>
+            <FieldSet>
+              <FieldLegend variant="label">Texto da placa</FieldLegend>
+              <FieldDescription id={`${id}-sign-description`}>
+                Como o produto aparece na placa de preço, quando difere da
+                descrição e da unidade (por exemplo, “4 rolos de 30m” em vez de
+                “4/30m”). Na placa comum, a marca vai na linha de baixo; na de
+                promoção, ao lado da descrição.
+              </FieldDescription>
+              <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_10rem]">
+                <Field>
+                  <FieldLabel htmlFor={`${id}-sign-name`}>
+                    Descrição na placa
+                  </FieldLabel>
+                  <Input
+                    id={`${id}-sign-name`}
+                    name="signName"
+                    autoComplete="off"
+                    aria-describedby={`${id}-sign-description`}
+                    value={signName ?? description}
+                    onChange={(event) => setSignName(event.target.value)}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor={`${id}-sign-unit`}>
+                    Unidade na placa
+                  </FieldLabel>
+                  <Input
+                    id={`${id}-sign-unit`}
+                    name="signUnit"
+                    autoComplete="off"
+                    aria-describedby={`${id}-sign-description`}
+                    value={signUnit ?? unit}
+                    onChange={(event) => setSignUnit(event.target.value)}
+                  />
+                </Field>
+              </div>
+              <Field>
+                <FieldLabel htmlFor={`${id}-sign-brand`}>
+                  Marca na placa
+                </FieldLabel>
+                <Input
+                  id={`${id}-sign-brand`}
+                  name="signBrand"
+                  autoComplete="off"
+                  placeholder="Ex.: Tio Manoel"
+                  aria-describedby={`${id}-sign-description`}
+                  defaultValue={product?.signBrand ?? ''}
+                  onChange={(event) => setSignBrand(event.target.value)}
+                />
+              </Field>
+            </FieldSet>
             {codeField && codesField}
           </FieldGroup>
         </div>

@@ -3,10 +3,12 @@ import { describe, expect, test } from 'vitest'
 import {
   getPhotoFileName,
   getProductChanges,
+  getSignText,
   isSafeCode,
   isSameCodeSet,
   isValidCode,
-  normalizeCodes
+  normalizeCodes,
+  toStoredSignText
 } from './product'
 
 describe('isValidCode', () => {
@@ -45,7 +47,10 @@ describe('getProductChanges', () => {
   const current = {
     description: 'Arroz agulhinha Camil',
     unit: '5 kg',
-    voiceText: null
+    voiceText: null,
+    signName: null,
+    signBrand: null,
+    signUnit: null
   }
 
   test('finds no change in the same details', () => {
@@ -57,7 +62,10 @@ describe('getProductChanges', () => {
       getProductChanges(current, {
         description: 'Arroz agulhinha tipo 1 Camil',
         unit: '5 kg',
-        voiceText: 'Arroz agulhinha Camil'
+        voiceText: 'Arroz agulhinha Camil',
+        signName: 'Arroz agulhinha',
+        signBrand: null,
+        signUnit: null
       })
     ).toEqual([
       {
@@ -65,8 +73,74 @@ describe('getProductChanges', () => {
         from: 'Arroz agulhinha Camil',
         to: 'Arroz agulhinha tipo 1 Camil'
       },
-      { field: 'voiceText', from: null, to: 'Arroz agulhinha Camil' }
+      { field: 'voiceText', from: null, to: 'Arroz agulhinha Camil' },
+      { field: 'signName', from: null, to: 'Arroz agulhinha' }
     ])
+  })
+})
+
+describe('getSignText', () => {
+  const product = {
+    description: 'Papel higiênico Neve folha dupla',
+    unit: '4/30m',
+    signName: null,
+    signBrand: null,
+    signUnit: null
+  }
+
+  test('follows the description and unit without a sign text', () => {
+    expect(getSignText(product)).toEqual({
+      name: 'Papel higiênico Neve folha dupla',
+      brand: null,
+      unit: '4/30m'
+    })
+  })
+
+  test('takes the sign texts when set', () => {
+    expect(
+      getSignText({
+        ...product,
+        signName: 'Papel higiênico folha dupla',
+        signBrand: 'Neve',
+        signUnit: '4 rolos de 30m'
+      })
+    ).toEqual({
+      name: 'Papel higiênico folha dupla',
+      brand: 'Neve',
+      unit: '4 rolos de 30m'
+    })
+  })
+})
+
+describe('toStoredSignText', () => {
+  test('stores a sign text equal to the description or unit as null', () => {
+    expect(
+      toStoredSignText({
+        description: 'Presunto',
+        unit: 'Kg',
+        signName: 'Presunto',
+        signBrand: 'Sadia',
+        signUnit: 'Kg'
+      })
+    ).toEqual({
+      description: 'Presunto',
+      unit: 'Kg',
+      signName: null,
+      signBrand: 'Sadia',
+      signUnit: null
+    })
+  })
+
+  test('keeps a sign text of its own', () => {
+    const product = {
+      description: 'Papel higiênico Neve folha dupla',
+      unit: '4/30m',
+      signName: 'Papel higiênico folha dupla',
+      signBrand: 'Neve',
+      signUnit: '4 rolos de 30m'
+    }
+
+    expect(toStoredSignText(product)).toEqual(product)
   })
 })
 

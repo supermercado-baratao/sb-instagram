@@ -72,6 +72,7 @@ Clique em **Cadastrar produto**, ou bipe um código novo, e preencha:
 - **Unidade:** como o produto é vendido, por exemplo "1kg", "395g" ou "2L". Ela aparece junto do preço.
 - **Foto:** em **Enviar foto**, escolha uma foto do produto (JPG, PNG ou WebP de até 10 MB). Para produtos sem código de barras, como carnes e frios, a janela também oferece **Ou escolha uma imagem do catálogo**.
 - **Texto da locução:** como o comercial fala o produto. Clique em **Sugerir** para o app escrever por você, com números e medidas por extenso. Deixe vazio para usar sempre a sugestão (veja [Comercial](#6-comercial)).
+- **Texto da placa:** como o produto aparece na placa de preço. **Descrição na placa** e **Unidade na placa** começam iguais à **Descrição** e à **Unidade** e acompanham as duas até você mudá-las, para quando a placa pede outro texto (por exemplo, "Papel higiênico folha dupla" e "4 rolos de 30m", quando a oferta usa "4/30m"). Em **Marca na placa**, escreva a marca ("Neve"): na placa comum ela vai na linha de baixo; na de promoção, ao lado da descrição.
 - **Outros códigos:** quando uma foto vale para várias variações, como as fragrâncias de um sabonete, bipe aqui o código de cada uma. Bipar qualquer um deles encontra o mesmo produto.
 
 ![Animação: cadastro de um produto com código interno, descrição, unidade, texto sugerido e foto](./imagens/uso/produto-cadastrar.gif)
@@ -82,7 +83,7 @@ Se o código for de um produto que você já cadastrou, a janela avisa e oferece
 
 Bipe o código, ou clique no produto na lista, para abrir **Editar produto**. Mude o que precisar e clique em **Salvar produto**. A oferta atual já mostra a mudança.
 
-![Janela Editar produto com os códigos, a descrição, a unidade e a foto](./imagens/uso/produto-editar.png)
+![Janela Editar produto com os códigos, a descrição, a unidade, a foto, o texto da locução e o texto da placa](./imagens/uso/produto-editar.png)
 
 ### A lista de produtos
 

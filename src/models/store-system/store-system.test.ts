@@ -207,6 +207,9 @@ describe('findOfferCheck', () => {
       description: 'Picanha bovina',
       unit: 'Kg',
       voiceText: null,
+      signName: null,
+      signBrand: null,
+      signUnit: null,
       photo: null
     },
     priceInCents: 899

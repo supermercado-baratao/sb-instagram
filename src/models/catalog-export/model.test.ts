@@ -72,7 +72,13 @@ const setup = async () => {
   migrate(database, { migrationsFolder })
 
   const addProduct = async (
-    { codes, ...product }: Omit<Product, 'id' | 'photo' | 'voiceText'>,
+    {
+      codes,
+      ...product
+    }: Omit<
+      Product,
+      'id' | 'photo' | 'voiceText' | 'signName' | 'signBrand' | 'signUnit'
+    >,
     photo?: Buffer
   ) => {
     const id = randomUUID()

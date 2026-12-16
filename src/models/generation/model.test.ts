@@ -31,6 +31,9 @@ const product: Product = {
   description: 'Leite Condensado Moça',
   unit: '395 g',
   voiceText: null,
+  signName: null,
+  signBrand: null,
+  signUnit: null,
   photo: null
 }
 

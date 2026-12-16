@@ -33,7 +33,10 @@ type ReplaceProductDialogProps = {
 const FIELD_LABELS: Record<ProductChange['field'], string> = {
   description: 'Descrição',
   unit: 'Unidade',
-  voiceText: 'Texto da locução'
+  voiceText: 'Texto da locução',
+  signName: 'Descrição na placa',
+  signBrand: 'Marca na placa',
+  signUnit: 'Unidade na placa'
 }
 
 const PHOTO_CHANGE_LABELS: Record<NonNullable<PhotoChange>, string> = {

@@ -16,6 +16,9 @@ const item = (description: string, priceInCents: number): OfferItem => ({
     description,
     unit: '500g',
     voiceText: null,
+    signName: null,
+    signBrand: null,
+    signUnit: null,
     photo: 'foto.png'
   },
   priceInCents

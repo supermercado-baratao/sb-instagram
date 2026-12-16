@@ -37,6 +37,9 @@ const item = (
     description,
     unit: null,
     voiceText,
+    signName: null,
+    signBrand: null,
+    signUnit: null,
     photo: null
   },
   priceInCents

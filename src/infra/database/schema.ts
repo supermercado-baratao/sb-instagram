@@ -20,6 +20,11 @@ export const products = sqliteTable(
     unit: text(),
     // How the radio ad speaks the product; null falls back to suggestVoiceText (#72)
     voiceText: text(),
+    // A price sign's text, written apart from the description and unit (e.g. "4/30m" on the poster,
+    // "4 rolos de 30m" on the sign); null follows the description and unit (#159)
+    signName: text(),
+    signBrand: text(),
+    signUnit: text(),
     // File name inside photos/, derived by getPhotoFileName and renamed when the codes change
     photo: text()
   },

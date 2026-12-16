@@ -14,12 +14,18 @@ export type Product = {
   unit: string | null
   // How the radio ad speaks it; null falls back to suggestVoiceText (#72)
   voiceText: string | null
+  // A price sign's text, written apart from the poster's (#159); null follows the description
+  signName: string | null
+  signBrand: string | null
+  // Null follows the unit, which the poster may abbreviate ("4/30m" for "4 rolos de 30m")
+  signUnit: string | null
   photo: string | null
 }
 
 export type ProductDetails = Pick<Product, 'description' | 'unit'>
 
-export type ProductFields = ProductDetails & Pick<Product, 'voiceText'>
+export type ProductFields = ProductDetails &
+  Pick<Product, 'voiceText' | 'signName' | 'signBrand' | 'signUnit'>
 
 export type ProductChange = {
   field: keyof ProductFields
@@ -27,7 +33,14 @@ export type ProductChange = {
   to: string | null
 }
 
-const DETAIL_FIELDS = ['description', 'unit', 'voiceText'] as const
+const DETAIL_FIELDS = [
+  'description',
+  'unit',
+  'voiceText',
+  'signName',
+  'signBrand',
+  'signUnit'
+] as const
 
 export const getProductChanges = (
   current: ProductFields,
@@ -36,6 +49,31 @@ export const getProductChanges = (
   DETAIL_FIELDS.filter((field) => current[field] !== next[field]).map(
     (field) => ({ field, from: current[field], to: next[field] })
   )
+
+type SignSource = Pick<
+  Product,
+  'description' | 'unit' | 'signName' | 'signBrand' | 'signUnit'
+>
+
+export type SignText = {
+  name: string
+  // A regular sign shows it on its own line, a promotion one beside the name
+  brand: string | null
+  unit: string | null
+}
+
+export const getSignText = (product: SignSource): SignText => ({
+  name: product.signName ?? product.description,
+  brand: product.signBrand,
+  unit: product.signUnit ?? product.unit
+})
+
+// A sign text equal to the description or unit is stored as null, so it keeps following them
+export const toStoredSignText = <T extends SignSource>(product: T): T => ({
+  ...product,
+  signName: product.signName === product.description ? null : product.signName,
+  signUnit: product.signUnit === product.unit ? null : product.signUnit
+})
 
 // A community catalog product the store hasn't saved yet, found by any of its EANs
 export type CatalogMatch = ProductDetails & {

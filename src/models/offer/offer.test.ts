@@ -54,6 +54,9 @@ const item: OfferItem = {
     description: 'Picanha bovina',
     unit: 'Kg',
     voiceText: null,
+    signName: null,
+    signBrand: null,
+    signUnit: null,
     photo: null
   },
   priceInCents: 6990

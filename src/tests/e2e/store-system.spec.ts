@@ -106,7 +106,7 @@ const registerProduct = async (
   await page.getByRole('button', { name: 'Cadastrar produto' }).click()
   await codeField.fill(code)
   await codeField.press('Enter')
-  await dialog.getByLabel('Descrição').fill(description)
+  await dialog.getByLabel('Descrição', { exact: true }).fill(description)
   await dialog.getByRole('button', { name: 'Salvar produto' }).click()
   await expect(page.getByText(`${description} salvo`)).toBeVisible()
 }

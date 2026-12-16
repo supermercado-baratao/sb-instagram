@@ -73,8 +73,10 @@ test('saves the radio ad settings and suggests the voice text through the dictio
   await dialog
     .getByLabel('Código de barras ou código interno')
     .fill(getTestCode(Date.now()))
-  await dialog.getByLabel('Descrição').fill('Biscoito Cream Cracker Vitarella')
-  await dialog.getByLabel('Unidade').fill('400g')
+  await dialog
+    .getByLabel('Descrição', { exact: true })
+    .fill('Biscoito Cream Cracker Vitarella')
+  await dialog.getByLabel('Unidade', { exact: true }).fill('400g')
   await dialog.getByRole('button', { name: 'Sugerir' }).click()
 
   await expect(
@@ -92,7 +94,7 @@ test('previews the radio ad of the saved offer before saving', async ({
   await page.goto('/produtos')
   await page.getByRole('button', { name: 'Cadastrar produto' }).click()
   await dialog.getByLabel('Código de barras ou código interno').fill(code)
-  await dialog.getByLabel('Descrição').fill('Arroz agulhinha')
+  await dialog.getByLabel('Descrição', { exact: true }).fill('Arroz agulhinha')
   await dialog.getByRole('button', { name: 'Salvar produto' }).click()
   await expect(page.getByText('Arroz agulhinha salvo')).toBeVisible()
 
@@ -190,7 +192,7 @@ test('speaks repeated products once and closes each round by its position', asyn
     await dialog
       .getByLabel('Código de barras ou código interno')
       .fill(getCode(name))
-    await dialog.getByLabel('Descrição').fill(name)
+    await dialog.getByLabel('Descrição', { exact: true }).fill(name)
     await dialog.getByRole('button', { name: 'Salvar produto' }).click()
     await expect(page.getByText(`${name} salvo`)).toBeVisible()
   }
