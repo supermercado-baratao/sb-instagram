@@ -44,6 +44,10 @@ import {
   priceTagSizes
 } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
+import {
+  findOfferCheck,
+  type OfferChecks
+} from '@/models/store-system/store-system'
 
 import { CLEAR_NOTE, ClearOfferButton } from './clear-offer-button'
 import type { MoveTarget } from './move-product-button'
@@ -78,6 +82,8 @@ type PagePanelProps = {
   templates: PosterTemplate[]
   noEanImages: string[]
   photoVersion?: number
+  // The last offer check, by product id (#155)
+  checks?: OfferChecks
   onChange: (page: OfferPage) => void
   onPriceChange: (productId: string, priceInCents: number) => void
   // Set only with the store system on (#154)
@@ -97,6 +103,7 @@ export const PagePanel = ({
   templates,
   noEanImages,
   photoVersion,
+  checks,
   onChange,
   onPriceChange,
   onStorePrice,
@@ -139,6 +146,7 @@ export const PagePanel = ({
         noEanImages={noEanImages}
         photoVersion={photoVersion}
         outside={position >= page.layout}
+        check={slot ? findOfferCheck(checks, slot) : undefined}
         canMoveBefore={getSlotMoveTarget(page, position, 'before') !== null}
         canMoveAfter={getSlotMoveTarget(page, position, 'after') !== null}
         onChange={(next) => onChange(setSlot(page, position, next))}

@@ -1,4 +1,4 @@
-import { createServer, type Server } from 'node:http'
+import { createServer, type IncomingMessage, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
 import { expect, type Page, test } from '@playwright/test'
@@ -7,15 +7,74 @@ import { openEmptyOffer } from './offer-helpers'
 
 const API_KEY = 'e2e-key'
 
-// Stands in for the store's management system (#154), answering only the prices of `prices`
+// Matched by id, as vr-api answers an internal code: no barcode and nulls where VR has no value
+const getMatch = (code: string, priceInCents: number) => ({
+  matchedBy: 'id',
+  matchedCode: null,
+  product: {
+    id: 1,
+    description: code,
+    shortDescription: null,
+    unit: null,
+    codes: [],
+    store: {
+      active: true,
+      priceInCents,
+      nextDayPriceInCents: null,
+      costInCents: 100
+    }
+  }
+})
+
+type OfferCheckRequest = {
+  items: { codes: string[]; priceInCents: number }[]
+}
+
+const checkOfferItem = (
+  prices: Map<string, number>,
+  { codes, priceInCents }: OfferCheckRequest['items'][number]
+) => {
+  const results = codes.map((code) => {
+    const price = prices.get(code)
+    let status = 'not_found'
+    if (price !== undefined) {
+      status = price === priceInCents ? 'ok' : 'price_mismatch'
+    }
+    return {
+      code,
+      status,
+      checkDigitValid: true,
+      match: price === undefined ? null : getMatch(code, price),
+      suggestions: []
+    }
+  })
+  return { codes, priceInCents, status: results[0].status, results }
+}
+
+const readBody = async (request: IncomingMessage) => {
+  const chunks: Buffer[] = []
+  for await (const chunk of request) chunks.push(chunk as Buffer)
+  return JSON.parse(Buffer.concat(chunks).toString()) as OfferCheckRequest
+}
+
+// Stands in for the store's management system (#154, #155), answering only the prices of `prices`
 const startStoreSystem = async (prices: Map<string, number>) => {
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
     if (request.headers.authorization !== `Bearer ${API_KEY}`) {
       response.writeHead(401).end()
       return
     }
     if (request.url === '/health') {
       response.writeHead(200).end()
+      return
+    }
+    if (request.method === 'POST' && request.url === '/offers/validate') {
+      const { items } = await readBody(request)
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end(
+        JSON.stringify({
+          items: items.map((item) => checkOfferItem(prices, item))
+        })
+      )
       return
     }
     const code = decodeURIComponent(
@@ -26,26 +85,9 @@ const startStoreSystem = async (prices: Map<string, number>) => {
       response.writeHead(404).end()
       return
     }
-    const productCode = { code, unit: 'UN', quantity: 1 }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(
-      JSON.stringify({
-        matchedBy: 'id',
-        matchedCode: productCode,
-        product: {
-          id: 1,
-          description: code,
-          shortDescription: code,
-          unit: 'UN',
-          codes: [productCode],
-          store: {
-            active: true,
-            priceInCents: price,
-            nextDayPriceInCents: price + 100,
-            costInCents: 100
-          }
-        }
-      })
-    )
+    response
+      .writeHead(200, { 'Content-Type': 'application/json' })
+      .end(JSON.stringify(getMatch(code, price)))
   })
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
   const { port } = server.address() as AddressInfo
@@ -78,6 +120,12 @@ const saveStoreSystem = async (page: Page, url: string, apiKey = '') => {
       url ? 'Sistema da loja salvo.' : 'Sistema da loja desligado.'
     )
   ).toBeVisible()
+}
+
+const connectStoreSystem = async (page: Page, prices: Map<string, number>) => {
+  const storeSystem = await startStoreSystem(prices)
+  running.storeSystem = storeSystem
+  await saveStoreSystem(page, storeSystem.url, API_KEY)
 }
 
 const running: { storeSystem?: { server: Server; url: string } } = {}
@@ -137,4 +185,53 @@ test('fills a scanned product with today’s price and refreshes every price', a
   await expect(ricePrice).toHaveValue('9,49')
   await expect(beansPrice).toHaveValue('12,99')
   await expect(page.getByText('Alterações não salvas')).toBeVisible()
+})
+
+test('checks the offer against the store system', async ({ page }) => {
+  test.slow()
+
+  const run = Date.now()
+  const rice = `E2E-CHECK-RICE-${run}`
+  const beans = `E2E-CHECK-BEANS-${run}`
+  const prices = new Map([
+    [rice, 899],
+    [beans, 1299]
+  ])
+  await registerProduct(page, rice, 'Arroz conferido')
+  await registerProduct(page, beans, 'Feijão conferido')
+  await connectStoreSystem(page, prices)
+
+  await openEmptyOffer(page)
+  for (const [index, code] of [rice, beans].entries()) {
+    const slot = page.getByLabel(`Produto ${index + 1}`, { exact: true })
+    await slot.fill(code)
+    await slot.press('Enter')
+  }
+  const beansPrice = page.getByLabel('Preço de Feijão conferido (R$)')
+  await expect(beansPrice).toHaveValue('12,99')
+  await beansPrice.fill('11,99')
+
+  await page.getByRole('button', { name: 'Conferir oferta' }).click()
+  await expect(
+    page.getByText(
+      '1 ok e 1 com preço diferente. Veja o motivo em cada produto na arte 1.',
+      { exact: true }
+    )
+  ).toBeVisible()
+  const riceSlot = page.getByRole('group', { name: 'Produto 1' })
+  const beansSlot = page.getByRole('group', { name: 'Produto 2' })
+  await expect(
+    riceSlot.getByText('Preço confere com o sistema da loja.')
+  ).toBeVisible()
+  await expect(beansSlot.getByText('Preço no caixa: R$ 12,99.')).toBeVisible()
+
+  // A result stands only for the price that was checked
+  await beansPrice.fill('12,99')
+  await expect(beansSlot.getByText('Preço no caixa: R$ 12,99.')).toBeHidden()
+  await expect(
+    page.getByText(
+      '1 ok. 1 produto mudou depois da conferência. Confira de novo.',
+      { exact: true }
+    )
+  ).toBeVisible()
 })

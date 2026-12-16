@@ -45,6 +45,8 @@ type ProductFormProps = {
   // Left out for a new product
   productId?: string
   codes: string[]
+  // The product's saved codes when `codes` comes in already changed, so the form starts unsaved
+  savedCodes?: string[]
   // A catalog product has no voice text yet
   product?: ProductDetails & Partial<Pick<Product, 'voiceText'>>
   photoUrl?: string
@@ -65,6 +67,7 @@ type ProductFormProps = {
 export const ProductForm = ({
   productId,
   codes: initialCodes,
+  savedCodes = initialCodes,
   product,
   photoUrl,
   catalogEan,
@@ -92,7 +95,7 @@ export const ProductForm = ({
     description: product?.description ?? '',
     unit: product?.unit ?? '',
     voiceText: product?.voiceText ?? '',
-    codes: initialCodes,
+    codes: savedCodes,
     newPhoto: false
   }))
   const [suggesting, startSuggest] = useTransition()

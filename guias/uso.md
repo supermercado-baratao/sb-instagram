@@ -194,6 +194,24 @@ Salvou por engano, ou limpou o que não devia? **Voltar à versão anterior** de
 
 ![Janela Voltar à versão anterior com o resumo do que volta](./imagens/uso/oferta-voltar-versao.png)
 
+### Conferir no sistema da loja
+
+Com o [sistema da loja](#sistema-da-loja) configurado, clique em **Conferir oferta**, no topo, antes de publicar. O app envia ao sistema os produtos com preço que as artes mostram, e um resumo no topo conta quantos estão certos e quantos têm algum problema, dizendo em quais artes eles estão.
+
+![Resumo da conferência no topo do editor](./imagens/uso/oferta-conferir.png)
+
+Cada produto mostra o resultado com um ícone:
+
+- **Verde:** o preço confere com o do caixa.
+- **Laranja:** o preço está certo hoje, mas o sistema já tem outro preço agendado para amanhã, ou o preço está abaixo do custo.
+- **Vermelho:** o preço no caixa é outro, o produto está inativo ou sem cadastro na loja, ou o código não foi encontrado no sistema.
+
+![Produtos da arte com o resultado da conferência](./imagens/uso/oferta-conferir-produtos.png)
+
+Quando um código de barras não é encontrado e o sistema tem um código quase igual (um dígito diferente, um erro comum ao digitar), ele aparece embaixo, com a descrição. **Trocar código** abre o produto com o código já trocado: confira e clique em **Salvar produto**.
+
+A conferência só avisa: ela não muda a oferta, não fica salva e não impede **Gerar oferta**. Corrigir um preço no caixa é feito no próprio sistema da loja. Quando você muda o preço ou o produto de um espaço, o resultado dele some; clique em **Conferir oferta** de novo para conferir outra vez. Se o sistema estiver fora do ar, ou recusar a chave, uma mensagem aparece no lugar do resumo, e a oferta continua como estava.
+
 ## 4. Gerar oferta
 
 Com a oferta salva, clique em **Gerar oferta**. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro do comercial e a lista de produtos, e guarda tudo no **Histórico**. Isso pode levar alguns segundos.

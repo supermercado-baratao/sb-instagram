@@ -21,6 +21,7 @@ import {
   findProductPrice,
   formatPrice,
   formatValidUntil,
+  getOfferCheckItems,
   getPageConflict,
   getSlotMoveTarget,
   getSlotRowTarget,
@@ -606,6 +607,48 @@ describe('prices from the store system', () => {
 
     expect(next[1].slots[1]).toBe(other)
     expect(changed).toBe(0)
+  })
+})
+
+describe('getOfferCheckItems', () => {
+  const other: OfferItem = {
+    product: {
+      ...item.product,
+      id: '7a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b',
+      codes: ['5678']
+    },
+    priceInCents: 0
+  }
+  const hidden: OfferItem = {
+    product: {
+      ...item.product,
+      id: '0e9d8c7b-6a5f-4e3d-8c2b-1a0f9e8d7c6b',
+      codes: ['9012']
+    },
+    priceInCents: 1500
+  }
+  const slots: OfferSlot[] = emptySlots
+  const pages = [
+    {
+      ...createOfferPage('mercado'),
+      layout: 4 as const,
+      slots: slots.with(0, item).with(1, other).with(5, hidden)
+    },
+    { ...createOfferPage('mercado'), slots: slots.with(2, item) }
+  ]
+
+  test('takes each product the posters show once, with its price', () => {
+    expect(getOfferCheckItems(pages)).toEqual([item])
+  })
+
+  test('leaves out a product past the layout', () => {
+    expect(getOfferCheckItems(pages)).not.toContainEqual(hidden)
+  })
+
+  test('takes a product hidden on one page but shown on another', () => {
+    const shown = [...pages, { ...pages[1], slots: slots.with(0, hidden) }]
+
+    expect(getOfferCheckItems(shown)).toEqual([item, hidden])
   })
 })
 

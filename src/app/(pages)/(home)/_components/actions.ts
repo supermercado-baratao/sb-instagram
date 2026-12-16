@@ -16,6 +16,7 @@ import {
   type PriceRefresh,
   storeSystemModel
 } from '@/models/store-system/model'
+import type { OfferCheckItem } from '@/models/store-system/store-system'
 
 export type SlotLookupResult = ProductSlotLookup | ActionError
 
@@ -70,6 +71,17 @@ export const refreshStorePricesAction = async (
     async () => ({
       status: 'refreshed' as const,
       ...(await storeSystemModel.refreshPrices(database, productIds))
+    })
+  )
+
+export const checkOfferAction = async (
+  items: { productId: string; priceInCents: number }[]
+): Promise<ActionError | { status: 'checked'; items: OfferCheckItem[] }> =>
+  runAction(
+    { fallback: 'Não foi possível conferir a oferta. Tente de novo.' },
+    async () => ({
+      status: 'checked' as const,
+      items: await storeSystemModel.checkOffer(database, items)
     })
   )
 

@@ -24,6 +24,8 @@ type EditProductDialogProps = {
   noEanImages: string[]
   onSaved: (product: Product) => void
   description?: string
+  // Codes the form starts with in place of the product's, still to be saved (#155)
+  codes?: string[]
   // Given both, the dialog has no trigger of its own and opens where the page asks
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -37,6 +39,7 @@ export const EditProductDialog = ({
   noEanImages,
   onSaved,
   description = 'As alterações valem para toda a oferta e para o cadastro do produto.',
+  codes,
   open: controlledOpen,
   onOpenChange,
   getFocusAfterSave,
@@ -47,6 +50,7 @@ export const EditProductDialog = ({
   // Saving swaps the slot's product while the popup is still closing, and the form must keep the
   // values it opened with, since its fields are uncontrolled
   const [editing, setEditing] = useState(product)
+  const [editingCodes, setEditingCodes] = useState(codes)
   const [wasOpen, setWasOpen] = useState(open)
   const [dirty, setDirty] = useState(false)
   const savedClose = useRef(false)
@@ -55,6 +59,7 @@ export const EditProductDialog = ({
     setWasOpen(open)
     if (open) {
       setEditing(product)
+      setEditingCodes(codes)
       setDirty(false)
     }
   }
@@ -100,7 +105,8 @@ export const EditProductDialog = ({
         {/* The popup unmounts when closed, so every opening starts from the current product */}
         <ProductForm
           productId={editing.id}
-          codes={editing.codes}
+          codes={editingCodes ?? editing.codes}
+          savedCodes={editing.codes}
           product={editing}
           photoUrl={
             editing.photo ? getPhotoUrl(editing.id, photoVersion) : undefined

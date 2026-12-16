@@ -186,3 +186,146 @@ describe('refreshPrices', () => {
     ).rejects.toThrow('Não foi possível conectar')
   })
 })
+
+// Answers the offer check with the given answer, keeping the requests it got
+const stubOfferCheck = (
+  answer: unknown | ((body: { items: { codes: string[] }[] }) => unknown)
+) => {
+  const fetchMock = vi.fn(
+    async (_input: string | URL | Request, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body))
+      const result = typeof answer === 'function' ? answer(body) : answer
+      if (typeof result === 'number') {
+        return new Response(null, { status: result })
+      }
+      return Response.json(result)
+    }
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+const okResult = (code: string) => ({
+  code,
+  status: 'ok',
+  checkDigitValid: true,
+  match: { ...match(store(899)), matchedCode: null },
+  suggestions: []
+})
+
+describe('checkOffer', () => {
+  test('sends each product once, with its codes, description and price', async () => {
+    const { database, addProduct } = setup()
+    storeSystemModel.save(database, { url: URL, apiKey: 'secret' })
+    const single = addProduct(['7894900011807'])
+    const group = addProduct(['2', '1'])
+    const fetchMock = stubOfferCheck(
+      ({ items }: { items: { codes: string[] }[] }) => ({
+        summary: {},
+        items: items.map(({ codes }) => ({
+          status: 'ok',
+          results: codes.map((code) => okResult(code))
+        }))
+      })
+    )
+
+    const checks = await storeSystemModel.checkOffer(database, [
+      { productId: single, priceInCents: 899 },
+      { productId: group, priceInCents: 1290 },
+      { productId: single, priceInCents: 899 }
+    ])
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(String(url)).toBe(`${URL}/offers/validate`)
+    expect(init?.method).toBe('POST')
+    expect(JSON.parse(String(init?.body))).toEqual({
+      items: [
+        {
+          description: 'Produto',
+          codes: ['7894900011807'],
+          priceInCents: 899
+        },
+        { description: 'Produto', codes: ['1', '2'], priceInCents: 1290 }
+      ]
+    })
+    expect(
+      checks.map(({ productId, priceInCents }) => [productId, priceInCents])
+    ).toEqual([
+      [single, 899],
+      [group, 1290]
+    ])
+  })
+
+  test('keeps what the system holds for each code', async () => {
+    const { database, addProduct } = setup()
+    storeSystemModel.save(database, { url: URL, apiKey: '' })
+    const id = addProduct(['7894900011808'])
+    stubOfferCheck({
+      items: [
+        {
+          status: 'not_found',
+          results: [
+            {
+              code: '7894900011808',
+              status: 'not_found',
+              checkDigitValid: false,
+              match: null,
+              suggestions: [
+                { code: '7894900011807', product: match(null).product }
+              ]
+            }
+          ]
+        }
+      ]
+    })
+
+    const [check] = await storeSystemModel.checkOffer(database, [
+      { productId: id, priceInCents: 899 }
+    ])
+
+    expect(check.results).toEqual([
+      {
+        code: '7894900011808',
+        status: 'not_found',
+        storePriceInCents: null,
+        nextDayPriceInCents: null,
+        costInCents: null,
+        suggestions: [
+          { code: '7894900011807', description: 'REFRIG COCA COLA 1,5L' }
+        ]
+      }
+    ])
+  })
+
+  test.each([
+    [401, 'recusou a chave'],
+    [500, 'respondeu com um erro'],
+    [{ items: [] }, 'formato que o app não entende'],
+    [
+      { items: [{ status: 'unknown', results: [] }] },
+      'formato que o app não entende'
+    ]
+  ])('explains a failure of %j', async (answer, message) => {
+    const { database, addProduct } = setup()
+    storeSystemModel.save(database, { url: URL, apiKey: '' })
+    stubOfferCheck(answer)
+
+    await expect(
+      storeSystemModel.checkOffer(database, [
+        { productId: addProduct(['1']), priceInCents: 899 }
+      ])
+    ).rejects.toThrow(message)
+  })
+
+  test('refuses to check while the store system is off', async () => {
+    const { database, addProduct } = setup()
+    const fetchMock = stubOfferCheck({ items: [] })
+
+    await expect(
+      storeSystemModel.checkOffer(database, [
+        { productId: addProduct(['1']), priceInCents: 899 }
+      ])
+    ).rejects.toThrow('Configure o sistema da loja')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})

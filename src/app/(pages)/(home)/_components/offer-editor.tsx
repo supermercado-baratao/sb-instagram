@@ -6,6 +6,7 @@ import {
   CircleAlert,
   Eraser,
   Images,
+  ListChecks,
   Plus,
   RefreshCw,
   Save
@@ -44,6 +45,7 @@ import {
   copySlotToPage,
   countProducts,
   findPageWithoutPrice,
+  getOfferCheckItems,
   getPageConflict,
   listOfferProductIds,
   movePage,
@@ -67,9 +69,13 @@ import {
   type PosterTemplate
 } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
-import { describePriceRefresh } from '@/models/store-system/store-system'
+import {
+  describeOfferCheck,
+  describePriceRefresh
+} from '@/models/store-system/store-system'
 
 import {
+  checkOfferAction,
   generateOfferAction,
   refreshStorePricesAction,
   restoreOfferAction,
@@ -77,6 +83,7 @@ import {
 } from './actions'
 import { CLEAR_NOTE, ClearOfferButton } from './clear-offer-button'
 import type { MoveTarget } from './move-product-button'
+import { type OfferCheckState, OfferCheckSummary } from './offer-check-summary'
 import { PagePanel } from './page-panel'
 import { PosterFullView } from './poster-full-view'
 import { PosterStage } from './poster-stage'
@@ -177,12 +184,17 @@ export const OfferEditor = ({
   const [backup, setBackup] = useState(initialBackup)
   const [restoring, startRestore] = useTransition()
   const [refreshing, startRefresh] = useTransition()
-  const busy = saving || generating || restoring || refreshing
+  // Only informs: never saved, and it blocks nothing (#155)
+  const [check, setCheck] = useState<OfferCheckState>()
+  const [checkNotice, setCheckNotice] = useState('')
+  const [checking, startCheck] = useTransition()
+  const busy = saving || generating || restoring || refreshing || checking
   const dirty = content !== saved
 
   const selectedIndex = Math.max(pageKeys.indexOf(selectedKey), 0)
   const selectedPage = content.pages[selectedIndex]
   const productCount = countProducts(content.pages)
+  const checkItems = getOfferCheckItems(content.pages)
   const filledPageCount = content.pages.filter(
     (page) => countProducts([page]) > 0
   ).length
@@ -246,6 +258,46 @@ export const OfferEditor = ({
       if (failed > 0) toast.warning(message, { duration: Infinity })
       else toast.success(message, { duration: 10_000 })
     })
+  }
+
+  // Checks what is on screen, unsaved changes included, like "Atualizar preços"
+  const checkOffer = () => {
+    // Cleared outside the transition, so the same outcome twice is announced again
+    flushSync(() => setCheckNotice(''))
+    startCheck(async () => {
+      const result = await checkOfferAction(
+        checkItems.map(({ product, priceInCents }) => ({
+          productId: product.id,
+          priceInCents
+        }))
+      )
+      if (result.status === 'error') {
+        setCheck({ kind: 'error', message: result.message })
+        setCheckNotice(`Não foi possível conferir a oferta. ${result.message}`)
+        return
+      }
+      if (result.items.length === 0) {
+        setCheck(undefined)
+        setCheckNotice('Nenhum produto para conferir.')
+        return
+      }
+      setCheck({
+        kind: 'checked',
+        checks: Object.fromEntries(
+          result.items.map((item) => [item.productId, item])
+        )
+      })
+      setCheckNotice(`Oferta conferida: ${describeOfferCheck(result.items)}`)
+    })
+  }
+
+  const closeCheck = () => {
+    // The close button goes away with the summary
+    flushSync(() => {
+      setCheck(undefined)
+      setCheckNotice('')
+    })
+    document.querySelector<HTMLElement>('#check-offer')?.focus()
   }
 
   // The product is already saved, so the saved copy takes it too and the offer doesn't look changed
@@ -482,6 +534,25 @@ export const OfferEditor = ({
                 {refreshing ? 'Atualizando preços…' : 'Atualizar preços'}
               </Button>
             )}
+            {storeSystem && (
+              <Button
+                id="check-offer"
+                variant="outline"
+                disabled={checkItems.length === 0 || busy}
+                focusableWhenDisabled
+                aria-describedby={
+                  checkItems.length === 0 ? 'check-offer-hint' : undefined
+                }
+                onClick={checkOffer}
+              >
+                {checking ? (
+                  <Spinner data-icon="inline-start" aria-hidden />
+                ) : (
+                  <ListChecks data-icon="inline-start" aria-hidden />
+                )}
+                {checking ? 'Conferindo oferta…' : 'Conferir oferta'}
+              </Button>
+            )}
             <Button
               variant="outline"
               disabled={dirty || busy}
@@ -534,6 +605,15 @@ export const OfferEditor = ({
             loja.
           </p>
         )}
+        {storeSystem && checkItems.length === 0 && (
+          <p id="check-offer-hint" className="text-sm text-muted-foreground">
+            Coloque produtos com preço nas artes para conferir a oferta no
+            sistema da loja.
+          </p>
+        )}
+        <p aria-live="polite" className="sr-only">
+          {checkNotice}
+        </p>
         {!backup && (
           <p id="restore-hint" className="text-sm text-muted-foreground">
             Ainda não há versão anterior para voltar. Ela fica guardada quando
@@ -557,6 +637,13 @@ export const OfferEditor = ({
             </p>
           )}
         </div>
+        {check && (
+          <OfferCheckSummary
+            state={check}
+            pages={content.pages}
+            onClose={closeCheck}
+          />
+        )}
       </header>
 
       {/* The preview column is as wide as a poster as tall as the screen, up to 40% of the width */}
@@ -728,6 +815,7 @@ export const OfferEditor = ({
                   templates={templates}
                   noEanImages={noEanImages}
                   photoVersion={photoVersion}
+                  checks={check?.kind === 'checked' ? check.checks : undefined}
                   onChange={(page) => updatePage(selectedIndex, page)}
                   onPriceChange={updatePrice}
                   onStorePrice={storeSystem ? fillStorePrice : undefined}
