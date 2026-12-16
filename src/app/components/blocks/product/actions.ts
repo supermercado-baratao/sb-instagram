@@ -45,6 +45,9 @@ export const saveProductForm = async (
         id: formData.get('id'),
         unit: formData.get('unit'),
         voiceText: formData.get('voiceText'),
+        signName: formData.get('signName'),
+        signBrand: formData.get('signBrand'),
+        signUnit: formData.get('signUnit'),
         catalogImage: formData.get('catalogImage'),
         catalogEan: formData.get('catalogEan'),
         replace: formData.get('replace')

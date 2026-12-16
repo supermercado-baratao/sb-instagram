@@ -149,6 +149,11 @@ const lookup = async (
     : { status: 'catalog', code, product: found.product }
 }
 
+const keepWhenLeftOut = (
+  value: string | null | undefined,
+  current: string | null | undefined
+) => (value === undefined ? (current ?? null) : value)
+
 export type PhotoSource =
   | { kind: 'upload'; image: Buffer }
   | { kind: 'no-ean'; name: string }
@@ -158,8 +163,11 @@ export type ProductInput = ProductDetails & {
   // Left out for a new product
   id?: string
   codes: string[]
-  // Left out, the current text stays
+  // Left out, the current texts stay
   voiceText?: string | null
+  signName?: string | null
+  signBrand?: string | null
+  signUnit?: string | null
   // Left out, the current photo stays, renamed if the codes change its file name
   photo?: PhotoSource
 }
@@ -255,10 +263,10 @@ const save = async (
     codes,
     description: input.description,
     unit: input.unit,
-    voiceText:
-      input.voiceText === undefined
-        ? (current?.voiceText ?? null)
-        : input.voiceText,
+    voiceText: keepWhenLeftOut(input.voiceText, current?.voiceText),
+    signName: keepWhenLeftOut(input.signName, current?.signName),
+    signBrand: keepWhenLeftOut(input.signBrand, current?.signBrand),
+    signUnit: keepWhenLeftOut(input.signUnit, current?.signUnit),
     photo
   }
 
@@ -302,7 +310,10 @@ const saveForm = async (
   const details = {
     description: form.description,
     unit: form.unit,
-    voiceText: form.voiceText
+    voiceText: form.voiceText,
+    signName: form.signName,
+    signBrand: form.signBrand,
+    signUnit: form.signUnit
   }
 
   // The current product and photo come from the server, never from the form

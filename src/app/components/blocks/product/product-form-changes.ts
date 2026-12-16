@@ -4,6 +4,9 @@ export type ProductFormValues = {
   description: string
   unit: string
   voiceText: string
+  signName: string
+  signBrand: string
+  signUnit: string
   codes: string[]
   // A photo picked in the form, an upload or a catalog image
   newPhoto: boolean
@@ -17,4 +20,11 @@ export const hasProductFormChanges = (
   initial.description.trim() !== current.description.trim() ||
   initial.unit.trim() !== current.unit.trim() ||
   initial.voiceText.trim() !== current.voiceText.trim() ||
+  initial.signName.trim() !== current.signName.trim() ||
+  initial.signBrand.trim() !== current.signBrand.trim() ||
+  initial.signUnit.trim() !== current.signUnit.trim() ||
   !isSameCodeSet(initial.codes, current.codes)
+
+// What the server stores for a sign field: blank when it follows the description or unit
+export const getSavedSignText = (value: string | null, fallback: string) =>
+  value === null || value.trim() === fallback.trim() ? '' : value

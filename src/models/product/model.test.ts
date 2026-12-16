@@ -67,6 +67,9 @@ const setup = async () => {
       description,
       unit: null,
       voiceText: null,
+      signName: null,
+      signBrand: null,
+      signUnit: null,
       photo: null,
       ...details
     }
@@ -76,6 +79,10 @@ const setup = async () => {
         id: product.id,
         description: product.description,
         unit: product.unit,
+        voiceText: product.voiceText,
+        signName: product.signName,
+        signBrand: product.signBrand,
+        signUnit: product.signUnit,
         photo: product.photo
       })
       .run()
@@ -258,6 +265,64 @@ describe('save', () => {
         { catalog, photos }
       )
     ).rejects.toThrow('O código PIC-01 só pode ter números, até 14 dígitos.')
+  })
+
+  test('keeps the voice and sign texts when they are left out', async () => {
+    const { database, catalog, photos, addProduct } = await setup()
+    const product = addProduct(['2001'], 'Arroz branco Tio Manoel', {
+      voiceText: 'arroz branco',
+      signName: 'Arroz branco',
+      signBrand: 'Tio Manoel',
+      signUnit: '5 quilos'
+    })
+
+    const saved = await productModel.save(
+      database,
+      {
+        id: product.id,
+        codes: ['2001', '2002'],
+        description: product.description,
+        unit: null
+      },
+      { catalog, photos }
+    )
+
+    expect(saved).toMatchObject({
+      voiceText: 'arroz branco',
+      signName: 'Arroz branco',
+      signBrand: 'Tio Manoel',
+      signUnit: '5 quilos'
+    })
+    expect(productModel.findById(database, product.id)).toEqual(saved)
+  })
+
+  test('clears the sign texts saved as null', async () => {
+    const { database, catalog, photos, addProduct } = await setup()
+    const product = addProduct(['2001'], 'Arroz branco Tio Manoel', {
+      signName: 'Arroz branco',
+      signBrand: 'Tio Manoel',
+      signUnit: '5 quilos'
+    })
+
+    const saved = await productModel.save(
+      database,
+      {
+        id: product.id,
+        codes: ['2001'],
+        description: product.description,
+        unit: null,
+        signName: null,
+        signBrand: null,
+        signUnit: null
+      },
+      { catalog, photos }
+    )
+
+    expect(saved).toMatchObject({
+      signName: null,
+      signBrand: null,
+      signUnit: null
+    })
   })
 
   test('saves a new catalog product with a copy of its image', async () => {

@@ -20,6 +20,9 @@ const eanProduct: Product = {
   description: 'Leite Condensado Moça',
   unit: '395 g',
   voiceText: null,
+  signName: null,
+  signBrand: null,
+  signUnit: null,
   photo: `${EAN}.png`
 }
 
@@ -29,6 +32,9 @@ const internalProduct: Product = {
   description: 'Pão Francês',
   unit: null,
   voiceText: null,
+  signName: null,
+  signBrand: null,
+  signUnit: null,
   photo: '2001.png'
 }
 

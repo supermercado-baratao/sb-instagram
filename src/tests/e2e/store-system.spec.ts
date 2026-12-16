@@ -106,7 +106,7 @@ const registerProduct = async (
   await page.getByRole('button', { name: 'Cadastrar produto' }).click()
   await codeField.fill(code)
   await codeField.press('Enter')
-  await dialog.getByLabel('Descrição').fill(description)
+  await dialog.getByLabel('Descrição', { exact: true }).fill(description)
   await dialog.getByRole('button', { name: 'Salvar produto' }).click()
   await expect(page.getByText(`${description} salvo`)).toBeVisible()
 }
@@ -198,15 +198,21 @@ test('checks the offer against the store system', async ({ page }) => {
     [rice, 899],
     [beans, 1299]
   ])
-  await registerProduct(page, rice, 'Arroz conferido')
-  await registerProduct(page, beans, 'Feijão conferido')
+  const products = [
+    [rice, 'Arroz conferido'],
+    [beans, 'Feijão conferido']
+  ]
+  for (const [code, description] of products) {
+    await registerProduct(page, code, description)
+  }
   await connectStoreSystem(page, prices)
 
   await openEmptyOffer(page)
-  for (const [index, code] of [rice, beans].entries()) {
+  for (const [index, [code, description]] of products.entries()) {
     const slot = page.getByLabel(`Produto ${index + 1}`, { exact: true })
     await slot.fill(code)
     await slot.press('Enter')
+    await expect(page.getByLabel(`Preço de ${description} (R$)`)).toBeVisible()
   }
   const beansPrice = page.getByLabel('Preço de Feijão conferido (R$)')
   await expect(beansPrice).toHaveValue('12,99')

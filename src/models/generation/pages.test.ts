@@ -18,6 +18,9 @@ const createProduct = (id: string, code: string): Product => ({
   description: `Produto ${code}`,
   unit: null,
   voiceText: null,
+  signName: null,
+  signBrand: null,
+  signUnit: null,
   photo: null
 })
 

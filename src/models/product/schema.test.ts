@@ -32,6 +32,9 @@ describe('productFormSchema', () => {
     id: '',
     unit: ' ',
     voiceText: null,
+    signName: ' Arroz branco ',
+    signBrand: '',
+    signUnit: ' ',
     catalogImage: null,
     catalogEan: null,
     replace: null
@@ -43,9 +46,23 @@ describe('productFormSchema', () => {
       description: 'Picanha',
       unit: null,
       voiceText: null,
+      signName: 'Arroz branco',
+      signBrand: null,
+      signUnit: null,
       catalogImage: '',
       replace: undefined
     })
+  })
+
+  test('stores sign texts equal to the description and unit as null', () => {
+    expect(
+      productFormSchema.parse({
+        ...form,
+        unit: 'Kg',
+        signName: 'Picanha',
+        signUnit: 'Kg'
+      })
+    ).toMatchObject({ signName: null, signUnit: null })
   })
 
   test('reports the codes before the description', () => {

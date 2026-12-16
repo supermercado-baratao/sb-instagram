@@ -15,6 +15,9 @@ const product: Product = {
   description: 'Leite integral Italac',
   unit: '1L',
   voiceText: null,
+  signName: null,
+  signBrand: null,
+  signUnit: null,
   photo: '7891000100103.png'
 }
 
