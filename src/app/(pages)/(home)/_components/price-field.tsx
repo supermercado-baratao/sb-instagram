@@ -18,6 +18,8 @@ type PriceFieldProps = {
   otherPages: number[]
   // Filled from the store system after the product went in (#154)
   fromStore: boolean
+  // The offer check's result for the slot, which is mostly about its price (#155)
+  checkId?: string
   onChange: (priceInCents: number) => void
 }
 
@@ -40,6 +42,7 @@ export const PriceField = ({
   required,
   otherPages,
   fromStore,
+  checkId,
   onChange
 }: PriceFieldProps) => {
   const [text, setText] = useState(
@@ -55,7 +58,8 @@ export const PriceField = ({
   const describedBy = [
     invalid && errorId,
     otherPages.length > 0 && sharedId,
-    fromStore && storeId
+    fromStore && storeId,
+    checkId
   ].filter(Boolean)
 
   // A price from elsewhere (the store system, "Atualizar preços") replaces the text, while what is

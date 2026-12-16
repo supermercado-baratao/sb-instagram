@@ -5,6 +5,7 @@ import { AppError } from '@/infra/errors'
 import {
   checkStoreSystemHealth,
   fetchStoreSystemProduct,
+  postStoreSystemOfferCheck,
   type StoreSystemConnection,
   StoreSystemError,
   type StoreSystemFailure
@@ -14,11 +15,18 @@ import type { Product } from '@/models/product/product'
 import { storeSystemRepo } from '@/repositories/store-system-repo'
 
 import {
+  offerCheckRequestSchema,
+  offerCheckResponseSchema,
   productIdsSchema,
   storeSystemMatchSchema,
   storeSystemSettingsSchema
 } from './schema'
-import { getStorePrice } from './store-system'
+import {
+  getStorePrice,
+  type OfferCheckItem,
+  type OfferCheckRequestItem,
+  toOfferCheckItems
+} from './store-system'
 
 export type StoreSystemSettings = {
   url: string
@@ -187,11 +195,64 @@ const refreshPrices = async (
   return { prices, missing, failed: failures.length }
 }
 
+// vr-api refuses a longer description, which only helps whoever reads the request
+const CHECK_DESCRIPTION_MAX_LENGTH = 200
+
+// Only reports: nothing in the offer changes, and the result isn't saved (#155)
+const checkOffer = async (
+  database: Database,
+  input: unknown
+): Promise<OfferCheckItem[]> => {
+  const connection = findConnection(database)
+  if (!connection) {
+    throw new AppError(
+      'Configure o sistema da loja em Configurações para conferir a oferta.'
+    )
+  }
+  const seen = new Set<string>()
+  const entries = offerCheckRequestSchema
+    .parse(input)
+    .flatMap(({ productId, priceInCents }) => {
+      if (seen.has(productId)) return []
+      seen.add(productId)
+      const product = productModel.findById(database, productId)
+      return product ? [{ product, priceInCents }] : []
+    })
+  if (entries.length === 0) return []
+
+  let answer: unknown
+  try {
+    answer = await postStoreSystemOfferCheck(
+      connection,
+      entries.map(({ product, priceInCents }) => ({
+        description: product.description.slice(0, CHECK_DESCRIPTION_MAX_LENGTH),
+        codes: product.codes,
+        priceInCents
+      }))
+    )
+  } catch (error) {
+    throw toAppError(error)
+  }
+  const response = offerCheckResponseSchema.safeParse(answer)
+  if (!response.success || response.data.items.length !== entries.length) {
+    throw new AppError(FAILURE_MESSAGES.invalid, { cause: response.error })
+  }
+  const request: OfferCheckRequestItem[] = entries.map(
+    ({ product, priceInCents }) => ({
+      productId: product.id,
+      priceInCents,
+      codes: product.codes
+    })
+  )
+  return toOfferCheckItems(request, response.data)
+}
+
 export const storeSystemModel = {
   findSettings,
   isConfigured,
   save,
   testConnection,
   findPrice,
-  refreshPrices
+  refreshPrices,
+  checkOffer
 }

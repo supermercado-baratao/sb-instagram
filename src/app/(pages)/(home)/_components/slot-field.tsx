@@ -36,10 +36,21 @@ import {
   type OfferSlot,
   type SlotMoveDirection
 } from '@/models/offer/offer'
-import { getCodeType, type Product } from '@/models/product/product'
+import {
+  getCodeType,
+  normalizeCodes,
+  type Product
+} from '@/models/product/product'
+import type { OfferCheckItem } from '@/models/store-system/store-system'
 
 import { findStorePriceAction, lookupSlotProduct } from './actions'
 import { MoveProductButton, type MoveTarget } from './move-product-button'
+import {
+  type CodeSwap,
+  getCheckId,
+  getSwapButtonId,
+  OfferCheckStatus
+} from './offer-check-status'
 import { PriceField } from './price-field'
 import { showStoreSystemFailure } from './store-system-toast'
 
@@ -68,6 +79,8 @@ type SlotFieldProps = {
   photoVersion?: number
   // Past the page layout, so the poster leaves it out (#117)
   outside: boolean
+  // The offer check that still stands for the slot's product and price (#155)
+  check?: OfferCheckItem
   // How far the slot can move, given the slots the page layout shows
   canMoveBefore: boolean
   canMoveAfter: boolean
@@ -98,6 +111,7 @@ export const SlotField = ({
   noEanImages,
   photoVersion,
   outside,
+  check,
   canMoveBefore,
   canMoveAfter,
   onChange,
@@ -125,6 +139,10 @@ export const SlotField = ({
   }>()
   const [choice, setChoice] = useState<ProductChoice>()
   const [choosing, setChoosing] = useState(false)
+  // A code the offer check suggests in place of one the store's system doesn't know (#155)
+  // Kept after closing, so the dialog closes with what it showed and returns the focus
+  const [swap, setSwap] = useState<CodeSwap>()
+  const [swapping, setSwapping] = useState(false)
   const codeInput = useRef<HTMLInputElement>(null)
   const suggestions = useProductSuggestions()
   const { ref: dropReference, isDropTarget } = useDroppable({ id: dragId })
@@ -469,6 +487,18 @@ export const SlotField = ({
               <X aria-hidden />
             </Button>
           </div>
+          {check && (
+            <div className="order-last basis-full">
+              <OfferCheckStatus
+                slotId={id}
+                check={check}
+                onSwap={(next) => {
+                  setSwap(next)
+                  setSwapping(true)
+                }}
+              />
+            </div>
+          )}
         </div>
         <div className="mt-auto flex flex-col gap-3 @xl/slot:mt-0 @xl/slot:w-72 @xl/slot:shrink-0">
           <PriceField
@@ -485,6 +515,7 @@ export const SlotField = ({
               storePrice?.productId === product.id &&
               storePrice.priceInCents === priceInCents
             }
+            checkId={check && getCheckId(id)}
             onChange={(cents) => onPriceChange(product.id, cents)}
           />
           <div className="flex flex-wrap gap-2">
@@ -525,6 +556,28 @@ export const SlotField = ({
         </div>
       </div>
       {dialog}
+      {/* Past the dialogs an empty slot has too, so they keep their place when the slot fills: one
+          closing then isn't remounted, which would lose the focus it returns */}
+      {swap && (
+        <EditProductDialog
+          product={product}
+          codes={normalizeCodes(
+            product.codes.map((code) => (code === swap.from ? swap.to : code))
+          )}
+          description={`O código ${swap.from} foi trocado por ${swap.to}. Confira e salve: as alterações valem para toda a oferta e para o cadastro do produto.`}
+          photoVersion={photoVersion}
+          noEanImages={noEanImages}
+          open={swapping}
+          onOpenChange={setSwapping}
+          onSaved={onProductSaved}
+          getFocusAfterSave={getPriceInput}
+          getFocusAfterClose={() =>
+            document.querySelector<HTMLElement>(
+              `#${CSS.escape(getSwapButtonId(id, swap))}`
+            )
+          }
+        />
+      )}
     </>
   )
 }

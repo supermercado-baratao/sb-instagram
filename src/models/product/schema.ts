@@ -1,7 +1,9 @@
 import { z } from 'zod'
 
 import {
+  getInvalidCodeMessage,
   INVALID_CODE_MESSAGE,
+  isSafeCode,
   isValidCode,
   normalizeCode,
   normalizeCodes,
@@ -25,10 +27,15 @@ export const codeSchema = z
       .refine((code) => isValidCode(code), INVALID_CODE_MESSAGE)
   )
 
-// A code read back from stored JSON, never normalized
+// A code read back from stored JSON, never normalized, which may predate the digits-only rule (#157)
 export const storedCodeSchema = z
   .string()
-  .refine((code) => isValidCode(code), INVALID_CODE_MESSAGE)
+  .refine((code) => isSafeCode(code), INVALID_CODE_MESSAGE)
+
+// Names the code, since the form may hold one saved before the digits-only rule (#157)
+const formCodeSchema = z.string().refine((code) => isValidCode(code), {
+  error: ({ input }) => getInvalidCodeMessage(String(input))
+})
 
 export const productSchema = z.object({
   id: productIdSchema,
@@ -54,7 +61,7 @@ export const productFormSchema = z.object({
     .transform((values) =>
       normalizeCodes(values.filter((value) => typeof value === 'string'))
     )
-    .pipe(z.array(storedCodeSchema).min(1, 'Informe pelo menos um código.')),
+    .pipe(z.array(formCodeSchema).min(1, 'Informe pelo menos um código.')),
   description: formText.pipe(
     z.string().min(1, 'Informe a descrição do produto.')
   ),

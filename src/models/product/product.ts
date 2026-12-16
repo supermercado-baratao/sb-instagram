@@ -51,13 +51,23 @@ export const getCodeType = (code: string): CodeType =>
   isValidEan(code) ? 'ean' : 'internal'
 
 // The code names the product photo file, so a separator or any other character outside this set
-// could write or serve a file outside the photos folder
-const CODE_PATTERN = /^[\w.-]+$/
+// could write or serve a file outside the photos folder. Codes saved before #157 may hold any of
+// them, so stored data is read with this rule
+const SAFE_CODE_PATTERN = /^[\w.-]+$/
+
+export const isSafeCode = (code: string) => SAFE_CODE_PATTERN.test(code)
+
+// A barcode (up to the GTIN-14 of a case) or the code of the checkout or the scale, the only ones a
+// store uses and the ones the store system takes (#157)
+const CODE_PATTERN = /^\d{1,14}$/
 
 export const isValidCode = (code: string) => CODE_PATTERN.test(code)
 
 export const INVALID_CODE_MESSAGE =
-  'O código só pode ter letras sem acento, números, ponto, hífen e sublinhado.'
+  'O código só pode ter números, até 14 dígitos.'
+
+export const getInvalidCodeMessage = (code: string) =>
+  `O código ${code} só pode ter números, até 14 dígitos.`
 
 // Sorted, so two products with the same codes in any order compare equal
 export const normalizeCodes = (codes: string[]) =>

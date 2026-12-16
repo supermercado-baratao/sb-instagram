@@ -345,6 +345,20 @@ export const findOtherPagesWithProduct = (
       : []
   )
 
+// What the offer check sends (#155): the products the posters show with a price, each once, since a
+// product keeps one price across the offer (#93)
+export const getOfferCheckItems = (pages: OfferPage[]) => {
+  const items = new Map<string, OfferItem>()
+  for (const page of pages) {
+    for (const slot of page.slots.slice(0, page.layout)) {
+      if (slot && slot.priceInCents > 0 && !items.has(slot.product.id)) {
+        items.set(slot.product.id, slot)
+      }
+    }
+  }
+  return items.values().toArray()
+}
+
 const PRICE_PATTERN = /^\d+(?:[.,]\d{1,2})?$/
 
 // Accepts what a cashier types ("12,90", "12.9", "12"), with or without "R$" and thousands dots
