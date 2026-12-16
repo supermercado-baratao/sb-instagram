@@ -17,7 +17,8 @@ describe('codeSchema', () => {
 
   test.each([
     ['  ', 'Informe o código.'],
-    ['a/b', 'O código só pode ter letras sem acento']
+    ['PIC-01', 'O código só pode ter números, até 14 dígitos.'],
+    ['123456789012345', 'O código só pode ter números, até 14 dígitos.']
   ])('rejects %j', (code, message) => {
     expect(() => codeSchema.parse(code)).toThrow(message)
   })
@@ -56,6 +57,17 @@ describe('productFormSchema', () => {
 
     expect(result.error?.issues[0]?.message).toBe(
       'Informe pelo menos um código.'
+    )
+  })
+
+  test('names a code saved before codes were digits only', () => {
+    const result = productFormSchema.safeParse({
+      ...form,
+      codes: ['2001', 'PIC-01']
+    })
+
+    expect(result.error?.issues[0]?.message).toBe(
+      'O código PIC-01 só pode ter números, até 14 dígitos.'
     )
   })
 

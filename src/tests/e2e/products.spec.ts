@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { getTestCode } from './codes'
 import { openEmptyOffer } from './offer-helpers'
 
 // A 1x1 red PNG, enough for the server to decode and resize
@@ -12,7 +13,7 @@ test('saves a scanned product and opens it in a dialog when it is scanned again'
   page
 }) => {
   // A reused e2e server keeps its data between runs, so each run uses a code it never saw
-  const code = `E2E-${Date.now()}`
+  const code = getTestCode(Date.now())
   const codeField = page.getByLabel('Buscar produto')
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const editDialog = page.getByRole('dialog', { name: 'Editar produto' })
@@ -76,7 +77,7 @@ test('saves a scanned product and opens it in a dialog when it is scanned again'
 test('finds a saved product by name and opens it from the list', async ({
   page
 }) => {
-  const code = `E2E-${Date.now()}`
+  const code = getTestCode(Date.now())
   const name = `Alcatra ${code}`
   const codeField = page.getByLabel('Buscar produto')
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
@@ -109,7 +110,7 @@ test('finds a saved product by name and opens it from the list', async ({
 })
 
 test('registers a product from the create dialog', async ({ page }) => {
-  const code = `E2E-NEW-${Date.now()}`
+  const code = getTestCode(Date.now())
   const name = `Maminha ${code}`
 
   await page.goto('/produtos')
@@ -137,7 +138,7 @@ test('registers a product from the create dialog', async ({ page }) => {
 test('opens the registered product when its code is typed in the create dialog', async ({
   page
 }) => {
-  const code = `E2E-OPEN-${Date.now()}`
+  const code = getTestCode(Date.now())
   const name = `Contrafilé ${code}`
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const dialogCode = dialog.getByLabel('Código de barras ou código interno')
@@ -173,7 +174,7 @@ test('opens the registered product when its code is typed in the create dialog',
 test('asks before replacing a product registered again with other data', async ({
   page
 }) => {
-  const code = `E2E-AGAIN-${Date.now()}`
+  const code = getTestCode(Date.now())
   const name = `Cupim ${code}`
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const codeField = dialog.getByLabel('Código de barras ou código interno')
@@ -214,8 +215,9 @@ test('chooses between a single product and a group with the same code', async ({
 }) => {
   test.slow()
   const stamp = Date.now()
-  const lavender = `E2E-LAV-${stamp}`
-  const fennel = `E2E-FEN-${stamp}`
+  // Sorted after fennel's, as the codes list shows them
+  const lavender = getTestCode(stamp, 1)
+  const fennel = getTestCode(stamp)
   const single = `Sabonete lavanda ${stamp}`
   const group = `Sabonete fragrâncias ${stamp}`
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
@@ -280,8 +282,9 @@ test('merges two products and finds the kept one by the merged code', async ({
 }) => {
   test.slow()
   const stamp = Date.now()
-  const lavender = `E2E-MLAV-${stamp}`
-  const fennel = `E2E-MFEN-${stamp}`
+  // Sorted after fennel's, as the codes list shows them
+  const lavender = getTestCode(stamp, 1)
+  const fennel = getTestCode(stamp)
   const kept = `Sabonete lavanda ${stamp}`
   const merged = `Sabonete erva-doce ${stamp}`
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
@@ -301,8 +304,8 @@ test('merges two products and finds the kept one by the merged code', async ({
   }
 
   const codeField = page.getByLabel('Buscar produto')
-  // A bare 13-digit stamp may pass as an EAN, which opens the form instead of searching
-  await codeField.fill(`-${stamp}`)
+  // A bare 13-digit stamp may pass as an EAN, which opens the form, and a space always searches
+  await codeField.fill(`Sabonete ${stamp}`)
   await codeField.press('Enter')
   await expect(page.getByText('2 produtos', { exact: true })).toBeVisible()
   await page.getByRole('checkbox', { name: `Selecionar ${kept}` }).click()
@@ -331,8 +334,8 @@ test('adds a new code to an existing product from the create dialog', async ({
   page
 }) => {
   const stamp = Date.now()
-  const code = `E2E-ADD-${stamp}`
-  const variation = `E2E-VAR-${stamp}`
+  const code = getTestCode(stamp)
+  const variation = getTestCode(stamp, 1)
   const name = `Amaciante ${stamp}`
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const dialogCode = dialog.getByLabel('Código de barras ou código interno')
@@ -370,7 +373,7 @@ test('adds a new code to an existing product from the create dialog', async ({
 test('asks before closing the create dialog with a typed code', async ({
   page
 }) => {
-  const code = `E2E-LEAVE-${Date.now()}`
+  const code = getTestCode(Date.now())
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const leave = page.getByRole('alertdialog', { name: 'Sair sem salvar?' })
 

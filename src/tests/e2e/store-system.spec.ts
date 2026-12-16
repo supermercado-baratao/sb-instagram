@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net'
 
 import { expect, type Page, test } from '@playwright/test'
 
+import { getTestCode } from './codes'
 import { openEmptyOffer } from './offer-helpers'
 
 const API_KEY = 'e2e-key'
@@ -142,8 +143,8 @@ test('fills a scanned product with today’s price and refreshes every price', a
   test.slow()
 
   const run = Date.now()
-  const rice = `E2E-STORE-RICE-${run}`
-  const beans = `E2E-STORE-BEANS-${run}`
+  const rice = getTestCode(run)
+  const beans = getTestCode(run, 1)
   const prices = new Map([[rice, 899]])
   const storeSystem = await startStoreSystem(prices)
   running.storeSystem = storeSystem
@@ -191,8 +192,8 @@ test('checks the offer against the store system', async ({ page }) => {
   test.slow()
 
   const run = Date.now()
-  const rice = `E2E-CHECK-RICE-${run}`
-  const beans = `E2E-CHECK-BEANS-${run}`
+  const rice = getTestCode(run)
+  const beans = getTestCode(run, 1)
   const prices = new Map([
     [rice, 899],
     [beans, 1299]

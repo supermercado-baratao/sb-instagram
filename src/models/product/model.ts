@@ -29,6 +29,7 @@ import {
   type CatalogMatch,
   type CodeType,
   getCodeType,
+  getInvalidCodeMessage,
   getPhotoFileName,
   getProductChanges,
   isSameCodeSet,
@@ -220,8 +221,9 @@ const save = async (
 ): Promise<Product> => {
   const codes = normalizeCodes(input.codes)
   if (codes.length === 0) throw new Error('A product needs at least one code')
+  // A product saved before #157 may still hold a code with letters, which a save must replace
   const invalid = codes.find((code) => !isValidCode(code))
-  if (invalid !== undefined) throw new Error(`Invalid product code: ${invalid}`)
+  if (invalid !== undefined) throw new AppError(getInvalidCodeMessage(invalid))
 
   const current =
     input.id === undefined ? undefined : findById(database, input.id)

@@ -6,6 +6,7 @@ import { unzipSync } from 'fflate'
 import { POSTER_SIZE } from '@/constants/poster'
 import { getPosterFormatSize } from '@/models/poster/poster'
 
+import { getTestCode } from './codes'
 import { chooseGenerationAction, openEmptyOffer } from './offer-helpers'
 
 // The IHDR chunk holds the width and height right after the 8-byte signature and its header
@@ -22,7 +23,7 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
   test.slow()
 
   // A reused e2e server keeps its data between runs, so each run uses a code it never saw
-  const code = `E2E-OFFER-${Date.now()}`
+  const code = getTestCode(Date.now())
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const productCode = dialog.getByLabel('Código de barras ou código interno')
 
@@ -189,7 +190,7 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
 })
 
 test('registers a missing product from an offer slot', async ({ page }) => {
-  const code = `E2E-SLOT-${Date.now()}`
+  const code = getTestCode(Date.now())
   const slotCode = page.getByLabel('Produto 1', { exact: true })
 
   await openEmptyOffer(page)
@@ -215,7 +216,7 @@ test('registers a missing product from an offer slot', async ({ page }) => {
 
 test('places a product searched by name in an offer slot', async ({ page }) => {
   const stamp = Date.now()
-  const code = `E2E-NAME-${stamp}`
+  const code = getTestCode(stamp)
   const name = `Sabão em pó ${stamp}`
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const productCode = dialog.getByLabel('Código de barras ou código interno')
@@ -270,7 +271,7 @@ test('moves products between the pages of the offer', async ({ page }) => {
   await page.goto('/produtos')
   for (const [index, name] of names.entries()) {
     await page.getByRole('button', { name: 'Cadastrar produto' }).click()
-    await productCode.fill(`E2E-MOVE-${stamp}-${index}`)
+    await productCode.fill(getTestCode(stamp, index))
     await productCode.press('Enter')
     await dialog.getByLabel('Descrição').fill(name)
     await dialog.getByRole('button', { name: 'Salvar produto' }).click()
@@ -279,7 +280,7 @@ test('moves products between the pages of the offer', async ({ page }) => {
 
   const place = async (position: number, index: number, price: string) => {
     const slot = page.getByLabel(`Produto ${position}`, { exact: true })
-    await slot.fill(`E2E-MOVE-${stamp}-${index}`)
+    await slot.fill(getTestCode(stamp, index))
     await slot.press('Enter')
     await page.getByLabel(`Preço de ${names[index]} (R$)`).fill(price)
   }
@@ -351,7 +352,7 @@ test('moves products between the pages of the offer', async ({ page }) => {
 
 test('keeps one price for a product placed on two pages', async ({ page }) => {
   test.slow()
-  const code = `E2E-PRICE-${Date.now()}`
+  const code = getTestCode(Date.now())
   const name = `Café ${code}`
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const productCode = dialog.getByLabel('Código de barras ou código interno')
@@ -391,7 +392,7 @@ test('keeps one price for a product placed on two pages', async ({ page }) => {
 
 test('copies a product to another page of the offer', async ({ page }) => {
   test.slow()
-  const code = `E2E-COPY-${Date.now()}`
+  const code = getTestCode(Date.now())
   const name = `Óleo ${code}`
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const productCode = dialog.getByLabel('Código de barras ou código interno')
@@ -441,7 +442,7 @@ test('copies a product to another page of the offer', async ({ page }) => {
 })
 
 test('edits a product placed in an offer slot', async ({ page }) => {
-  const code = `E2E-EDIT-${Date.now()}`
+  const code = getTestCode(Date.now())
   const createDialog = page.getByRole('dialog', {
     name: 'Cadastrar produto'
   })
@@ -485,7 +486,7 @@ test('edits a product placed in an offer slot', async ({ page }) => {
 test('clears the prices or the products of the offer or of one page', async ({
   page
 }) => {
-  const code = `E2E-CLEAR-${Date.now()}`
+  const code = getTestCode(Date.now())
   const productName = 'Óleo de soja'
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const productCode = dialog.getByLabel('Código de barras ou código interno')
@@ -552,7 +553,7 @@ test('clears the prices or the products of the offer or of one page', async ({
 test('restores the offer saved before a mistaken save, and restoring again undoes it', async ({
   page
 }) => {
-  const code = `E2E-RESTORE-${Date.now()}`
+  const code = getTestCode(Date.now())
   const productName = `Arroz restaurado ${code}`
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   const productCode = dialog.getByLabel('Código de barras ou código interno')
@@ -642,7 +643,7 @@ test('keeps the products outside the page layout on screen and brings them back'
   await page.goto('/produtos')
   for (const [index, name] of names.entries()) {
     await page.getByRole('button', { name: 'Cadastrar produto' }).click()
-    await productCode.fill(`E2E-OUTSIDE-${stamp}-${index}`)
+    await productCode.fill(getTestCode(stamp, index))
     await productCode.press('Enter')
     await dialog.getByLabel('Descrição').fill(name)
     await dialog.getByRole('button', { name: 'Salvar produto' }).click()
@@ -656,7 +657,7 @@ test('keeps the products outside the page layout on screen and brings them back'
   await expect(outside).toHaveCount(0)
   for (const [index, position] of [1, 5].entries()) {
     const slot = page.getByLabel(`Produto ${position}`, { exact: true })
-    await slot.fill(`E2E-OUTSIDE-${stamp}-${index}`)
+    await slot.fill(getTestCode(stamp, index))
     await slot.press('Enter')
     await page.getByLabel(`Preço de ${names[index]} (R$)`).fill('9,90')
   }

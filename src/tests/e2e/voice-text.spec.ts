@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { getTestCode } from './codes'
 import { openEmptyOffer } from './offer-helpers'
 
 // A reused e2e server keeps the dictionary and the closings of a previous run. A closing in the
@@ -71,7 +72,7 @@ test('saves the radio ad settings and suggests the voice text through the dictio
   await page.getByRole('button', { name: 'Cadastrar produto' }).click()
   await dialog
     .getByLabel('Código de barras ou código interno')
-    .fill(`E2E-${Date.now()}`)
+    .fill(getTestCode(Date.now()))
   await dialog.getByLabel('Descrição').fill('Biscoito Cream Cracker Vitarella')
   await dialog.getByLabel('Unidade').fill('400g')
   await dialog.getByRole('button', { name: 'Sugerir' }).click()
@@ -86,7 +87,7 @@ test('previews the radio ad of the saved offer before saving', async ({
 }) => {
   test.slow()
   // A reused e2e server keeps its data between runs, so each run uses a code it never saw
-  const code = `E2E-RADIO-${Date.now()}`
+  const code = getTestCode(Date.now())
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   await page.goto('/produtos')
   await page.getByRole('button', { name: 'Cadastrar produto' }).click()
@@ -182,11 +183,13 @@ test('speaks repeated products once and closes each round by its position', asyn
   const run = Date.now()
   const dialog = page.getByRole('dialog', { name: 'Cadastrar produto' })
   await page.goto('/produtos')
-  for (const name of ['Alho', 'Batata', 'Cebola']) {
+  const names = ['Alho', 'Batata', 'Cebola']
+  const getCode = (name: string) => getTestCode(run, names.indexOf(name))
+  for (const name of names) {
     await page.getByRole('button', { name: 'Cadastrar produto' }).click()
     await dialog
       .getByLabel('Código de barras ou código interno')
-      .fill(`E2E-${name.toUpperCase()}-${run}`)
+      .fill(getCode(name))
     await dialog.getByLabel('Descrição').fill(name)
     await dialog.getByRole('button', { name: 'Salvar produto' }).click()
     await expect(page.getByText(`${name} salvo`)).toBeVisible()
@@ -196,7 +199,7 @@ test('speaks repeated products once and closes each round by its position', asyn
   // Page 1 holds Alho and Batata, page 2 Batata again and Cebola
   const fill = async (slot: number, name: string, price: string) => {
     const field = page.getByLabel(`Produto ${slot}`, { exact: true })
-    await field.fill(`E2E-${name.toUpperCase()}-${run}`)
+    await field.fill(getCode(name))
     await field.press('Enter')
     const priceField = page.getByLabel(`Preço de ${name} (R$)`)
     await expect(priceField).toBeFocused()

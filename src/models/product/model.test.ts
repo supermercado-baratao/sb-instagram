@@ -242,6 +242,24 @@ describe('findWithCodes', () => {
 })
 
 describe('save', () => {
+  test('refuses to keep a code saved before codes were digits only', async () => {
+    const { database, catalog, photos, addProduct } = await setup()
+    const product = addProduct(['PIC-01'], 'Picanha')
+
+    await expect(
+      productModel.save(
+        database,
+        {
+          id: product.id,
+          codes: ['PIC-01', '2001'],
+          description: 'Picanha',
+          unit: null
+        },
+        { catalog, photos }
+      )
+    ).rejects.toThrow('O código PIC-01 só pode ter números, até 14 dígitos.')
+  })
+
   test('saves a new catalog product with a copy of its image', async () => {
     const { database, catalog, photos, readPhoto } = await setup()
 

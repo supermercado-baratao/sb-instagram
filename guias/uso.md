@@ -67,7 +67,7 @@ Depois de salvar, o cursor volta para o campo de busca com o aviso "Bipe o próx
 
 Clique em **Cadastrar produto**, ou bipe um código novo, e preencha:
 
-- **Código de barras ou código interno.**
+- **Código de barras ou código interno:** só números, até 14 dígitos.
 - **Descrição:** o nome e a marca, como devem aparecer na arte (por exemplo, "CAFÉ PILÃO").
 - **Unidade:** como o produto é vendido, por exemplo "1kg", "395g" ou "2L". Ela aparece junto do preço.
 - **Foto:** em **Enviar foto**, escolha uma foto do produto (JPG, PNG ou WebP de até 10 MB). Para produtos sem código de barras, como carnes e frios, a janela também oferece **Ou escolha uma imagem do catálogo**.

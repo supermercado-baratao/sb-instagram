@@ -3,23 +3,40 @@ import { describe, expect, test } from 'vitest'
 import {
   getPhotoFileName,
   getProductChanges,
+  isSafeCode,
   isSameCodeSet,
   isValidCode,
   normalizeCodes
 } from './product'
 
 describe('isValidCode', () => {
-  test.each(['7891000100103', '2001', 'PIC-01', 'cod_7.5'])(
+  test.each(['7891000100103', '2001', '1', '17891000100100'])(
     'accepts %s',
     (code) => {
       expect(isValidCode(code)).toBe(true)
     }
   )
 
-  test.each(['', '../1234', 'a/b', String.raw`a\b`, 'pão'])(
+  test.each(['', 'PIC-01', '7.5', '123456789012345', '../1234', 'pão'])(
     'rejects %s',
     (code) => {
       expect(isValidCode(code)).toBe(false)
+    }
+  )
+})
+
+describe('isSafeCode', () => {
+  test.each(['7891000100103', 'PIC-01', 'cod_7.5'])(
+    'reads %s, saved before codes were digits only',
+    (code) => {
+      expect(isSafeCode(code)).toBe(true)
+    }
+  )
+
+  test.each(['', '../1234', 'a/b', String.raw`a\b`, 'pão'])(
+    'rejects %s',
+    (code) => {
+      expect(isSafeCode(code)).toBe(false)
     }
   )
 })
