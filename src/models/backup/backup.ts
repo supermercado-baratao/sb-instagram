@@ -27,6 +27,7 @@ export type BackupSummary = {
   offerProductCount: number
   generationCount: number
   pronunciationCount: number
+  signCount: number
   noticeTitle: unknown
 }
 
@@ -97,7 +98,8 @@ export const getBackupChanges = (
         ['Artes da oferta', 'offerPageCount'],
         ['Produtos na oferta', 'offerProductCount'],
         ['Ofertas no histórico', 'generationCount'],
-        ['Termos do dicionário', 'pronunciationCount']
+        ['Termos do dicionário', 'pronunciationCount'],
+        ['Placas', 'signCount']
       ] as const
     ).map(([label, key]): [string, string, string] => [
       label,

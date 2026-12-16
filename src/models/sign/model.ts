@@ -1,0 +1,80 @@
+import 'server-only'
+
+import type { Database } from '@/infra/database/relations'
+import { AppError } from '@/infra/errors'
+import { signRenderer } from '@/infra/poster-renderer'
+import { offerModel } from '@/models/offer/model'
+import { findProductPrice } from '@/models/offer/offer'
+import { productModel } from '@/models/product/model'
+import { storeSystemModel } from '@/models/store-system/model'
+import { signRepo } from '@/repositories/sign-repo'
+
+import { signListSchema, storedSignListSchema } from './schema'
+import {
+  findSignWithoutPrice,
+  type SignList,
+  type SignPriceSource
+} from './sign-list'
+
+// A sign whose product was deleted drops, like an offer slot restored from a backup
+const findCurrent = (database: Database): SignList | undefined => {
+  const row = signRepo.findCurrent(database)
+  const stored = row && storedSignListSchema.safeParse(row.content).data
+  if (!stored) return
+  const ids = [...new Set(stored.signs.map(({ productId }) => productId))]
+  const products = new Map(
+    productModel
+      .listByIds(database, ids)
+      .map((product) => [product.id, product])
+  )
+  return {
+    templateId: stored.templateId,
+    signs: stored.signs.flatMap(({ productId, ...sign }) => {
+      const product = products.get(productId)
+      return product ? [{ product, ...sign }] : []
+    })
+  }
+}
+
+const save = (database: Database, input: unknown): SignList => {
+  const list = signListSchema.parse(input)
+  signRepo.write(database, list)
+  return findCurrent(database) ?? { templateId: list.templateId, signs: [] }
+}
+
+export type SignPrice = { priceInCents: number; source: SignPriceSource }
+
+// The offer's price wins, since the sign must match what the store is advertising; only then the
+// store system's price of the day, which may be slow or down (#154)
+const findPrice = async (
+  database: Database,
+  productId: unknown
+): Promise<SignPrice | undefined> => {
+  const product = productModel.findById(database, String(productId))
+  if (!product) throw new AppError('Produto não encontrado.')
+  const offer = offerModel.findCurrent(database)
+  const offerPrice = offer ? findProductPrice(offer.pages, product.id) : 0
+  if (offerPrice > 0) return { priceInCents: offerPrice, source: 'offer' }
+  const storePrice = await storeSystemModel.findPrice(database, product.id)
+  return storePrice === undefined
+    ? undefined
+    : { priceInCents: storePrice, source: 'store-system' }
+}
+
+const renderPdf = async (database: Database) => {
+  const list = findCurrent(database)
+  if (!list || list.signs.length === 0) {
+    throw new AppError('Nenhuma placa salva para imprimir.')
+  }
+  if (findSignWithoutPrice(list.signs) !== -1) {
+    throw new AppError('Há placa sem preço. Digite o preço e salve.')
+  }
+  return signRenderer.renderPdf()
+}
+
+export const signModel = {
+  findCurrent,
+  save,
+  findPrice,
+  renderPdf
+}
