@@ -135,3 +135,42 @@ export const describeSheetCount = (signs: SignItem[]) => {
   const count = getSignSheets(signs).length
   return count === 1 ? '1 folha' : `${count} folhas`
 }
+
+export type SignGroup<T extends SignItem = SignItem> = {
+  size: SignSizeId
+  signs: T[]
+}
+
+// The order the sheets print in, so the list reads like the PDF (#170)
+export const groupSignsBySize = <T extends SignItem>(
+  signs: T[]
+): SignGroup<T>[] =>
+  signSizes
+    .map(({ id }) => ({
+      size: id,
+      signs: signs.filter((sign) => sign.size === id)
+    }))
+    .filter((group) => group.signs.length > 0)
+
+export type SignChanges = Partial<
+  Pick<SignItem, 'style' | 'banner' | 'size' | 'copies'>
+>
+
+// A banner also goes to a regular sign, which keeps it for when it turns into a promotion
+export const applySignChanges = <T extends SignItem>(
+  signs: T[],
+  isTarget: (sign: T) => boolean,
+  changes: SignChanges
+): T[] => signs.map((sign) => (isTarget(sign) ? { ...sign, ...changes } : sign))
+
+export const describeSignCount = (count: number) =>
+  count === 1 ? '1 placa' : `${count} placas`
+
+// The value every sign shares, or null when they differ
+export const getCommonValue = <K extends keyof SignChanges>(
+  signs: SignItem[],
+  key: K
+) => {
+  const values = new Set(signs.map((sign) => sign[key]))
+  return values.size === 1 ? (values.values().next().value ?? null) : null
+}

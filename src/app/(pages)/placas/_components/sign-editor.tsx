@@ -1,6 +1,5 @@
 'use client'
 
-import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { Printer, Save } from 'lucide-react'
 import { useId, useRef, useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
@@ -9,13 +8,6 @@ import { toast } from 'sonner'
 import { SignSheet } from '@/app/components/blocks/sign/sign-sheet'
 import { showStoreSystemFailure } from '@/app/components/blocks/store-system/store-system-toast'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/app/components/ui/shadcn/select'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
@@ -25,13 +17,17 @@ import { getSignText, type Product } from '@/models/product/product'
 import type { SaveVersion } from '@/models/save-version/save-version'
 import { getSignSize, getSignsPerSheet } from '@/models/sign/sign'
 import {
+  applySignChanges,
   createOfferSigns,
   createSign,
   DEFAULT_SIGN,
   describeSheetCount,
+  describeSignCount,
   findSignWithoutPrice,
+  groupSignsBySize,
   isSameSignList,
   type OfferSignLook,
+  type SignChanges,
   type SignItem,
   type SignList,
   type SignPriceSource,
@@ -40,8 +36,11 @@ import {
 
 import { findSignPriceAction, saveSignListAction } from './actions'
 import { AddFromOfferDialog } from './add-from-offer-dialog'
-import { SignRow } from './sign-row'
+import { SignBatchBar } from './sign-batch-bar'
+import { SignGroup } from './sign-group'
 import { SignScanField } from './sign-scan-field'
+import { getSignCheckboxSelector, SignTableRow } from './sign-table-row'
+import { TemplateMenu } from './template-menu'
 
 export const SIGNS_PDF_PATH = '/placas/placas.pdf'
 
@@ -68,6 +67,17 @@ const withKeys = (list: SignList): EditorList => ({
   ...list,
   signs: list.signs.map((sign, index) => ({ ...sign, key: index }))
 })
+
+const describeSignChanges = (count: number, changes: SignChanges) => {
+  const signs = describeSignCount(count)
+  if (changes.size !== undefined) {
+    const size = getSignSize(changes.size).name
+    return count === 1
+      ? `1 placa passou para ${size}.`
+      : `${signs} passaram para ${size}.`
+  }
+  return count === 1 ? '1 placa alterada.' : `${signs} alteradas.`
+}
 
 const describeOfferSigns = (added: number, skipped: number) => {
   const signs =
@@ -100,7 +110,9 @@ export const SignEditor = ({
   const [version, setVersion] = useState(initialVersion)
   const { reloading, showConflict, conflictDialog } =
     useSaveConflict('das placas')
-  const [selectedKey, setSelectedKey] = useState<number>()
+  const [previewKey, setPreviewKey] = useState<number>()
+  // The screen's own, never saved (#170)
+  const [checkedKeys, setCheckedKeys] = useState(new Set<number>())
   const [priceSources, setPriceSources] = useState(
     new Map<number, SignPriceSource>()
   )
@@ -114,7 +126,9 @@ export const SignEditor = ({
 
   const template = getPageTemplate(templates, list.templateId)
   const selected =
-    list.signs.find(({ key }) => key === selectedKey) ?? list.signs[0]
+    list.signs.find(({ key }) => key === previewKey) ?? list.signs[0]
+  const groups = groupSignsBySize(list.signs)
+  const checkedSigns = list.signs.filter(({ key }) => checkedKeys.has(key))
   const copyCount = list.signs.reduce((total, { copies }) => total + copies, 0)
   const missingPrice = findSignWithoutPrice(list.signs) !== -1
   const printHint = (() => {
@@ -130,6 +144,80 @@ export const SignEditor = ({
         sign.key === key ? { ...sign, ...changes } : sign
       )
     }))
+
+  const setChecked = (keys: number[], checked: boolean) =>
+    setCheckedKeys((current) => {
+      const next = new Set(current)
+      for (const key of keys) {
+        if (checked) next.add(key)
+        else next.delete(key)
+      }
+      return next
+    })
+
+  const focusSign = (key: number | undefined) => {
+    if (key === undefined) return
+    const checkbox = document.querySelector<HTMLElement>(
+      getSignCheckboxSelector(id, key)
+    )
+    checkbox?.focus()
+    checkbox?.scrollIntoView({ block: 'nearest' })
+  }
+
+  // A sign that changes size moves to its new group, so the focus follows it there, unless the
+  // control used stays on screen (the selection bar)
+  const changeSigns = (
+    keys: number[],
+    changes: SignChanges,
+    { followMoved }: { followMoved: boolean }
+  ) => {
+    const targets = new Set(keys)
+    flushSync(() => {
+      setList((current) => ({
+        ...current,
+        signs: applySignChanges(
+          current.signs,
+          ({ key }) => targets.has(key),
+          changes
+        )
+      }))
+    })
+    if (changes.size !== undefined) {
+      setPreviewKey(keys[0])
+      if (followMoved) focusSign(keys[0])
+    }
+    setStatus(describeSignChanges(keys.length, changes))
+  }
+
+  const removeChecked = () => {
+    const count = checkedSigns.length
+    // The selection bar goes away with the dialog's button, so the focus moves to the code field
+    flushSync(() => {
+      setList((current) => ({
+        ...current,
+        signs: current.signs.filter(({ key }) => !checkedKeys.has(key))
+      }))
+      setCheckedKeys(new Set())
+    })
+    setPriceSources((current) => {
+      const next = new Map(current)
+      for (const key of checkedKeys) next.delete(key)
+      return next
+    })
+    setStatus(
+      count === 1
+        ? '1 placa removida.'
+        : `${describeSignCount(count)} removidas.`
+    )
+    scanInput.current?.focus()
+  }
+
+  const clearChecked = () => {
+    const [first] = checkedSigns
+    // The selection bar goes away with the button that had focus
+    flushSync(() => setCheckedKeys(new Set()))
+    focusSign(first?.key)
+  }
 
   // A product keeps one price on every sign, whatever the size, like in the offer (#93)
   const setProductPrice = (productId: string, priceInCents: number) =>
@@ -192,7 +280,7 @@ export const SignEditor = ({
       key
     }
     setList((current) => ({ ...current, signs: [...current.signs, sign] }))
-    setSelectedKey(key)
+    setPreviewKey(key)
     setStatus(`Placa de ${product.description} adicionada.`)
     if (!priced) void fillPrice(key, product)
   }
@@ -221,7 +309,7 @@ export const SignEditor = ({
       }
       return next
     })
-    setSelectedKey(added[0]?.key)
+    setPreviewKey(added[0]?.key)
     toast.success(describeOfferSigns(added.length, skipped))
   }
 
@@ -233,6 +321,7 @@ export const SignEditor = ({
         signs: current.signs.filter(({ key }) => key !== sign.key)
       }))
     })
+    setChecked([sign.key], false)
     setPriceSource(sign.key)
     setStatus(`Placa de ${sign.product.description} removida.`)
     scanInput.current?.focus()
@@ -282,6 +371,18 @@ export const SignEditor = ({
           <p className="text-muted-foreground">
             Placas de preço para imprimir em folhas A4.
           </p>
+          {templates.length > 1 && template && (
+            <div className="-ml-2.5">
+              <TemplateMenu
+                templates={templates}
+                template={template}
+                disabled={saving}
+                onChange={(templateId) =>
+                  setList((current) => ({ ...current, templateId }))
+                }
+              />
+            </div>
+          )}
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className="flex flex-wrap gap-2">
@@ -329,47 +430,13 @@ export const SignEditor = ({
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_min(40vw,36rem)]">
         <div className="flex min-w-0 flex-col gap-8">
-          <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
-            <div className="min-w-0 flex-1">
-              <SignScanField
-                id={`${id}-scan`}
-                inputRef={scanInput}
-                noEanImages={noEanImages}
-                disabled={saving}
-                onAdd={addSign}
-              />
-            </div>
-            {templates.length > 1 && (
-              <Select
-                items={templates.map(({ id: value, name }) => ({
-                  value,
-                  label: name
-                }))}
-                value={template?.id ?? null}
-                onValueChange={(templateId) => {
-                  if (templateId) {
-                    setList((current) => ({ ...current, templateId }))
-                  }
-                }}
-              >
-                <div className="flex flex-col gap-2">
-                  <SelectPrimitive.Label className="w-fit text-sm font-medium">
-                    Modelo
-                  </SelectPrimitive.Label>
-                  <SelectTrigger className="min-w-40">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {templates.map(({ id: value, name }) => (
-                      <SelectItem key={value} value={value}>
-                        {name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </div>
-              </Select>
-            )}
-          </div>
+          <SignScanField
+            id={`${id}-scan`}
+            inputRef={scanInput}
+            noEanImages={noEanImages}
+            disabled={saving}
+            onAdd={addSign}
+          />
 
           <section
             aria-labelledby={`${id}-list`}
@@ -393,31 +460,73 @@ export const SignEditor = ({
                 Nenhuma placa ainda. Bipe um produto para começar.
               </p>
             ) : (
-              <ul className="@container flex flex-col gap-4">
-                {list.signs.map((sign, index) => (
-                  <SignRow
-                    key={sign.key}
-                    id={`${id}-sign-${sign.key}`}
-                    number={index + 1}
-                    sign={sign}
-                    priceSource={priceSources.get(sign.key)}
-                    selected={sign.key === selected?.key}
-                    noEanImages={noEanImages}
-                    photoVersion={photoVersion}
-                    onSelect={() => setSelectedKey(sign.key)}
-                    onChange={(changes) => {
-                      if (changes.priceInCents === undefined) {
-                        updateSign(sign.key, changes)
-                        return
+              <>
+                {groups.map((group) => {
+                  const keys = group.signs.map(({ key }) => key)
+                  return (
+                    <SignGroup
+                      key={group.size}
+                      id={`${id}-group-${group.size}`}
+                      size={group.size}
+                      signs={group.signs}
+                      checkedCount={
+                        keys.filter((key) => checkedKeys.has(key)).length
                       }
-                      setPriceSource(sign.key)
-                      setProductPrice(sign.product.id, changes.priceInCents)
-                    }}
-                    onRemove={() => removeSign(sign)}
-                    onProductSaved={replaceProduct}
+                      disabled={saving}
+                      onCheckAll={(checked) => setChecked(keys, checked)}
+                      onChange={(changes) =>
+                        changeSigns(keys, changes, { followMoved: true })
+                      }
+                    >
+                      {group.signs.map((sign) => (
+                        <SignTableRow
+                          key={sign.key}
+                          id={id}
+                          signKey={sign.key}
+                          sign={sign}
+                          priceSource={priceSources.get(sign.key)}
+                          checked={checkedKeys.has(sign.key)}
+                          previewed={sign.key === selected?.key}
+                          noEanImages={noEanImages}
+                          photoVersion={photoVersion}
+                          onCheckedChange={(checked) =>
+                            setChecked([sign.key], checked)
+                          }
+                          onPreview={() => setPreviewKey(sign.key)}
+                          onChange={(changes) => {
+                            if (changes.priceInCents === undefined) {
+                              updateSign(sign.key, changes)
+                              return
+                            }
+                            setPriceSource(sign.key)
+                            setProductPrice(
+                              sign.product.id,
+                              changes.priceInCents
+                            )
+                          }}
+                          onRemove={() => removeSign(sign)}
+                          onProductSaved={replaceProduct}
+                        />
+                      ))}
+                    </SignGroup>
+                  )
+                })}
+                {checkedSigns.length > 0 && (
+                  <SignBatchBar
+                    signs={checkedSigns}
+                    selectionId={checkedSigns.map(({ key }) => key).join(',')}
+                    onChange={(changes) =>
+                      changeSigns(
+                        checkedSigns.map(({ key }) => key),
+                        changes,
+                        { followMoved: false }
+                      )
+                    }
+                    onRemove={removeChecked}
+                    onClear={clearChecked}
                   />
-                ))}
-              </ul>
+                )}
+              </>
             )}
           </section>
         </div>

@@ -13,6 +13,8 @@ type SignPriceFieldProps = {
   priceInCents: number
   // Where a price filled after the sign went in came from, while it stands
   source: SignPriceSource | undefined
+  // In a table the column header shows the label, so it is only read by screen readers
+  hideLabel?: boolean
   onChange: (priceInCents: number) => void
 }
 
@@ -28,6 +30,7 @@ export const SignPriceField = ({
   productName,
   priceInCents,
   source,
+  hideLabel = false,
   onChange
 }: SignPriceFieldProps) => {
   const [text, setText] = useState(
@@ -56,14 +59,18 @@ export const SignPriceField = ({
 
   return (
     <Field data-invalid={invalid || missing ? true : undefined}>
-      <FieldLabel htmlFor={id}>
-        Preço<span className="sr-only"> de {productName}</span> (R$)
-      </FieldLabel>
+      {!hideLabel && (
+        <FieldLabel htmlFor={id}>
+          Preço<span className="sr-only"> de {productName}</span> (R$)
+        </FieldLabel>
+      )}
       <Input
         id={id}
         inputMode="decimal"
         autoComplete="off"
         placeholder="0,00"
+        // Field widens a sr-only label, which would widen a table cell
+        aria-label={hideLabel ? `Preço de ${productName} (R$)` : undefined}
         value={text}
         aria-invalid={invalid || missing ? true : undefined}
         aria-describedby={

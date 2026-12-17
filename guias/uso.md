@@ -330,14 +330,20 @@ O campo diz de onde veio o preço. Um produto tem o mesmo preço em todas as pla
 
 Quando a oferta da semana muda, **Adicionar da oferta** (ao lado de **Lista de placas**) monta de uma vez as placas de promoção dos produtos que aparecem nas artes da oferta salva, com o preço da oferta. Escolha o **Tamanho** e a **Faixa** e clique em **Adicionar placas**. Cada produto entra uma vez só, mesmo que esteja em mais de uma arte; os que já estão na lista e os que ficaram **Fora da arte** não entram. Um produto ainda sem preço na oferta entra sem preço, para digitar.
 
-Em cada placa da lista:
+A lista fica separada por tamanho, na mesma ordem do PDF, e cada grupo diz quantas placas tem. Cada placa é uma linha, com o produto (descrição, código e unidade) e:
 
+- **Preço**.
 - **Estilo:** **Comum**, com a descrição na cor principal do modelo e a marca embaixo, na cor de destaque, ou **Promoção**, com a faixa na cor de destaque em cima e a descrição e a marca juntas numa linha.
 - **Faixa** (só na promoção): **PROMOÇÃO** ou **OFERTA**.
-- **Tamanho:** **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa de gôndola, 28 x 5 cm** (4 por folha), **Retrato, 1 por folha** ou **Retrato, 2 por folha**.
 - **Cópias:** quantas placas iguais imprimir.
 
-Uma placa nova repete o estilo e o tamanho da anterior. O texto da placa vem da aba **Placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): o lápis abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista. Com mais de um modelo de cores na [marca](#marca), escolha em **Modelo** as cores das placas.
+Os tamanhos são **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa de gôndola, 28 x 5 cm** (4 por folha), **Retrato, 1 por folha** e **Retrato, 2 por folha**. Uma placa nova repete o estilo e o tamanho da anterior. O texto da placa vem da aba **Placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): o lápis abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista.
+
+Para mudar várias placas de uma vez, marque a caixa de cada uma, ou a caixa no título da tabela para marcar o grupo todo. Aparece embaixo da lista, sempre à vista na tela, uma barra com **Estilo**, **Faixa**, **Tamanho** e **Cópias** (digite o número e clique em **Aplicar**), que mudam todas as placas marcadas; quando elas estão diferentes, o campo mostra **Vários**. **Remover** tira as placas marcadas da lista, depois de confirmar, e **Limpar seleção** desmarca todas. Para mudar o grupo inteiro sem marcar nada, use **Alterar o grupo**, ao lado do título do grupo. Uma placa que muda de tamanho vai para o grupo do tamanho novo.
+
+![Lista de placas com duas placas marcadas e a barra para mudar o estilo, a faixa, o tamanho e as cópias delas](./imagens/uso/placas-selecao.png)
+
+Com mais de um modelo de cores na [marca](#marca), o botão **Modelo**, abaixo do título da tela, escolhe as cores das placas.
 
 Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. Depois de salvar, **Imprimir placas** abre numa nova aba um PDF com as placas agrupadas por tamanho, cada tamanho nas folhas dele, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. O botão fica desligado enquanto há alterações não salvas ou alguma placa sem preço, e a linha abaixo dele diz o porquê.
 
