@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const PreviewRender = async ({
   searchParams
 }: PageProps<'/preview/render'>) => {
-  const { layout, priceTagSize, template } = getPreviewOptions(
+  const { layout, priceTagSize, template, theme, format } = getPreviewOptions(
     await searchParams
   )
   if (!template) notFound()
@@ -26,11 +26,12 @@ const PreviewRender = async ({
   return (
     <Poster
       brand={brand}
-      offer={offer}
+      offer={{ ...offer, theme }}
       template={template}
       layout={layout}
       priceTagSize={priceTagSize}
       products={products}
+      format={format}
     />
   )
 }
