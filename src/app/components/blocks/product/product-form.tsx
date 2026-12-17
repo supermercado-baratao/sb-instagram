@@ -27,6 +27,12 @@ import {
 import { Input } from '@/app/components/ui/shadcn/input'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger
+} from '@/app/components/ui/shadcn/tabs'
+import {
   getCodeType,
   isSameCodeSet,
   PHOTO_MAX_MEGABYTES,
@@ -37,7 +43,11 @@ import {
 import { saveProductForm, suggestProductVoiceText } from './actions'
 import { CatalogImagePicker } from './catalog-image-picker'
 import { CodesField } from './codes-field'
-import { getSavedSignText, hasProductFormChanges } from './product-form-changes'
+import {
+  getSavedSignText,
+  hasCustomSignText,
+  hasProductFormChanges
+} from './product-form-changes'
 import {
   ReplaceProductDialog,
   type ReplaceRequest
@@ -108,6 +118,8 @@ export const ProductForm = ({
     codes: savedCodes,
     newPhoto: false
   }))
+  // No tab open at first, so the optional texts never look required (#168)
+  const [textsTab, setTextsTab] = useState<'voice' | 'sign' | null>(null)
   const [suggesting, startSuggest] = useTransition()
   const [replaceRequest, setReplaceRequest] = useState<ReplaceRequest>()
   const [replaceOpen, setReplaceOpen] = useState(false)
@@ -150,13 +162,18 @@ export const ProductForm = ({
   const catalogPreview =
     showPicker && catalogImage ? `/catalogo/sem-ean/${catalogImage}` : undefined
   const preview = uploadPreview ?? catalogPreview ?? photoUrl
+  const savedSignText = {
+    signName: getSavedSignText(signName, description),
+    signBrand,
+    signUnit: getSavedSignText(signUnit, unit)
+  }
+  const customVoiceText = voiceText.trim() !== ''
+  const customSignText = hasCustomSignText(savedSignText)
   const dirty = hasProductFormChanges(initialValues, {
     description,
     unit,
     voiceText,
-    signName: getSavedSignText(signName, description),
-    signBrand,
-    signUnit: getSavedSignText(signUnit, unit),
+    ...savedSignText,
     codes,
     newPhoto: uploadPreview !== undefined || catalogPreview !== undefined
   })
@@ -346,98 +363,128 @@ export const ProductForm = ({
                 />
               </Field>
             </div>
-            <Field>
-              <FieldLabel htmlFor={`${id}-voice-text`}>
-                Texto da locução
-              </FieldLabel>
-              <div className="flex gap-2">
-                <Input
-                  ref={voiceInput}
-                  id={`${id}-voice-text`}
-                  name="voiceText"
-                  autoComplete="off"
-                  aria-describedby={`${id}-voice-text-description`}
-                  value={voiceText}
-                  onChange={(event) => setVoiceText(event.target.value)}
-                />
-                <Button
-                  ref={suggestButton}
-                  type="button"
-                  variant="outline"
-                  aria-label={
-                    suggesting
-                      ? 'Sugerindo texto da locução…'
-                      : 'Sugerir texto da locução'
-                  }
-                  disabled={suggesting}
-                  focusableWhenDisabled
-                  onClick={suggestVoiceText}
+            <Tabs value={textsTab} onValueChange={setTextsTab}>
+              <div className="flex flex-col gap-1.5">
+                <span id={`${id}-texts-title`} className="text-sm font-medium">
+                  Textos opcionais
+                </span>
+                <p
+                  id={`${id}-texts-description`}
+                  className="text-sm text-muted-foreground"
                 >
-                  {suggesting ? (
-                    <Spinner data-icon="inline-start" aria-hidden />
-                  ) : (
-                    <Sparkles data-icon="inline-start" aria-hidden />
-                  )}
-                  {suggesting ? 'Sugerindo…' : 'Sugerir'}
-                </Button>
+                  Só quando a locução ou a placa precisam de um texto diferente
+                  da descrição e da unidade.
+                </p>
               </div>
-              <FieldDescription id={`${id}-voice-text-description`}>
-                Como o produto é falado no comercial, com números e medidas por
-                extenso. Vazio, o comercial usa a sugestão. Sugerir troca o
-                texto do campo.
-              </FieldDescription>
-            </Field>
-            <FieldSet>
-              <FieldLegend variant="label">Texto da placa</FieldLegend>
-              <FieldDescription id={`${id}-sign-description`}>
-                Como o produto aparece na placa de preço, quando difere da
-                descrição e da unidade (por exemplo, “4 rolos de 30m” em vez de
-                “4/30m”). Na placa comum, a marca vai na linha de baixo; na de
-                promoção, ao lado da descrição.
-              </FieldDescription>
-              <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_10rem]">
+              <TabsList
+                aria-labelledby={`${id}-texts-title`}
+                aria-describedby={`${id}-texts-description`}
+              >
+                <TabsTrigger value="voice">
+                  {customVoiceText ? 'Locução · personalizada' : 'Locução'}
+                </TabsTrigger>
+                <TabsTrigger value="sign">
+                  {customSignText ? 'Placa · personalizada' : 'Placa'}
+                </TabsTrigger>
+              </TabsList>
+              {/* Always mounted, so the hidden fields still go with the form */}
+              <TabsContent value="voice" keepMounted className="pt-2">
                 <Field>
-                  <FieldLabel htmlFor={`${id}-sign-name`}>
-                    Descrição na placa
+                  <FieldLabel htmlFor={`${id}-voice-text`}>
+                    Texto da locução
                   </FieldLabel>
-                  <Input
-                    id={`${id}-sign-name`}
-                    name="signName"
-                    autoComplete="off"
-                    aria-describedby={`${id}-sign-description`}
-                    value={signName ?? description}
-                    onChange={(event) => setSignName(event.target.value)}
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      ref={voiceInput}
+                      id={`${id}-voice-text`}
+                      name="voiceText"
+                      autoComplete="off"
+                      aria-describedby={`${id}-voice-text-description`}
+                      value={voiceText}
+                      onChange={(event) => setVoiceText(event.target.value)}
+                    />
+                    <Button
+                      ref={suggestButton}
+                      type="button"
+                      variant="outline"
+                      aria-label={
+                        suggesting
+                          ? 'Sugerindo texto da locução…'
+                          : 'Sugerir texto da locução'
+                      }
+                      disabled={suggesting}
+                      focusableWhenDisabled
+                      onClick={suggestVoiceText}
+                    >
+                      {suggesting ? (
+                        <Spinner data-icon="inline-start" aria-hidden />
+                      ) : (
+                        <Sparkles data-icon="inline-start" aria-hidden />
+                      )}
+                      {suggesting ? 'Sugerindo…' : 'Sugerir'}
+                    </Button>
+                  </div>
+                  <FieldDescription id={`${id}-voice-text-description`}>
+                    Como o produto é falado na locução, com números e medidas
+                    por extenso. Vazio, a locução usa a sugestão. Sugerir troca
+                    o texto do campo.
+                  </FieldDescription>
                 </Field>
-                <Field>
-                  <FieldLabel htmlFor={`${id}-sign-unit`}>
-                    Unidade na placa
-                  </FieldLabel>
-                  <Input
-                    id={`${id}-sign-unit`}
-                    name="signUnit"
-                    autoComplete="off"
-                    aria-describedby={`${id}-sign-description`}
-                    value={signUnit ?? unit}
-                    onChange={(event) => setSignUnit(event.target.value)}
-                  />
-                </Field>
-              </div>
-              <Field>
-                <FieldLabel htmlFor={`${id}-sign-brand`}>
-                  Marca na placa
-                </FieldLabel>
-                <Input
-                  id={`${id}-sign-brand`}
-                  name="signBrand"
-                  autoComplete="off"
-                  placeholder="Ex.: Tio Manoel"
-                  aria-describedby={`${id}-sign-description`}
-                  defaultValue={product?.signBrand ?? ''}
-                  onChange={(event) => setSignBrand(event.target.value)}
-                />
-              </Field>
-            </FieldSet>
+              </TabsContent>
+              <TabsContent value="sign" keepMounted className="pt-2">
+                <FieldSet>
+                  <FieldLegend variant="label">Texto da placa</FieldLegend>
+                  <FieldDescription id={`${id}-sign-description`}>
+                    Como o produto aparece na placa de preço, quando difere da
+                    descrição e da unidade (por exemplo, “4 rolos de 30m” em vez
+                    de “4/30m”). Na placa comum, a marca vai na linha de baixo;
+                    na de promoção, ao lado da descrição.
+                  </FieldDescription>
+                  <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_10rem]">
+                    <Field>
+                      <FieldLabel htmlFor={`${id}-sign-name`}>
+                        Descrição na placa
+                      </FieldLabel>
+                      <Input
+                        id={`${id}-sign-name`}
+                        name="signName"
+                        autoComplete="off"
+                        aria-describedby={`${id}-sign-description`}
+                        value={signName ?? description}
+                        onChange={(event) => setSignName(event.target.value)}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor={`${id}-sign-unit`}>
+                        Unidade na placa
+                      </FieldLabel>
+                      <Input
+                        id={`${id}-sign-unit`}
+                        name="signUnit"
+                        autoComplete="off"
+                        aria-describedby={`${id}-sign-description`}
+                        value={signUnit ?? unit}
+                        onChange={(event) => setSignUnit(event.target.value)}
+                      />
+                    </Field>
+                  </div>
+                  <Field>
+                    <FieldLabel htmlFor={`${id}-sign-brand`}>
+                      Marca na placa
+                    </FieldLabel>
+                    <Input
+                      id={`${id}-sign-brand`}
+                      name="signBrand"
+                      autoComplete="off"
+                      placeholder="Ex.: Tio Manoel"
+                      aria-describedby={`${id}-sign-description`}
+                      defaultValue={product?.signBrand ?? ''}
+                      onChange={(event) => setSignBrand(event.target.value)}
+                    />
+                  </Field>
+                </FieldSet>
+              </TabsContent>
+            </Tabs>
             {codeField && codesField}
           </FieldGroup>
         </div>

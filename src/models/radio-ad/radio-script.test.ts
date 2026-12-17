@@ -341,12 +341,12 @@ describe('getRadioScriptWarning', () => {
     expect(
       getRadioScriptWarning({ unusedPages: [4, 5, 6], missingPageCount: 0 })
     ).toBe(
-      'As artes e o PDF estão completos, mas o roteiro e a lista de produtos ficaram sem as artes 4, 5 e 6. Gere a oferta de novo para refazer o comercial.'
+      'As artes e o PDF estão completos, mas o roteiro e a lista de produtos ficaram sem as artes 4, 5 e 6. Gere a oferta de novo para refazer a locução.'
     )
     expect(
       getRadioScriptWarning({ unusedPages: [2], missingPageCount: 2 })
     ).toBe(
-      'As artes e o PDF estão completos, mas o roteiro e a lista de produtos ficaram sem a arte 2 e faltaram 2 artes para os blocos de produtos do comercial. Gere a oferta de novo para refazer o comercial.'
+      'As artes e o PDF estão completos, mas o roteiro e a lista de produtos ficaram sem a arte 2 e faltaram 2 artes para os blocos de produtos da locução. Gere a oferta de novo para refazer a locução.'
     )
   })
 })

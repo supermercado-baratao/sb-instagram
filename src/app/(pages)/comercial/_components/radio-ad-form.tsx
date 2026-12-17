@@ -232,9 +232,9 @@ export const RadioAdForm = ({
   return (
     <div className="flex w-full max-w-7xl flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Comercial</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Locução</h1>
         <p className="text-muted-foreground">
-          O roteiro do comercial e como ele fala os produtos.
+          O roteiro da locução e como ela fala os produtos.
         </p>
       </header>
 
@@ -249,10 +249,10 @@ export const RadioAdForm = ({
                 Roteiro
               </h2>
               <p className="text-sm text-muted-foreground">
-                Cada arte da oferta com produtos vira uma rodada do comercial,
-                na ordem das artes: a abertura, os produtos da arte com o preço
-                por extenso e um fechamento. Os textos entram como escritos, com
-                as marcações de tom da voz, como [animado].
+                Cada arte da oferta com produtos vira uma rodada da locução, na
+                ordem das artes: a abertura, os produtos da arte com o preço por
+                extenso e um fechamento. Os textos entram como escritos, com as
+                marcações de tom da voz, como [animado].
               </p>
             </div>
             <label className="flex items-start gap-3 text-sm">

@@ -7,11 +7,11 @@ test('marks the current section in the header', async ({ page }) => {
     'aria-current',
     'page'
   )
-  await nav.getByRole('link', { name: 'Comercial' }).click()
+  await nav.getByRole('link', { name: 'Locução' }).click()
 
   await expect(page).toHaveURL('/comercial')
-  await expect(page).toHaveTitle('Comercial · SB Instagram')
-  await expect(nav.getByRole('link', { name: 'Comercial' })).toHaveAttribute(
+  await expect(page).toHaveTitle('Locução · SB Instagram')
+  await expect(nav.getByRole('link', { name: 'Locução' })).toHaveAttribute(
     'aria-current',
     'page'
   )
@@ -92,10 +92,10 @@ test('shows what was saved when the browser goes back to a page', async ({
 
   await page
     .getByRole('navigation', { name: 'Principal' })
-    .getByRole('link', { name: 'Comercial' })
+    .getByRole('link', { name: 'Locução' })
     .click()
   await expect(
-    page.getByRole('heading', { name: 'Comercial', level: 1 })
+    page.getByRole('heading', { name: 'Locução', level: 1 })
   ).toBeVisible()
   await page.goBack()
   await expect(slogan).toHaveValue(text)

@@ -242,7 +242,7 @@ export const getEditedVoiceText = (
   suggestion: string
 ) => (saved === null && value.trim() === suggestion.trim() ? '' : value)
 
-// The script in parts, so the Comercial page can show each product's line next to a way of
+// The script in parts, so the Locução page can show each product's line next to a way of
 // changing what it speaks (#111). The marker cycle restarts in each round
 export const getRadioScriptParts = (
   content: OfferContent,
@@ -327,15 +327,15 @@ export const getRadioScriptWarning = ({
     )
   }
   if (missingPageCount === 1) {
-    problems.push('faltou 1 arte para os blocos de produtos do comercial')
+    problems.push('faltou 1 arte para os blocos de produtos da locução')
   } else if (missingPageCount > 1) {
     problems.push(
-      `faltaram ${missingPageCount} artes para os blocos de produtos do comercial`
+      `faltaram ${missingPageCount} artes para os blocos de produtos da locução`
     )
   }
   if (problems.length === 0) return
   // A store read the old warning as if the page itself hadn't been generated (#94)
-  return `As artes e o PDF estão completos, mas ${problems.join(' e ')}. Gere a oferta de novo para refazer o comercial.`
+  return `As artes e o PDF estão completos, mas ${problems.join(' e ')}. Gere a oferta de novo para refazer a locução.`
 }
 
 // Plain text with no headings, so it is pasted as it is into the voice service or sent to whoever

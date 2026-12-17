@@ -1,6 +1,6 @@
 # Como usar o app
 
-Este guia mostra o trabalho de uma semana no SB Instagram: cadastrar os produtos, montar a oferta, gerar as artes para o Instagram e o texto do comercial, e começar a oferta da semana seguinte. Ele parte do app já instalado e aberto no navegador; se ainda não estiver, siga antes a [instalação](./instalacao.md).
+Este guia mostra o trabalho de uma semana no SB Instagram: cadastrar os produtos, montar a oferta, gerar as artes para o Instagram e o texto da locução, e começar a oferta da semana seguinte. Ele parte do app já instalado e aberto no navegador; se ainda não estiver, siga antes a [instalação](./instalacao.md).
 
 As telas abaixo usam os [dados de exemplo](../README.md#dados-de-exemplo) do Supermercado Baratão. Para testar o app com eles, restaure o backup de exemplo como explicado em [Configurações](#configurações).
 
@@ -15,7 +15,7 @@ No fim, cada arte sai assim, pronta para postar:
 3. [Oferta](#3-oferta)
 4. [Gerar oferta](#4-gerar-oferta)
 5. [Histórico](#5-histórico)
-6. [Comercial](#6-comercial)
+6. [Locução](#6-locução)
 7. [A oferta da semana seguinte](#7-a-oferta-da-semana-seguinte)
 8. [Avisos de funcionamento](#8-avisos-de-funcionamento)
 9. [Placas de preço](#9-placas-de-preço)
@@ -27,9 +27,9 @@ No fim, cada arte sai assim, pronta para postar:
 O menu no topo segue a ordem do trabalho da semana:
 
 - **Oferta:** monta as artes da oferta atual.
-- **Avisos:** uma arte com os horários da loja em feriados e datas especiais.
-- **Comercial:** o roteiro do comercial e como a voz fala cada produto.
 - **Placas:** as placas de preço da gôndola, para imprimir em folhas A4.
+- **Locução:** o roteiro do comercial em áudio e como a voz fala cada produto.
+- **Avisos:** uma arte com os horários da loja em feriados e datas especiais.
 - **Produtos:** o cadastro dos produtos do mercado.
 - **Histórico:** as ofertas já geradas, com as artes, o PDF e os textos.
 - **Configurações**, no canto direito: a marca do mercado, o sistema da loja e o backup.
@@ -73,9 +73,12 @@ Clique em **Cadastrar produto**, ou bipe um código novo, e preencha:
 - **Descrição:** o nome e a marca, como devem aparecer na arte (por exemplo, "CAFÉ PILÃO").
 - **Unidade:** como o produto é vendido, por exemplo "1kg", "395g" ou "2L". Ela aparece junto do preço.
 - **Foto:** em **Enviar foto**, escolha uma foto do produto (JPG, PNG ou WebP de até 10 MB). Para produtos sem código de barras, como carnes e frios, a janela também oferece **Ou escolha uma imagem do catálogo**.
-- **Texto da locução:** como o comercial fala o produto. Clique em **Sugerir** para o app escrever por você, com números e medidas por extenso. Deixe vazio para usar sempre a sugestão (veja [Comercial](#6-comercial)).
-- **Texto da placa:** como o produto aparece na placa de preço. **Descrição na placa** e **Unidade na placa** começam iguais à **Descrição** e à **Unidade** e acompanham as duas até você mudá-las, para quando a placa pede outro texto (por exemplo, "Papel higiênico folha dupla" e "4 rolos de 30m", quando a oferta usa "4/30m"). Em **Marca na placa**, escreva a marca ("Neve"): na placa comum ela vai na linha de baixo; na de promoção, ao lado da descrição.
 - **Outros códigos:** quando uma foto vale para várias variações, como as fragrâncias de um sabonete, bipe aqui o código de cada uma. Bipar qualquer um deles encontra o mesmo produto.
+
+Esses campos bastam para a maioria dos produtos. Abaixo deles, **Textos opcionais** tem duas abas, para quando a locução ou a placa precisam de outro texto. A aba mostra "· personalizada" quando o produto tem um texto próprio ali:
+
+- **Locução:** o **Texto da locução**, como a voz fala o produto. Clique em **Sugerir** para o app escrever por você, com números e medidas por extenso. Deixe vazio para usar sempre a sugestão (veja [Locução](#6-locução)).
+- **Placa:** como o produto aparece na placa de preço. **Descrição na placa** e **Unidade na placa** começam iguais à **Descrição** e à **Unidade** e acompanham as duas até você mudá-las, para quando a placa pede outro texto (por exemplo, "Papel higiênico folha dupla" e "4 rolos de 30m", quando a oferta usa "4/30m"). Em **Marca na placa**, escreva a marca ("Neve"): na placa comum ela vai na linha de baixo; na de promoção, ao lado da descrição.
 
 ![Animação: cadastro de um produto com código interno, descrição, unidade, texto sugerido e foto](./imagens/uso/produto-cadastrar.gif)
 
@@ -85,7 +88,7 @@ Se o código for de um produto que você já cadastrou, a janela avisa e oferece
 
 Bipe o código, ou clique no produto na lista, para abrir **Editar produto**. Mude o que precisar e clique em **Salvar produto**. A oferta atual já mostra a mudança.
 
-![Janela Editar produto com os códigos, a descrição, a unidade, a foto, o texto da locução e o texto da placa](./imagens/uso/produto-editar.png)
+![Janela Editar produto com os códigos, a descrição, a unidade, a foto e as abas Locução e Placa](./imagens/uso/produto-editar.png)
 
 ### A lista de produtos
 
@@ -137,7 +140,7 @@ Valem para todas as artes:
 - **Modelo** escolhe as cores da arte (veja [Primeira configuração](#1-primeira-configuração)). Com o tema **Black Friday** ou **Natal**, a arte usa as cores do tema, e o modelo escolhido vale de novo ao voltar para **Cores da loja**.
 - **Produtos na arte** escolhe quantos produtos a arte mostra: 12, 9, 6, 4 ou 3. Os formulários dos produtos seguem a mesma disposição da arte, com menos colunas em telas pequenas.
 - **Tamanho do preço** escolhe o tamanho da etiqueta de preço em todos os produtos da arte: **Pequeno**, **Médio**, **Grande** ou **Extra grande**. Quanto maior, mais ela cobre a foto.
-- **Mover para antes** e **Mover para depois** mudam a ordem das artes. Essa ordem é a do comercial e a dos arquivos gerados.
+- **Mover para antes** e **Mover para depois** mudam a ordem das artes. Essa ordem é a da locução e a dos arquivos gerados.
 - **Remover arte** apaga a arte aberta, depois de confirmar.
 
 ![Espaços de produto da arte, com o modelo, a quantidade de produtos e os botões de cada produto](./imagens/uso/oferta-espacos.png)
@@ -219,7 +222,7 @@ A conferência só avisa: ela não muda a oferta, não fica salva e não impede 
 
 ## 4. Gerar oferta
 
-Com a oferta salva, clique em **Gerar oferta**. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro do comercial e a lista de produtos, e guarda tudo no **Histórico**. Isso pode levar alguns segundos.
+Com a oferta salva, clique em **Gerar oferta**. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro da locução e a lista de produtos, e guarda tudo no **Histórico**. Isso pode levar alguns segundos.
 
 ![Aviso Oferta 2 gerada com o link Ver no histórico](./imagens/uso/gerar-oferta-aviso.png)
 
@@ -236,23 +239,23 @@ Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta fica
 - **Baixar artes (feed):** um `.zip` com as artes em PNG, prontas para postar no feed do Instagram.
 - **Baixar artes (Stories):** as mesmas artes no formato dos Stories. Uma oferta gerada antes desta versão do app tem só as do feed.
 - **Imprimir artes:** abre o PDF, com uma arte por folha A4, para imprimir pelo navegador.
-- **Roteiro do comercial** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava o comercial.
+- **Roteiro da locução** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava a locução.
 - **Baixar dados (JSON):** os dados da oferta, para quem monta o anúncio fora do app.
 - **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para o histórico de outra instalação com **Importar para o histórico**, no topo da página.
 - **Copiar para a oferta atual:** traz artes desta oferta de volta para a oferta atual (veja [abaixo](#7-a-oferta-da-semana-seguinte)).
 - **Excluir:** apaga a oferta do histórico, depois de confirmar.
 
-![Janela Roteiro do comercial com o texto pronto para copiar](./imagens/uso/historico-roteiro.png)
+![Janela Roteiro da locução com o texto pronto para copiar](./imagens/uso/historico-roteiro.png)
 
-## 6. Comercial
+## 6. Locução
 
-A tela **Comercial** define o texto do comercial, gerado junto com a oferta. À direita, a **Pré-visualização** mostra o roteiro e a lista da oferta salva enquanto você edita.
+A tela **Locução** define o texto do comercial em áudio, gerado junto com a oferta. À direita, a **Pré-visualização** mostra o roteiro e a lista da oferta salva enquanto você edita.
 
-![Tela do comercial com o roteiro à esquerda e a pré-visualização à direita](./imagens/uso/comercial.png)
+![Tela da locução com o roteiro à esquerda e a pré-visualização à direita](./imagens/uso/locucao.png)
 
 ### Como o roteiro é montado
 
-Cada arte com produtos vira uma **rodada** do comercial, na ordem das artes: a **Abertura**, os produtos da arte com o preço por extenso e um **fechamento**. Os textos entram exatamente como você escreve, inclusive as marcações de tom para o serviço de voz, como `[animado]`.
+Cada arte com produtos vira uma **rodada** da locução, na ordem das artes: a **Abertura**, os produtos da arte com o preço por extenso e um **fechamento**. Os textos entram exatamente como você escreve, inclusive as marcações de tom para o serviço de voz, como `[animado]`.
 
 - **Falar uma vez só os produtos repetidos:** um produto que aparece em mais de uma arte entra só na primeira.
 - **Abertura:** o texto do começo de cada rodada.
@@ -260,7 +263,7 @@ Cada arte com produtos vira uma **rodada** do comercial, na ordem das artes: a *
 - **Ordem dos fechamentos:** o **Fim** entra sempre, o **Começo** entra nas primeiras rodadas e o **Meio** se repete no resto. A tabela abaixo mostra quais fechamentos entram conforme o número de artes, então o mesmo roteiro serve para uma oferta de qualquer tamanho.
 - **Antes de cada preço:** as expressões que vão antes do preço, uma por linha, usadas em sequência ("por apenas", "somente"…).
 
-![Ordem dos fechamentos com Começo, Meio e Fim e a tabela por número de rodadas](./imagens/uso/comercial-ordem.png)
+![Ordem dos fechamentos com Começo, Meio e Fim e a tabela por número de rodadas](./imagens/uso/locucao-ordem.png)
 
 ### Como a voz fala os produtos
 
@@ -268,11 +271,11 @@ Cada produto é falado pelo **Texto da locução** do seu cadastro ou, quando el
 
 Se a voz lê alguma palavra errado, ensine a pronúncia no **Dicionário de pronúncia**: o **Termo** como está escrito e **Como falar**. Ele vale para a sugestão de todos os produtos.
 
-![Dicionário de pronúncia com o termo Cream cracker falado como kreme cráquer](./imagens/uso/comercial-dicionario.png)
+![Dicionário de pronúncia com o termo Cream cracker falado como kreme cráquer](./imagens/uso/locucao-dicionario.png)
 
 Para ajustar um produto só, clique no lápis ao lado dele na pré-visualização. A mudança fica salva no cadastro do produto na hora.
 
-![Janela Editar locução de um produto](./imagens/uso/comercial-locucao.png)
+![Janela Editar locução de um produto](./imagens/uso/locucao-editar.png)
 
 Clique em **Salvar** para guardar o roteiro e o dicionário. As ofertas geradas a partir daí usam o texto novo; as que já estão no histórico continuam como foram geradas.
 
@@ -334,7 +337,7 @@ Em cada placa da lista:
 - **Tamanho:** **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa de gôndola, 28 x 5 cm** (4 por folha), **Retrato, 1 por folha** ou **Retrato, 2 por folha**.
 - **Cópias:** quantas placas iguais imprimir.
 
-Uma placa nova repete o estilo e o tamanho da anterior. O texto da placa vem do **Texto da placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): o lápis abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista. Com mais de um modelo de cores na [marca](#marca), escolha em **Modelo** as cores das placas.
+Uma placa nova repete o estilo e o tamanho da anterior. O texto da placa vem da aba **Placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): o lápis abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista. Com mais de um modelo de cores na [marca](#marca), escolha em **Modelo** as cores das placas.
 
 Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. Depois de salvar, **Imprimir placas** abre numa nova aba um PDF com as placas agrupadas por tamanho, cada tamanho nas folhas dele, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. O botão fica desligado enquanto há alterações não salvas ou alguma placa sem preço, e a linha abaixo dele diz o porquê.
 
@@ -362,7 +365,7 @@ A chave salva não aparece mais na tela; deixe o campo em branco para mantê-la.
 
 ### Backup
 
-Em **Configurações** → **Backup**, **Baixar backup** baixa num único `.zip` tudo o que o mercado cadastrou: produtos e fotos, oferta, marca e logo, comercial e histórico. Guarde uma cópia fora do computador do app.
+Em **Configurações** → **Backup**, **Baixar backup** baixa num único `.zip` tudo o que o mercado cadastrou: produtos e fotos, oferta, marca e logo, locução e histórico. Guarde uma cópia fora do computador do app.
 
 **Restaurar backup** substitui todos os dados do app pelos de um backup. Antes de aplicar, o app mostra o que muda:
 

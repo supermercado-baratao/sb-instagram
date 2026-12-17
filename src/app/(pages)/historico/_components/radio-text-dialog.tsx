@@ -87,7 +87,7 @@ export const RadioTextDialog = ({
                 href={RADIO_AD_PATH}
                 className="rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-muted-foreground"
               >
-                Ajustar comercial
+                Ajustar locução
               </GuardedLink>
             </AlertDescription>
           </Alert>

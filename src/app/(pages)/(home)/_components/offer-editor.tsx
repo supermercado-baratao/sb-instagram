@@ -583,8 +583,8 @@ export const OfferEditor = ({
         </div>
         <p id="generate-description" className="text-sm text-muted-foreground">
           Gerar oferta cria as artes para o feed e para os Stories, o PDF para
-          imprimir, o roteiro do comercial e a lista de produtos, e guarda tudo
-          no histórico.
+          imprimir, o roteiro da locução e a lista de produtos, e guarda tudo no
+          histórico.
         </p>
         {dirty && (
           <p className="text-sm text-muted-foreground">

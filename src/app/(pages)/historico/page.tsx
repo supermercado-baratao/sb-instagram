@@ -29,9 +29,9 @@ const GenerationsPage = async () => {
               Histórico
             </h1>
             <p className="text-sm text-muted-foreground">
-              Cada oferta gerada guarda as artes, o PDF e o comercial como
-              estavam ao gerar. Mudar a oferta, um produto ou a marca depois não
-              altera o histórico.
+              Cada oferta gerada guarda as artes, o PDF e a locução como estavam
+              ao gerar. Mudar a oferta, um produto ou a marca depois não altera
+              o histórico.
             </p>
           </div>
           <ImportGenerationButton />

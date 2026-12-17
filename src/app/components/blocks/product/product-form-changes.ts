@@ -28,3 +28,11 @@ export const hasProductFormChanges = (
 // What the server stores for a sign field: blank when it follows the description or unit
 export const getSavedSignText = (value: string | null, fallback: string) =>
   value === null || value.trim() === fallback.trim() ? '' : value
+
+// Values as getSavedSignText leaves them, so a sign text that follows the product counts as blank
+export const hasCustomSignText = ({
+  signName,
+  signBrand,
+  signUnit
+}: Pick<ProductFormValues, 'signName' | 'signBrand' | 'signUnit'>) =>
+  [signName, signBrand, signUnit].some((value) => value.trim() !== '')
