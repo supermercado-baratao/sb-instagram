@@ -240,7 +240,7 @@ An open-source, non-profit tool for supermarkets to create Instagram offer posts
 
 - `pre-commit`: runs `lint-staged` (`lint-staged.config.js`) — prettier + eslint + `vitest related --passWithNoTests` scoped per staged file type, plus the catalog optimizer on staged `catalog/**/*.png`, invoked directly via `pnpm exec` rather than through `package.json` scripts.
 - `commit-msg`: auto-prepends the emoji prefix from the Commit Rules below based on the leading word (e.g. `feat: ...` → `✨ feat: ...`), then runs `commitlint` (`commitlint-config-emoji-convention`). You can type the plain word and let the hook add the emoji.
-- `pre-push`: runs `pnpm type-check` and `pnpm test:e2e` (full Playwright suite).
+- `pre-push`: runs `pnpm type-check`. The e2e suite runs in CI, not on every push.
 
 ### Testing
 

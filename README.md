@@ -210,7 +210,7 @@ Abaixo estão os destaques das convenções.
 - **Hooks do Husky:**
   - `pre-commit` roda o `lint-staged` (Prettier, ESLint e `vitest related` nos arquivos em stage, e a otimização das imagens do catálogo).
   - `commit-msg` adiciona o emoji do prefixo e roda o `commitlint`.
-  - `pre-push` roda `pnpm type-check` e `pnpm test:e2e`.
+  - `pre-push` roda `pnpm type-check`. Os testes E2E rodam na CI.
 - **Mensagens de commit** são escritas em inglês, no imperativo e em minúsculas, com um prefixo semântico, por exemplo `✨ feat: add product page`. Basta digitar `feat: ...`, pois o hook adiciona o emoji.
 - **Branches:** o trabalho de cada issue vai numa branch nova chamada `<scope>/<title>#<issue>`, em que `<scope>` é o prefixo do commit sem o emoji, por exemplo `feat/home-page#3`. Para um trabalho bem específico, acrescente um alvo opcional entre parênteses (uma página, componente ou outra área), por exemplo `fix(card)/focus-ring#7`. Nada de uma issue é commitado direto na `main`.
 - **Issues** são criadas a partir do template **Tarefa** (`.github/ISSUE_TEMPLATE/task.md`). Marque todos os itens concluídos da lista no corpo da issue antes de fechá-la.
