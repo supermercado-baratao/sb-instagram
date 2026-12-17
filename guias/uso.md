@@ -323,6 +323,8 @@ O preço vem sozinho:
 
 O campo diz de onde veio o preço. Um produto tem o mesmo preço em todas as placas dele: mudar o preço de uma placa muda nas outras do mesmo produto.
 
+Quando a oferta da semana muda, **Adicionar da oferta** (ao lado de **Lista de placas**) monta de uma vez as placas de promoção dos produtos que aparecem nas artes da oferta salva, com o preço da oferta. Escolha o **Tamanho** e a **Faixa** e clique em **Adicionar placas**. Cada produto entra uma vez só, mesmo que esteja em mais de uma arte; os que já estão na lista e os que ficaram **Fora da arte** não entram. Um produto ainda sem preço na oferta entra sem preço, para digitar.
+
 Em cada placa da lista:
 
 - **Estilo:** **Comum**, com a descrição na cor principal do modelo e a marca embaixo, na cor de destaque, ou **Promoção**, com a faixa na cor de destaque em cima e a descrição e a marca juntas numa linha.

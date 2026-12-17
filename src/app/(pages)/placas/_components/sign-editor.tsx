@@ -18,15 +18,18 @@ import {
 } from '@/app/components/ui/shadcn/select'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
-import { formatPrice } from '@/models/offer/offer'
+import { formatPrice, type OfferItem } from '@/models/offer/offer'
 import { getPageTemplate, type PosterTemplate } from '@/models/poster/poster'
 import { getSignText, type Product } from '@/models/product/product'
 import { getSignSize, getSignsPerSheet } from '@/models/sign/sign'
 import {
+  createOfferSigns,
   createSign,
+  DEFAULT_SIGN,
   describeSheetCount,
   findSignWithoutPrice,
   isSameSignList,
+  type OfferSignLook,
   type SignItem,
   type SignList,
   type SignPriceSource,
@@ -34,6 +37,7 @@ import {
 } from '@/models/sign/sign-list'
 
 import { findSignPriceAction, saveSignListAction } from './actions'
+import { AddFromOfferDialog } from './add-from-offer-dialog'
 import { SignRow } from './sign-row'
 import { SignScanField } from './sign-scan-field'
 
@@ -62,6 +66,17 @@ const withKeys = (list: SignList): EditorList => ({
   ...list,
   signs: list.signs.map((sign, index) => ({ ...sign, key: index }))
 })
+
+const describeOfferSigns = (added: number, skipped: number) => {
+  const signs =
+    added === 1
+      ? '1 placa adicionada da oferta.'
+      : `${added} placas adicionadas da oferta.`
+  if (skipped === 0) return signs
+  return skipped === 1
+    ? `${signs} 1 produto já estava na lista.`
+    : `${signs} ${skipped} produtos já estavam na lista.`
+}
 
 type SignEditorProps = {
   templates: PosterTemplate[]
@@ -172,6 +187,34 @@ export const SignEditor = ({
     setSelectedKey(key)
     setStatus(`Placa de ${product.description} adicionada.`)
     if (!priced) void fillPrice(key, product)
+  }
+
+  const addFromOffer = (items: OfferItem[], look: OfferSignLook) => {
+    toast.dismiss()
+    if (items.length === 0) {
+      toast.info('A oferta salva não tem produtos nas artes.')
+      return
+    }
+    const { signs, skipped } = createOfferSigns(items, list.signs, look)
+    if (signs.length === 0) {
+      toast.info('Todos os produtos da oferta já estão na lista.')
+      return
+    }
+    const added = signs.map((sign) => {
+      const key = nextKey.current
+      nextKey.current += 1
+      return { ...sign, key }
+    })
+    setList((current) => ({ ...current, signs: [...current.signs, ...added] }))
+    setPriceSources((current) => {
+      const next = new Map(current)
+      for (const { key, priceInCents } of added) {
+        if (priceInCents > 0) next.set(key, 'offer')
+      }
+      return next
+    })
+    setSelectedKey(added[0]?.key)
+    toast.success(describeOfferSigns(added.length, skipped))
   }
 
   const removeSign = (sign: EditorSign) => {
@@ -315,9 +358,19 @@ export const SignEditor = ({
             aria-labelledby={`${id}-list`}
             className="flex flex-col gap-4"
           >
-            <h2 id={`${id}-list`} className="text-lg font-semibold">
-              Lista de placas
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id={`${id}-list`} className="text-lg font-semibold">
+                Lista de placas
+              </h2>
+              <AddFromOfferDialog
+                initialLook={{
+                  size: list.signs.at(-1)?.size ?? DEFAULT_SIGN.size,
+                  banner: list.signs.at(-1)?.banner ?? DEFAULT_SIGN.banner
+                }}
+                disabled={saving}
+                onAdd={addFromOffer}
+              />
+            </div>
             {list.signs.length === 0 ? (
               <p className="text-muted-foreground">
                 Nenhuma placa ainda. Bipe um produto para começar.

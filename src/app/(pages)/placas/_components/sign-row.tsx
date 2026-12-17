@@ -1,6 +1,5 @@
 'use client'
 
-import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { cn } from 'cn'
 import { X } from 'lucide-react'
 import { useState } from 'react'
@@ -9,15 +8,7 @@ import { EditProductDialog } from '@/app/components/blocks/product/edit-product-
 import { Button } from '@/app/components/ui/shadcn/button'
 import { Field, FieldLabel } from '@/app/components/ui/shadcn/field'
 import { Input } from '@/app/components/ui/shadcn/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/app/components/ui/shadcn/select'
 import { getSignText, type Product } from '@/models/product/product'
-import { signBanners, signSizes, signStyles } from '@/models/sign/sign'
 import {
   SIGN_MAX_COPIES,
   type SignItem,
@@ -25,47 +16,12 @@ import {
 } from '@/models/sign/sign-list'
 
 import { SignPriceField } from './sign-price-field'
-
-type SignSelectProps<T extends string> = {
-  label: string
-  value: T
-  options: readonly { value: T; label: string }[]
-  onChange: (value: T) => void
-  className?: string
-}
-
-const SignSelect = <T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  className
-}: SignSelectProps<T>) => (
-  <Select
-    items={options}
-    value={value}
-    onValueChange={(next) => {
-      const option = options.find((candidate) => candidate.value === next)
-      if (option) onChange(option.value)
-    }}
-  >
-    <div className={cn('flex flex-col gap-2', className)}>
-      <SelectPrimitive.Label className="w-fit text-sm font-medium">
-        {label}
-      </SelectPrimitive.Label>
-      <SelectTrigger className="w-full">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </div>
-  </Select>
-)
+import {
+  bannerOptions,
+  SignSelect,
+  sizeOptions,
+  styleOptions
+} from './sign-select'
 
 type CopiesFieldProps = {
   id: string
@@ -102,21 +58,6 @@ const CopiesField = ({ id, copies, onChange }: CopiesFieldProps) => {
     </Field>
   )
 }
-
-const styleOptions = signStyles.map(({ id, name }) => ({
-  value: id,
-  label: name
-}))
-
-const bannerOptions = signBanners.map((banner) => ({
-  value: banner,
-  label: banner
-}))
-
-const sizeOptions = signSizes.map(({ id, name }) => ({
-  value: id,
-  label: name
-}))
 
 type SignRowProps = {
   id: string

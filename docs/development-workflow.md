@@ -83,7 +83,7 @@ Follow the Commit Rules in [`AGENTS.md`](../AGENTS.md): English, imperative, low
 git push -u origin 'feat(home)/hero#7'
 ```
 
-`pre-push` runs `pnpm type-check` and the full Playwright suite. The push is rejected if either fails.
+`pre-push` runs `pnpm type-check`, and the push is rejected if it fails. The Playwright suite runs in CI, so run `pnpm test:e2e` before pushing a change it covers.
 
 ## 8. Open the pull request
 
