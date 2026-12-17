@@ -22,6 +22,7 @@ const RadioAdPage = async () => {
           offer={offerModel.findCurrent(database)}
           initialPronunciations={radioAdModel.listPronunciations(database)}
           initialRadioScript={radioAdModel.findTemplate(database)}
+          version={radioAdModel.findVersion(database)}
         />
       </main>
     </AppLayout>

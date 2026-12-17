@@ -22,6 +22,7 @@ import {
   ToggleGroup,
   ToggleGroupItem
 } from '@/app/components/ui/shadcn/toggle-group'
+import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import { toLocalIsoDate } from '@/models/notice/dates'
 import {
@@ -39,6 +40,7 @@ import {
   getPageTemplate,
   type PosterTemplate
 } from '@/models/poster/poster'
+import type { SaveVersion } from '@/models/save-version/save-version'
 
 import { saveNoticeAction } from './actions'
 import { NoticeStage } from './notice-stage'
@@ -47,6 +49,8 @@ type NoticeEditorProps = {
   brand: Brand
   templates: PosterTemplate[]
   initialContent: NoticeContent
+  // What the editor opened, sent with each save so it never undoes another one (#169)
+  version: SaveVersion
 }
 
 const downloadPng = async (content: NoticeContent) => {
@@ -69,15 +73,21 @@ const downloadPng = async (content: NoticeContent) => {
 export const NoticeEditor = ({
   brand,
   templates,
-  initialContent
+  initialContent,
+  version: initialVersion
 }: NoticeEditorProps) => {
   const id = useId()
   const [content, setContent] = useState(initialContent)
   const [downloading, setDownloading] = useState(false)
   const [status, setStatus] = useState('')
   const [savedContent, setSavedContent] = useState(initialContent)
+  const [version, setVersion] = useState(initialVersion)
   const [saving, startSave] = useTransition()
-  useUnsavedChangesWarning(!isSameNoticeContent(content, savedContent))
+  const { reloading, showConflict, conflictDialog } =
+    useSaveConflict('do aviso')
+  useUnsavedChangesWarning(
+    !isSameNoticeContent(content, savedContent) && !reloading
+  )
   const addDayButton = useRef<HTMLButtonElement>(null)
   const template = getPageTemplate(templates, content.templateId)
 
@@ -115,13 +125,18 @@ export const NoticeEditor = ({
     event.preventDefault()
     const requested = content
     startSave(async () => {
-      const result = await saveNoticeAction(requested)
+      const result = await saveNoticeAction(requested, version)
+      if (result.status === 'conflict') {
+        showConflict(result.savedAt)
+        return
+      }
       if (result.status === 'error') {
         // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
         toast.error(result.message, { duration: Infinity })
         return
       }
       setSavedContent(result.content)
+      setVersion(result.version)
       toast.success('Aviso salvo.')
     })
   }
@@ -139,6 +154,7 @@ export const NoticeEditor = ({
 
   return (
     <div className="flex flex-col gap-8">
+      {conflictDialog}
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Avisos</h1>
         <p className="text-muted-foreground">

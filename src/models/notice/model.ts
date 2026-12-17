@@ -3,6 +3,8 @@ import 'server-only'
 import type { Database } from '@/infra/database/relations'
 import { renderPosterPng } from '@/infra/poster-renderer'
 import { getPosterFormatSize } from '@/models/poster/poster'
+import { saveVersionModel } from '@/models/save-version/model'
+import type { SaveVersion } from '@/models/save-version/save-version'
 import { noticeRepo } from '@/repositories/notice-repo'
 
 import type { NoticeContent } from './notice'
@@ -14,10 +16,23 @@ const findCurrent = (database: Database): NoticeContent | undefined => {
   return row ? noticeContentSchema.safeParse(row.content).data : undefined
 }
 
-const save = (database: Database, input: unknown): NoticeContent => {
+const findVersion = (database: Database): SaveVersion =>
+  saveVersionModel.toVersion(noticeRepo.findCurrent(database)?.updatedAt)
+
+// Refuses a save made from a notice another save already replaced (#169)
+const save = (
+  database: Database,
+  input: unknown,
+  version: unknown
+): { content: NoticeContent; version: SaveVersion } => {
   const content = noticeContentSchema.parse(input)
-  noticeRepo.write(database, content)
-  return content
+  return database.transaction((transaction) => {
+    const savedAt = noticeRepo.findCurrent(transaction)?.updatedAt
+    saveVersionModel.check(savedAt, version)
+    const updatedAt = saveVersionModel.next(savedAt)
+    noticeRepo.write(transaction, content, updatedAt)
+    return { content, version: updatedAt.getTime() }
+  })
 }
 
 const renderPng = async (json: string | null) => {
@@ -32,6 +47,7 @@ const renderPng = async (json: string | null) => {
 
 export const noticeModel = {
   findCurrent,
+  findVersion,
   save,
   renderPng
 }

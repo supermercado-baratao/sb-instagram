@@ -2,6 +2,8 @@ import 'server-only'
 
 import type { Database } from '@/infra/database/relations'
 import type { ProductDetails } from '@/models/product/product'
+import { saveVersionModel } from '@/models/save-version/model'
+import type { SaveVersion } from '@/models/save-version/save-version'
 import { radioAdRepo } from '@/repositories/radio-ad-repo'
 
 import {
@@ -65,11 +67,16 @@ const findTemplate = (database: Database): RadioScriptTemplate => {
   }
 }
 
+// Null until the page is first saved, which is when the template row appears
+const findVersion = (database: Database): SaveVersion =>
+  saveVersionModel.toVersion(radioAdRepo.findTemplate(database)?.updatedAt)
+
 export type SaveRadioAdResult =
   | {
       status: 'saved'
       pronunciations: Pronunciation[]
       radioScript: RadioScriptTemplate
+      version: SaveVersion
     }
   | ({ status: 'invalid' } & Partial<PronunciationError> & {
         message: string
@@ -77,8 +84,13 @@ export type SaveRadioAdResult =
         closingField?: RadioScriptClosingField
       })
 
-// The dictionary and the template are saved together, which is what tells a saved page apart
-const save = (database: Database, input: unknown): SaveRadioAdResult => {
+// The dictionary and the template are saved together, which is what tells a saved page apart, and
+// the template's version covers both (#169)
+const save = (
+  database: Database,
+  input: unknown,
+  version: unknown
+): SaveRadioAdResult => {
   const { pronunciations, radioScript } = radioAdSettingsSchema.parse(input)
   const radioScriptError = getRadioScriptTemplateError(radioScript)
   if (radioScriptError) {
@@ -94,11 +106,24 @@ const save = (database: Database, input: unknown): SaveRadioAdResult => {
 
   const normalized = normalizePronunciations(pronunciations)
   const template = normalizeRadioScriptTemplate(radioScript)
-  database.transaction((transaction) => {
+  const updatedAt = database.transaction((transaction) => {
+    const savedAt = radioAdRepo.findTemplate(transaction)?.updatedAt
+    saveVersionModel.check(savedAt, version)
+    const next = saveVersionModel.next(savedAt)
     radioAdRepo.replacePronunciations(transaction, normalized)
-    radioAdRepo.saveTemplate(transaction, { ...template, blocks: null })
+    radioAdRepo.saveTemplate(transaction, {
+      ...template,
+      blocks: null,
+      updatedAt: next
+    })
+    return next
   })
-  return { status: 'saved', pronunciations: normalized, radioScript: template }
+  return {
+    status: 'saved',
+    pronunciations: normalized,
+    radioScript: template,
+    version: updatedAt.getTime()
+  }
 }
 
 const readText = (value: unknown) =>
@@ -120,6 +145,7 @@ const suggestVoiceText = (
 export const radioAdModel = {
   listPronunciations,
   findTemplate,
+  findVersion,
   save,
   suggestVoiceText
 }

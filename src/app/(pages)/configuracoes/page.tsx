@@ -24,6 +24,7 @@ const BrandSettingsPage = async () => {
             firstSetup={false}
             initialContent={createBrandContent(settings)}
             initialLogoUrl={getLogoUrl(settings.brand)}
+            version={settings.brand.updatedAt.getTime()}
           />
         </SettingsTabs>
       </main>

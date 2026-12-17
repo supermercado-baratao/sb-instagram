@@ -4,14 +4,21 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { getLogoUrl } from '@/app/helpers/brand-poster'
-import { runAction } from '@/entry/action'
+import { runSaveAction, type SaveConflict } from '@/entry/action'
 import { database } from '@/infra/database/client'
 import type { BrandContentError } from '@/models/brand/brand'
 import { brandModel } from '@/models/brand/model'
 import type { PosterTemplate } from '@/models/poster/poster'
+import type { SaveVersion } from '@/models/save-version/save-version'
 
 export type SaveBrandResult =
-  | { status: 'saved'; logoUrl: string | null; templates: PosterTemplate[] }
+  | SaveConflict
+  | {
+      status: 'saved'
+      logoUrl: string | null
+      templates: PosterTemplate[]
+      version: SaveVersion
+    }
   | {
       status: 'error'
       field?: BrandContentError['field'] | 'logo'
@@ -28,6 +35,12 @@ const parseContent = (formData: FormData): unknown => {
   }
 }
 
+// Sent as text in the form, empty on the first setup
+const readVersion = (formData: FormData) => {
+  const value = formData.get('version')
+  return value === '' ? null : Number(value)
+}
+
 const readUpload = (formData: FormData) => {
   const file = formData.get('logo')
   return file instanceof File && file.size > 0 ? file : undefined
@@ -36,7 +49,7 @@ const readUpload = (formData: FormData) => {
 export const saveBrandSettingsAction = async (
   formData: FormData
 ): Promise<SaveBrandResult> =>
-  runAction(
+  runSaveAction(
     {
       fallback: 'Não foi possível salvar. Tente de novo.',
       invalid: 'Não foi possível salvar. Recarregue a página e tente de novo.'
@@ -45,7 +58,8 @@ export const saveBrandSettingsAction = async (
       const result = await brandModel.save(database, {
         content: parseContent(formData),
         logo: readUpload(formData),
-        removeLogo: formData.get('removeLogo') === 'true'
+        removeLogo: formData.get('removeLogo') === 'true',
+        version: readVersion(formData)
       })
       if (result.status === 'invalid') {
         return { status: 'error', field: result.field, message: result.message }
@@ -61,6 +75,11 @@ export const saveBrandSettingsAction = async (
       // New templates got their ids on the server, so the form takes them back to keep them on
       // the next save
       const { brand, templates } = result.settings
-      return { status: 'saved', logoUrl: getLogoUrl(brand), templates }
+      return {
+        status: 'saved',
+        logoUrl: getLogoUrl(brand),
+        templates,
+        version: brand.updatedAt.getTime()
+      }
     }
   )

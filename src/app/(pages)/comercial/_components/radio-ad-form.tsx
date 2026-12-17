@@ -18,6 +18,7 @@ import {
 import { Input } from '@/app/components/ui/shadcn/input'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import { Textarea } from '@/app/components/ui/shadcn/textarea'
+import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import { type OfferContent, replaceProduct } from '@/models/offer/offer'
 import {
@@ -35,6 +36,7 @@ import {
   type RadioScriptClosingField,
   type RadioScriptTemplate
 } from '@/models/radio-ad/radio-script'
+import type { SaveVersion } from '@/models/save-version/save-version'
 
 import { saveRadioAdAction } from './actions'
 import { ClosingSequenceField } from './closing-sequence-field'
@@ -46,6 +48,8 @@ type RadioAdFormProps = {
   offer: OfferContent | undefined
   initialPronunciations: Pronunciation[]
   initialRadioScript: RadioScriptTemplate
+  // What the form opened, sent with each save so it never undoes another one (#169)
+  version: SaveVersion
 }
 
 type StatusError =
@@ -77,12 +81,16 @@ const getCompletePronunciations = (pronunciations: Pronunciation[]) =>
 export const RadioAdForm = ({
   offer: initialOffer,
   initialPronunciations,
-  initialRadioScript
+  initialRadioScript,
+  version: initialVersion
 }: RadioAdFormProps) => {
   const [pronunciations, setPronunciations] = useState(initialPronunciations)
   const [saved, setSaved] = useState(initialPronunciations)
   const [template, setTemplate] = useState(initialRadioScript)
   const [savedTemplate, setSavedTemplate] = useState(template)
+  const [version, setVersion] = useState(initialVersion)
+  const { reloading, showConflict, conflictDialog } =
+    useSaveConflict('da locução')
   // New rows have no term yet, so each one gets a key that follows it
   const [keys, setKeys] = useState(() =>
     initialPronunciations.map((_, index) => index)
@@ -95,7 +103,7 @@ export const RadioAdForm = ({
   const statusCount = useRef(0)
   const dirty = pronunciations !== saved || template !== savedTemplate
 
-  useUnsavedChangesWarning(dirty)
+  useUnsavedChangesWarning(dirty && !reloading)
 
   const completePronunciations = getCompletePronunciations(pronunciations)
   const preview =
@@ -202,8 +210,14 @@ export const RadioAdForm = ({
 
     startSave(async () => {
       const result = await saveRadioAdAction(
-        JSON.stringify({ pronunciations, radioScript })
+        JSON.stringify({ pronunciations, radioScript }),
+        version
       )
+      if (result.status === 'conflict') {
+        setStatus(undefined)
+        showConflict(result.savedAt)
+        return
+      }
       if (result.status === 'error') {
         const { index, field, message } = result
         if (index !== undefined && field !== undefined) {
@@ -224,6 +238,7 @@ export const RadioAdForm = ({
       setSaved(result.pronunciations)
       setTemplate(result.radioScript)
       setSavedTemplate(result.radioScript)
+      setVersion(result.version)
       setStatus(undefined)
       toast.success('Configurações salvas.')
     })
@@ -231,6 +246,7 @@ export const RadioAdForm = ({
 
   return (
     <div className="flex w-full max-w-7xl flex-col gap-8">
+      {conflictDialog}
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Locução</h1>
         <p className="text-muted-foreground">

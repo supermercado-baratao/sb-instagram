@@ -16,6 +16,7 @@ import {
 import { photosDirectory } from '@/infra/photos-directory'
 import { getCatalogProductCodes } from '@/models/catalog/catalog'
 import { type CatalogEntry, catalogModel } from '@/models/catalog/model'
+import { offerModel } from '@/models/offer/model'
 import { productRepo } from '@/repositories/product-repo'
 
 import { isValidEan } from './ean'
@@ -592,7 +593,8 @@ const merge = async (
 
     productRepo.updatePhoto(transaction, kept.id, photo)
     productRepo.addCodes(transaction, kept.id, codes)
-    productRepo.moveOfferItems(transaction, mergedIds, kept.id)
+    const moved = productRepo.moveOfferItems(transaction, mergedIds, kept.id)
+    if (moved.changes > 0) offerModel.touch(transaction)
 
     // A page that had two of the merged products would show the kept one twice
     const items = productRepo.listOfferItems(transaction, kept.id)

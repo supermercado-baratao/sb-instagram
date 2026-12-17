@@ -80,7 +80,11 @@ export const offers = sqliteTable(
     // ISO date (YYYY-MM-DD), formatted for the poster only when it is rendered
     validUntil: text(),
     highlightTitle: text().notNull(),
-    highlightMessage: text().notNull()
+    highlightMessage: text().notNull(),
+    // The save version (#169); 0 for an offer saved before it
+    updatedAt: integer({ mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`0`)
   },
   (table) => [check('offers_single_row', sql`${table.id} = 1`)]
 )
@@ -211,7 +215,11 @@ export const radioScriptTemplate = sqliteTable(
     closings: text({ mode: 'json' }).$type<unknown>(),
     sequence: text({ mode: 'json' }).$type<unknown>(),
     priceMarkers: text({ mode: 'json' }).$type<unknown>().notNull(),
-    speakRepeatedOnce: integer({ mode: 'boolean' }).notNull().default(true)
+    speakRepeatedOnce: integer({ mode: 'boolean' }).notNull().default(true),
+    // The save version (#169); 0 for a template saved before it
+    updatedAt: integer({ mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`0`)
   },
   (table) => [check('radio_script_template_single_row', sql`${table.id} = 1`)]
 )

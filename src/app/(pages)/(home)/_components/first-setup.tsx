@@ -42,6 +42,7 @@ export const FirstSetup = () => {
           firstSetup
           initialContent={createBrandContent()}
           initialLogoUrl={null}
+          version={null}
         />
       </div>
       <div className="mt-12 w-full max-w-7xl border-t border-border pt-10">

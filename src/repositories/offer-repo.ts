@@ -1,6 +1,7 @@
 import 'server-only'
 
-import { inArray } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
+import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
 
 import type { Database } from '@/infra/database/relations'
 import {
@@ -14,6 +15,11 @@ import {
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
 
 type Connection = Database | Transaction
+
+// Without the relations, so the product model, which types its database that way, can call it
+type PlainConnection =
+  | BetterSQLite3Database
+  | Parameters<Parameters<BetterSQLite3Database['transaction']>[0]>[0]
 
 const OFFER_ID = 1
 const BACKUP_ID = 1
@@ -76,6 +82,16 @@ const write = (
   }
 }
 
+const findUpdatedAt = (database: PlainConnection) =>
+  database.select({ updatedAt: offers.updatedAt }).from(offers).get()?.updatedAt
+
+const setUpdatedAt = (transaction: PlainConnection, updatedAt: Date) =>
+  transaction
+    .update(offers)
+    .set({ updatedAt })
+    .where(eq(offers.id, OFFER_ID))
+    .run()
+
 const findBackup = (database: Connection) =>
   database.select().from(offerBackup).get()
 
@@ -102,6 +118,8 @@ export const offerRepo = {
   findOffer,
   listPages,
   write,
+  findUpdatedAt,
+  setUpdatedAt,
   findBackup,
   writeBackup,
   listExistingProductIds

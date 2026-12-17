@@ -36,6 +36,7 @@ import {
   TabsTrigger
 } from '@/app/components/ui/shadcn/tabs'
 import { GENERATIONS_PATH } from '@/app/helpers/generation'
+import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import {
   addPage,
@@ -70,6 +71,7 @@ import {
   type PosterTemplate
 } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
+import type { SaveVersion } from '@/models/save-version/save-version'
 import {
   describeOfferCheck,
   describePriceRefresh
@@ -93,6 +95,8 @@ import { RestoreOfferButton } from './restore-offer-button'
 
 type OfferEditorProps = {
   offer: OfferContent
+  // What the editor opened, sent with each save so it never undoes another one (#169)
+  version: SaveVersion
   backup: OfferBackupSummary | undefined
   brand: Brand
   templates: PosterTemplate[]
@@ -157,6 +161,7 @@ const UNDO_NOTE = 'Para desfazer, volte à versão anterior de novo.'
 
 export const OfferEditor = ({
   offer,
+  version: initialVersion,
   backup: initialBackup,
   brand,
   templates,
@@ -165,6 +170,9 @@ export const OfferEditor = ({
 }: OfferEditorProps) => {
   const [content, setContent] = useState(offer)
   const [saved, setSaved] = useState(offer)
+  const [version, setVersion] = useState(initialVersion)
+  const { reloading, showConflict, conflictDialog } =
+    useSaveConflict('da oferta')
   // Pages have no id until they are saved, so each one gets a key that follows it when it moves
   const [pageKeys, setPageKeys] = useState(() =>
     offer.pages.map((_, index) => index)
@@ -203,7 +211,7 @@ export const OfferEditor = ({
   if (!backup) restoreHint = 'restore-hint'
   else if (dirty) restoreHint = 'restore-dirty-hint'
 
-  useUnsavedChangesWarning(dirty)
+  useUnsavedChangesWarning(dirty && !reloading)
 
   const update = (changes: Partial<OfferContent>) => {
     setContent((current) => ({ ...current, ...changes }))
@@ -433,7 +441,12 @@ export const OfferEditor = ({
 
     const snapshot = content
     startSave(async () => {
-      const result = await saveOfferAction(snapshot)
+      const result = await saveOfferAction(snapshot, version)
+      if (result.status === 'conflict') {
+        setStatus(undefined)
+        showConflict(result.savedAt)
+        return
+      }
       if (result.status === 'error') {
         setStatus(undefined)
         // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
@@ -441,6 +454,7 @@ export const OfferEditor = ({
         return
       }
       setSaved(snapshot)
+      setVersion(result.version)
       setBackup(result.backup)
       setStatus(undefined)
       toast.success('Oferta salva.')
@@ -459,6 +473,7 @@ export const OfferEditor = ({
       const keys = restored.pages.map((_, index) => index)
       setContent(restored)
       setSaved(restored)
+      setVersion(result.version)
       setPageKeys(keys)
       setSelectedKey(keys[0])
       setClearCount(clearCount + 1)
@@ -498,6 +513,7 @@ export const OfferEditor = ({
 
   return (
     <div className="flex flex-col gap-8">
+      {conflictDialog}
       <header className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">

@@ -970,6 +970,32 @@ describe('merge', () => {
     ])
   })
 
+  test('gives the offer a new version only when its items change (#169)', async () => {
+    const { database, photos, addProduct } = await setup()
+    const kept = addProduct(['2001'], 'Sabonete lavanda')
+    const merged = addProduct(['2002'], 'Sabonete erva-doce')
+    const apart = addProduct(['2003'], 'Sabonete aloe')
+    addPages(database, [merged.id])
+    const readVersion = () =>
+      database.select({ updatedAt: offers.updatedAt }).from(offers).get()
+        ?.updatedAt
+    const opened = readVersion()
+
+    await productModel.merge(
+      database,
+      { keepId: kept.id, mergedIds: [apart.id] },
+      { photos }
+    )
+    expect(readVersion()).toEqual(opened)
+
+    await productModel.merge(
+      database,
+      { keepId: kept.id, mergedIds: [merged.id] },
+      { photos }
+    )
+    expect(readVersion()?.getTime()).toBeGreaterThan(opened?.getTime() ?? 0)
+  })
+
   test('removes the merged photos and renames the kept one to its id', async () => {
     const { database, photos, addProduct, readPhoto } = await setup()
     const kept = addProduct(['2001'], 'Sabonete lavanda', {

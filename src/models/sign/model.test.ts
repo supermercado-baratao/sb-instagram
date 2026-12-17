@@ -9,6 +9,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { migrationsFolder } from '@/infra/database/file'
 import { relations } from '@/infra/database/relations'
 import { productCodes, products } from '@/infra/database/schema'
+import { SaveConflictError } from '@/infra/errors'
 import { offerModel } from '@/models/offer/model'
 import { createOfferContent } from '@/models/offer/offer'
 import { productModel } from '@/models/product/model'
@@ -49,7 +50,7 @@ const placeInOffer = (
   if (!product) throw new Error('missing product')
   const content = createOfferContent('principal')
   content.pages[0].slots[0] = { product, priceInCents }
-  offerModel.save(database, content)
+  offerModel.save(database, content, offerModel.findVersion(database))
 }
 
 const stubStorePrice = (priceInCents: number) =>
@@ -89,10 +90,14 @@ describe('findCurrent', () => {
     const { database, addProduct } = setup()
     const kept = addProduct('Arroz', '1')
     const deleted = addProduct('Feijão', '2')
-    signModel.save(database, {
-      templateId: 'principal',
-      signs: [sign(kept), sign(deleted), { ...sign(kept), copies: 3 }]
-    })
+    signModel.save(
+      database,
+      {
+        templateId: 'principal',
+        signs: [sign(kept), sign(deleted), { ...sign(kept), copies: 3 }]
+      },
+      signModel.findVersion(database)
+    )
     productModel.remove(database, deleted)
 
     expect(
@@ -103,6 +108,27 @@ describe('findCurrent', () => {
       ['Arroz', 1],
       ['Arroz', 3]
     ])
+  })
+})
+
+describe('save', () => {
+  test('refuses a save made from a list another save replaced (#169)', () => {
+    const { database, addProduct } = setup()
+    const product = addProduct('Arroz', '1')
+    const empty = { templateId: 'principal', signs: [] }
+    const { version: opened } = signModel.save(database, empty, null)
+    const { version: savedAt } = signModel.save(
+      database,
+      { templateId: 'principal', signs: [sign(product)] },
+      opened
+    )
+
+    expect(savedAt).toBeGreaterThan(opened ?? 0)
+    expect(() => signModel.save(database, empty, opened)).toThrow(
+      new SaveConflictError(savedAt ?? 0)
+    )
+    expect(signModel.findCurrent(database)?.signs).toHaveLength(1)
+    expect(signModel.findVersion(database)).toBe(savedAt)
   })
 })
 

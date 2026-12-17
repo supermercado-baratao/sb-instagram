@@ -111,7 +111,7 @@ describe('backup', () => {
       ...getInitialNotice('2026-12-01'),
       templateId: 'principal'
     }
-    noticeModel.save(source.database, notice)
+    noticeModel.save(source.database, notice, null)
     const signs = {
       templateId: 'principal',
       signs: [
@@ -125,7 +125,7 @@ describe('backup', () => {
         }
       ]
     }
-    signModel.save(source.database, signs)
+    signModel.save(source.database, signs, null)
     await mkdir(path.join(source.dataDirectory, 'photos'))
     await writeFile(
       path.join(source.dataDirectory, 'photos', '7891000100103.png'),
