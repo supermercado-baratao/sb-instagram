@@ -3,7 +3,12 @@
 import { revalidatePath } from 'next/cache'
 
 import { OFFER_PATH, RADIO_AD_PATH } from '@/app/helpers/navigation'
-import { type ActionError, runAction } from '@/entry/action'
+import {
+  type ActionError,
+  runAction,
+  runSaveAction,
+  type SaveConflict
+} from '@/entry/action'
 import { database } from '@/infra/database/client'
 import { generationModel } from '@/models/generation/model'
 import { offerModel } from '@/models/offer/model'
@@ -12,6 +17,7 @@ import {
   productModel,
   type SlotLookupResult as ProductSlotLookup
 } from '@/models/product/model'
+import type { SaveVersion } from '@/models/save-version/save-version'
 import {
   type PriceRefresh,
   storeSystemModel
@@ -21,13 +27,19 @@ import type { OfferCheckItem } from '@/models/store-system/store-system'
 export type SlotLookupResult = ProductSlotLookup | ActionError
 
 export type SaveOfferResult =
-  | { status: 'saved'; backup: OfferBackupSummary | undefined }
-  | { status: 'error'; message: string }
+  | ActionError
+  | SaveConflict
+  | {
+      status: 'saved'
+      version: SaveVersion
+      backup: OfferBackupSummary | undefined
+    }
 
 export type RestoreOfferResult =
   | {
       status: 'restored'
       content: OfferContent
+      version: SaveVersion
       backup: OfferBackupSummary | undefined
       missingProductCount: number
     }
@@ -86,22 +98,24 @@ export const checkOfferAction = async (
   )
 
 export const saveOfferAction = async (
-  content: unknown
+  content: unknown,
+  version: unknown
 ): Promise<SaveOfferResult> =>
-  runAction(
+  runSaveAction(
     {
       // The editor only places saved products, so this is one deleted meanwhile (items' foreign key)
       fallback: 'Não foi possível salvar. Algum produto não está cadastrado.',
       invalid: 'Confira os dados da oferta e tente de novo.'
     },
     () => {
-      offerModel.save(database, content)
+      const saved = offerModel.save(database, content, version)
       // A page keeps its old content for the browser's Back button, and saving that again would
       // undo this. The radio ad previews the saved offer, so it changes too
       revalidatePath(OFFER_PATH)
       revalidatePath(RADIO_AD_PATH)
       return {
         status: 'saved' as const,
+        version: saved,
         backup: offerModel.findBackup(database)
       }
     }
@@ -111,13 +125,14 @@ export const restoreOfferAction = async (): Promise<RestoreOfferResult> =>
   runAction(
     { fallback: 'Não foi possível voltar à versão anterior. Tente de novo.' },
     () => {
-      const { content, missingProductCount } =
+      const { content, version, missingProductCount } =
         offerModel.restoreBackup(database)
       revalidatePath(OFFER_PATH)
       revalidatePath(RADIO_AD_PATH)
       return {
         status: 'restored' as const,
         content,
+        version,
         backup: offerModel.findBackup(database),
         missingProductCount
       }

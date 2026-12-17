@@ -187,7 +187,8 @@ const copyPages = (
         )
     }
   )
-  offerModel.save(database, content)
+  // Appended to the offer as it is now, so it never refuses; an editor opened before then must reload
+  offerModel.save(database, content, offerModel.findVersion(database))
   return { status: 'copied', pageCount: selected.length, missingProductCount }
 }
 

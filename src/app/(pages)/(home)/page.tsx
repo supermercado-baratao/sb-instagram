@@ -51,6 +51,7 @@ const HomePage = async ({ searchParams }: PageProps<'/'>) => {
       <main className={MAIN_CLASS_NAME}>
         <OfferEditor
           offer={offerModel.findOrCreate(database, templates[0].id)}
+          version={offerModel.findVersion(database)}
           backup={offerModel.findBackup(database)}
           brand={getPosterBrand(brand)}
           templates={templates}

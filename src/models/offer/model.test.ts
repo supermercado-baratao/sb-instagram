@@ -13,7 +13,7 @@ import {
   productCodes,
   products
 } from '@/infra/database/schema'
-import { AppError } from '@/infra/errors'
+import { AppError, SaveConflictError } from '@/infra/errors'
 import { PAGE_PRODUCT_COUNT } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
 
@@ -70,12 +70,64 @@ const withProduct = (): OfferContent => {
   return content
 }
 
+describe('save versions', () => {
+  test('a new offer has no version, and each save gives a new one', () => {
+    const database = setup()
+    expect(offerModel.findVersion(database)).toBeNull()
+
+    const first = offerModel.save(database, withProduct(), null)
+    const second = offerModel.save(database, withProduct(), first)
+
+    expect(first).toEqual(expect.any(Number))
+    expect(second).toBeGreaterThan(first ?? 0)
+    expect(offerModel.findVersion(database)).toBe(second)
+  })
+
+  test('refuses a save made from a version another save replaced, changing nothing', () => {
+    const database = setup()
+    insertProduct(database, other)
+    const opened = offerModel.save(database, withProduct(), null)
+    const savedAt = offerModel.save(database, withOther(), opened)
+
+    expect(() =>
+      offerModel.save(database, createOfferContent('mercado'), opened)
+    ).toThrow(new SaveConflictError(savedAt ?? 0))
+    expect(offerModel.findCurrent(database)).toEqual(withOther())
+    expect(offerModel.findVersion(database)).toBe(savedAt)
+    expect(offerModel.findBackup(database)).toMatchObject({ productCount: 1 })
+  })
+
+  test('refuses a first save when another one created the offer meanwhile', () => {
+    const database = setup()
+    offerModel.save(database, withProduct(), null)
+
+    expect(() =>
+      offerModel.save(database, createOfferContent('mercado'), null)
+    ).toThrow(SaveConflictError)
+  })
+
+  test('restoring takes no version and gives a new one', () => {
+    const database = setup()
+    const first = offerModel.save(database, withProduct(), null)
+    const second = offerModel.save(
+      database,
+      createOfferContent('mercado'),
+      first
+    )
+
+    const { version } = offerModel.restoreBackup(database)
+
+    expect(version).toBeGreaterThan(second ?? 0)
+    expect(offerModel.findVersion(database)).toBe(version)
+  })
+})
+
 describe('save and findCurrent', () => {
   test('keep pages in order and each product in its slot', () => {
     const database = setup()
     const content = withProduct()
 
-    offerModel.save(database, content)
+    offerModel.save(database, content, offerModel.findVersion(database))
 
     expect(offerModel.findCurrent(database)).toEqual(content)
   })
@@ -86,14 +138,14 @@ describe('save and findCurrent', () => {
 
   test('saving again replaces the texts, pages and items of the single offer', () => {
     const database = setup()
-    offerModel.save(database, withProduct())
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
     const changed = withProduct()
     changed.theme = 'black-friday'
     changed.validUntil = '2026-10-31'
     changed.pages.reverse()
     changed.pages[1].slots = changed.pages[1].slots.toReversed()
 
-    offerModel.save(database, changed)
+    offerModel.save(database, changed, offerModel.findVersion(database))
 
     expect(offerModel.findCurrent(database)).toEqual(changed)
     expect(database.select().from(offers).all()).toHaveLength(1)
@@ -113,7 +165,7 @@ describe('findOrCreate', () => {
 
   test('keeps the saved offer', () => {
     const database = setup()
-    offerModel.save(database, withProduct())
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
 
     expect(offerModel.findOrCreate(database, 'mercado')).toEqual(withProduct())
   })
@@ -130,9 +182,9 @@ describe('the offer backup', () => {
   test('keeps the version a save replaces', () => {
     const database = setup()
     insertProduct(database, other)
-    offerModel.save(database, withProduct())
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
 
-    offerModel.save(database, withOther())
+    offerModel.save(database, withOther(), offerModel.findVersion(database))
 
     expect(offerModel.findBackup(database)).toEqual({
       replacedAt: expect.any(Number),
@@ -144,8 +196,8 @@ describe('the offer backup', () => {
 
   test('is not written by the first save or a save that changes nothing', () => {
     const database = setup()
-    offerModel.save(database, withProduct())
-    offerModel.save(database, withProduct())
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
 
     expect(offerModel.findBackup(database)).toBe(undefined)
   })
@@ -153,10 +205,10 @@ describe('the offer backup', () => {
   test('a save that changes nothing keeps the stored version', () => {
     const database = setup()
     insertProduct(database, other)
-    offerModel.save(database, withProduct())
-    offerModel.save(database, withOther())
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
+    offerModel.save(database, withOther(), offerModel.findVersion(database))
 
-    offerModel.save(database, withOther())
+    offerModel.save(database, withOther(), offerModel.findVersion(database))
     offerModel.restoreBackup(database)
 
     expect(offerModel.findCurrent(database)).toEqual(withProduct())
@@ -165,10 +217,10 @@ describe('the offer backup', () => {
   test('restoring swaps the offer with the stored version, so restoring again undoes it', () => {
     const database = setup()
     insertProduct(database, other)
-    offerModel.save(database, withProduct())
-    offerModel.save(database, withOther())
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
+    offerModel.save(database, withOther(), offerModel.findVersion(database))
 
-    expect(offerModel.restoreBackup(database)).toEqual({
+    expect(offerModel.restoreBackup(database)).toMatchObject({
       content: withProduct(),
       missingProductCount: 0
     })
@@ -181,7 +233,7 @@ describe('the offer backup', () => {
 
   test('restoring with nothing stored changes nothing', () => {
     const database = setup()
-    offerModel.save(database, withProduct())
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
 
     expect(() => offerModel.restoreBackup(database)).toThrow(AppError)
     expect(offerModel.findCurrent(database)).toEqual(withProduct())
@@ -190,8 +242,12 @@ describe('the offer backup', () => {
   test('leaves out the products deleted after the version was stored', () => {
     const database = setup()
     insertProduct(database, other)
-    offerModel.save(database, withOther())
-    offerModel.save(database, createOfferContent('mercado'))
+    offerModel.save(database, withOther(), offerModel.findVersion(database))
+    offerModel.save(
+      database,
+      createOfferContent('mercado'),
+      offerModel.findVersion(database)
+    )
     // The stored version has no foreign key, so it never keeps a product from being deleted
     database.delete(productCodes).run()
     database.delete(products).run()
@@ -214,8 +270,12 @@ describe('the offer backup', () => {
 
   test('keeps the version a theme change alone replaces', () => {
     const database = setup()
-    offerModel.save(database, withProduct())
-    offerModel.save(database, { ...withProduct(), theme: 'black-friday' })
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
+    offerModel.save(
+      database,
+      { ...withProduct(), theme: 'black-friday' },
+      offerModel.findVersion(database)
+    )
 
     offerModel.restoreBackup(database)
 
@@ -224,7 +284,11 @@ describe('the offer backup', () => {
 
   test('restores a version stored before themes on the store colors', () => {
     const database = setup()
-    offerModel.save(database, { ...withProduct(), theme: 'black-friday' })
+    offerModel.save(
+      database,
+      { ...withProduct(), theme: 'black-friday' },
+      offerModel.findVersion(database)
+    )
     // JSON leaves out an undefined field, as in a copy stored before #150
     const legacy = { ...toOfferSnapshot(withProduct()), theme: undefined }
     database
@@ -239,7 +303,7 @@ describe('the offer backup', () => {
 
   test('ignores a stored version that is not a valid offer', () => {
     const database = setup()
-    offerModel.save(database, withProduct())
+    offerModel.save(database, withProduct(), offerModel.findVersion(database))
     database
       .insert(offerBackup)
       .values({

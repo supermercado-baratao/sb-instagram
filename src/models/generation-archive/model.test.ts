@@ -44,7 +44,7 @@ const generate = async ({
   const content = createOfferContent('mercado')
   content.validUntil = '2026-11-12'
   content.pages.push(createOfferContent('mercado').pages[0])
-  offerModel.save(database, content)
+  offerModel.save(database, content, offerModel.findVersion(database))
   const generation = await generationModel.create(database, renderer, {
     directory
   })

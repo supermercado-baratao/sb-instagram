@@ -5,6 +5,9 @@ import { asc } from 'drizzle-orm'
 import type { Database } from '@/infra/database/relations'
 import { brand, templates } from '@/infra/database/schema'
 
+type Connection =
+  Database | Parameters<Parameters<Database['transaction']>[0]>[0]
+
 const BRAND_ID = 1
 
 type Template = {
@@ -15,7 +18,7 @@ type Template = {
 
 type StoreBrand = Omit<typeof brand.$inferSelect, 'id'>
 
-const listTemplates = (database: Database): Template[] =>
+const listTemplates = (database: Connection): Template[] =>
   database
     .select()
     .from(templates)
@@ -29,7 +32,7 @@ const listTemplates = (database: Database): Template[] =>
 
 // Undefined until the first setup
 const findSettings = (
-  database: Database
+  database: Connection
 ): { brand: StoreBrand; templates: Template[] } | undefined => {
   const storeBrand = database
     .select({
@@ -48,17 +51,17 @@ const findSettings = (
 
 // Templates are rewritten as a whole, like offer pages, so removing and reordering need no diff
 const saveSettings = (
-  database: Database,
+  database: Connection,
   {
     brand: storeBrand,
     templates: newTemplates
   }: {
-    brand: Omit<StoreBrand, 'updatedAt'>
+    brand: StoreBrand
     templates: Template[]
   }
 ) =>
   database.transaction((transaction) => {
-    const fields = { ...storeBrand, updatedAt: new Date() }
+    const fields = storeBrand
     transaction
       .insert(brand)
       .values({ id: BRAND_ID, ...fields })

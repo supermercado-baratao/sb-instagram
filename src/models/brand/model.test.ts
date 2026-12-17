@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest'
 
 import { migrationsFolder } from '@/infra/database/file'
 import { relations } from '@/infra/database/relations'
+import { SaveConflictError } from '@/infra/errors'
 import type { PosterTemplate } from '@/models/poster/poster'
 
 import { brandModel } from './model'
@@ -43,11 +44,18 @@ const content = {
   templates: templates.map((template) => ({ ...template, id: null }))
 }
 
-const save = (database: ReturnType<typeof setup>, value: unknown) =>
+const save = (
+  database: ReturnType<typeof setup>,
+  value: unknown,
+  version: unknown = brandModel
+    .findSettings(database)
+    ?.brand.updatedAt.getTime() ?? null
+) =>
   brandModel.save(database, {
     content: value,
     logo: undefined,
-    removeLogo: false
+    removeLogo: false,
+    version
   })
 
 describe('findSettings', () => {
@@ -93,6 +101,23 @@ describe('save', () => {
       acougue,
       { ...mercado, name: 'Geral' }
     ])
+  })
+
+  test('refuses a save made from a brand another save replaced (#169)', async () => {
+    const database = setup()
+    await save(database, content, null)
+    const opened = brandModel.findSettings(database)?.brand.updatedAt.getTime()
+    await save(database, { ...content, slogan: 'Outro slogan' }, opened)
+    const savedAt = brandModel.findSettings(database)?.brand.updatedAt.getTime()
+
+    expect(savedAt).toBeGreaterThan(opened ?? 0)
+    await expect(save(database, content, opened)).rejects.toThrow(
+      new SaveConflictError(savedAt ?? 0)
+    )
+    await expect(save(database, content, null)).rejects.toThrow(
+      SaveConflictError
+    )
+    expect(brandModel.findSettings(database)?.brand.slogan).toBe('Outro slogan')
   })
 
   test('answers the field to fix without saving', async () => {

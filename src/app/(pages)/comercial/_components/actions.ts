@@ -7,7 +7,12 @@ import {
   PRODUCTS_PATH,
   RADIO_AD_PATH
 } from '@/app/helpers/navigation'
-import { type ActionError, runAction } from '@/entry/action'
+import {
+  type ActionError,
+  runAction,
+  runSaveAction,
+  type SaveConflict
+} from '@/entry/action'
 import { database } from '@/infra/database/client'
 import { productModel } from '@/models/product/model'
 import type { Product } from '@/models/product/product'
@@ -21,11 +26,13 @@ export type SaveRadioAdResult =
   | (Omit<Extract<RadioAdResult, { status: 'invalid' }>, 'status'> & {
       status: 'error'
     })
+  | SaveConflict
 
 export const saveRadioAdAction = async (
-  content: string
+  content: string,
+  version: unknown
 ): Promise<SaveRadioAdResult> =>
-  runAction(
+  runSaveAction(
     {
       fallback: 'Não foi possível salvar. Tente de novo.',
       invalid: 'Não foi possível salvar. Recarregue a página e tente de novo.'
@@ -37,7 +44,7 @@ export const saveRadioAdAction = async (
       } catch {
         settings = undefined
       }
-      const result = radioAdModel.save(database, settings)
+      const result = radioAdModel.save(database, settings, version)
       if (result.status === 'invalid') return { ...result, status: 'error' }
       // A page keeps its old content for the browser's Back button, and saving that again would
       // undo this

@@ -33,6 +33,7 @@ import {
 } from '@/app/components/ui/shadcn/select'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import { getPosterOffer, getPosterProducts } from '@/app/helpers/offer-poster'
+import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import {
   type BrandContent,
@@ -47,6 +48,7 @@ import {
   DEFAULT_PRICE_TAG_SIZE
 } from '@/models/poster/poster'
 import { PHOTO_MAX_MEGABYTES } from '@/models/product/product'
+import type { SaveVersion } from '@/models/save-version/save-version'
 
 import { saveBrandSettingsAction } from './actions'
 import { getTemplateLabel, TemplateFields } from './template-fields'
@@ -55,6 +57,8 @@ type BrandSettingsFormProps = {
   firstSetup: boolean
   initialContent: BrandContent
   initialLogoUrl: string | null
+  // What the form opened, sent with each save so it never undoes another one (#169)
+  version: SaveVersion
 }
 
 type Status = {
@@ -82,10 +86,14 @@ const STATUS_ID = 'brand-status'
 export const BrandSettingsForm = ({
   firstSetup,
   initialContent,
-  initialLogoUrl
+  initialLogoUrl,
+  version: initialVersion
 }: BrandSettingsFormProps) => {
   const [content, setContent] = useState(initialContent)
   const [saved, setSaved] = useState(initialContent)
+  const [version, setVersion] = useState(initialVersion)
+  const { reloading, showConflict, conflictDialog } =
+    useSaveConflict('da marca')
   // New templates have no id until they are saved, so each row gets a key that follows it
   const [templateKeys, setTemplateKeys] = useState(() =>
     initialContent.templates.map((_, index) => index)
@@ -105,7 +113,7 @@ export const BrandSettingsForm = ({
   const previewTemplate = content.templates[previewIndex]
   const currentLogo = uploadPreview ?? (removeLogo ? null : logoUrl)
 
-  useUnsavedChangesWarning(dirty)
+  useUnsavedChangesWarning(dirty && !reloading)
 
   useEffect(
     () => () => {
@@ -192,8 +200,14 @@ export const BrandSettingsForm = ({
     const formData = new FormData(event.currentTarget)
     formData.set('content', JSON.stringify(content))
     formData.set('removeLogo', String(removeLogo))
+    formData.set('version', version === null ? '' : String(version))
     startSave(async () => {
       const result = await saveBrandSettingsAction(formData)
+      if (result.status === 'conflict') {
+        setStatus(undefined)
+        showConflict(result.savedAt)
+        return
+      }
       if (result.status === 'error') {
         if (result.field) {
           show({ kind: 'error', field: result.field, message: result.message })
@@ -211,6 +225,7 @@ export const BrandSettingsForm = ({
       }
       setContent(savedContent)
       setSaved(savedContent)
+      setVersion(result.version)
       setLogoUrl(result.logoUrl)
       setUploadPreview(undefined)
       setRemoveLogo(false)
@@ -222,6 +237,7 @@ export const BrandSettingsForm = ({
 
   return (
     <div className="flex w-full max-w-7xl flex-col gap-8">
+      {conflictDialog}
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">
           {firstSetup ? 'Boas-vindas! Configure a sua marca' : 'Marca'}

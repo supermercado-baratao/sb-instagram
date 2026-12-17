@@ -23,6 +23,7 @@ const NoticesPage = async () => {
         <NoticeEditor
           brand={getPosterBrand(brand)}
           templates={templates}
+          version={noticeModel.findVersion(database)}
           initialContent={
             noticeModel.findCurrent(database) ?? {
               ...getInitialNotice(toLocalIsoDate(new Date())),

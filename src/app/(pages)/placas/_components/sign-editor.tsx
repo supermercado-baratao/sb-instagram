@@ -17,10 +17,12 @@ import {
   SelectValue
 } from '@/app/components/ui/shadcn/select'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
+import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import { formatPrice, type OfferItem } from '@/models/offer/offer'
 import { getPageTemplate, type PosterTemplate } from '@/models/poster/poster'
 import { getSignText, type Product } from '@/models/product/product'
+import type { SaveVersion } from '@/models/save-version/save-version'
 import { getSignSize, getSignsPerSheet } from '@/models/sign/sign'
 import {
   createOfferSigns,
@@ -81,17 +83,23 @@ const describeOfferSigns = (added: number, skipped: number) => {
 type SignEditorProps = {
   templates: PosterTemplate[]
   initialList: SignList
+  // What the editor opened, sent with each save so it never undoes another one (#169)
+  version: SaveVersion
   noEanImages: string[]
 }
 
 export const SignEditor = ({
   templates,
   initialList,
+  version: initialVersion,
   noEanImages
 }: SignEditorProps) => {
   const id = useId()
   const [list, setList] = useState(() => withKeys(initialList))
   const [savedList, setSavedList] = useState(initialList)
+  const [version, setVersion] = useState(initialVersion)
+  const { reloading, showConflict, conflictDialog } =
+    useSaveConflict('das placas')
   const [selectedKey, setSelectedKey] = useState<number>()
   const [priceSources, setPriceSources] = useState(
     new Map<number, SignPriceSource>()
@@ -102,7 +110,7 @@ export const SignEditor = ({
   const nextKey = useRef(initialList.signs.length)
   const scanInput = useRef<HTMLInputElement>(null)
   const dirty = !isSameSignList(toSignList(list), savedList)
-  useUnsavedChangesWarning(dirty)
+  useUnsavedChangesWarning(dirty && !reloading)
 
   const template = getPageTemplate(templates, list.templateId)
   const selected =
@@ -244,13 +252,21 @@ export const SignEditor = ({
   const save = () => {
     const requested = toSignList(list)
     startSave(async () => {
-      const result = await saveSignListAction(toStoredSignList(requested))
+      const result = await saveSignListAction(
+        toStoredSignList(requested),
+        version
+      )
+      if (result.status === 'conflict') {
+        showConflict(result.savedAt)
+        return
+      }
       if (result.status === 'error') {
         // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
         toast.error(result.message, { duration: Infinity })
         return
       }
       setSavedList(requested)
+      setVersion(result.version)
       toast.success('Placas salvas.')
     })
   }
@@ -259,6 +275,7 @@ export const SignEditor = ({
 
   return (
     <div className="flex flex-col gap-8">
+      {conflictDialog}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">Placas</h1>

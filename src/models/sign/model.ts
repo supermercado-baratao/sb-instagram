@@ -6,6 +6,8 @@ import { signRenderer } from '@/infra/poster-renderer'
 import { offerModel } from '@/models/offer/model'
 import { findProductPrice } from '@/models/offer/offer'
 import { productModel } from '@/models/product/model'
+import { saveVersionModel } from '@/models/save-version/model'
+import type { SaveVersion } from '@/models/save-version/save-version'
 import { storeSystemModel } from '@/models/store-system/model'
 import { signRepo } from '@/repositories/sign-repo'
 
@@ -37,10 +39,27 @@ const findCurrent = (database: Database): SignList | undefined => {
   }
 }
 
-const save = (database: Database, input: unknown): SignList => {
+const findVersion = (database: Database): SaveVersion =>
+  saveVersionModel.toVersion(signRepo.findCurrent(database)?.updatedAt)
+
+// Refuses a save made from a list another save already replaced (#169)
+const save = (
+  database: Database,
+  input: unknown,
+  version: unknown
+): { list: SignList; version: SaveVersion } => {
   const list = signListSchema.parse(input)
-  signRepo.write(database, list)
-  return findCurrent(database) ?? { templateId: list.templateId, signs: [] }
+  const updatedAt = database.transaction((transaction) => {
+    const savedAt = signRepo.findCurrent(transaction)?.updatedAt
+    saveVersionModel.check(savedAt, version)
+    const next = saveVersionModel.next(savedAt)
+    signRepo.write(transaction, list, next)
+    return next
+  })
+  return {
+    list: findCurrent(database) ?? { templateId: list.templateId, signs: [] },
+    version: updatedAt.getTime()
+  }
 }
 
 export type SignPrice = { priceInCents: number; source: SignPriceSource }
@@ -80,6 +99,7 @@ const renderPdf = async (database: Database) => {
 
 export const signModel = {
   findCurrent,
+  findVersion,
   save,
   findPrice,
   listOfferItems,

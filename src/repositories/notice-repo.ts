@@ -3,12 +3,16 @@ import 'server-only'
 import type { Database } from '@/infra/database/relations'
 import { notice } from '@/infra/database/schema'
 
+type Connection =
+  Database | Parameters<Parameters<Database['transaction']>[0]>[0]
+
 const NOTICE_ID = 1
 
-const findCurrent = (database: Database) => database.select().from(notice).get()
+const findCurrent = (database: Connection) =>
+  database.select().from(notice).get()
 
-const write = (database: Database, content: unknown) => {
-  const fields = { content, updatedAt: new Date() }
+const write = (database: Connection, content: unknown, updatedAt: Date) => {
+  const fields = { content, updatedAt }
   database
     .insert(notice)
     .values({ id: NOTICE_ID, ...fields })

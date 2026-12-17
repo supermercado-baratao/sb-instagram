@@ -3,9 +3,11 @@ import 'server-only'
 import { unstable_rethrow } from 'next/navigation'
 import { z } from 'zod'
 
-import { AppError } from '@/infra/errors'
+import { AppError, SaveConflictError } from '@/infra/errors'
 
 export type ActionError = { status: 'error'; message: string }
+
+export type SaveConflict = { status: 'conflict'; savedAt: number }
 
 type ActionOptions = {
   // Shown for an error the store can't act on, which is logged
@@ -51,3 +53,17 @@ export const runAction = async <TResult>(
     return toActionError(error, options).error
   }
 }
+
+// Only the saves of a single record check its version (#169), so only they answer a conflict
+export const runSaveAction = async <TResult>(
+  options: ActionOptions,
+  handler: () => TResult | Promise<TResult>
+): Promise<TResult | ActionError | SaveConflict> =>
+  runAction(options, async () => {
+    try {
+      return await handler()
+    } catch (error) {
+      if (!(error instanceof SaveConflictError)) throw error
+      return { status: 'conflict' as const, savedAt: error.savedAt }
+    }
+  })

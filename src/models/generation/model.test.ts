@@ -82,7 +82,7 @@ const twoPages = (): OfferContent => {
 describe('create', () => {
   test('writes every page, the PDF and the export under the generation id', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, twoPages())
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
 
     const generation = await generationModel.create(database, renderer, {
       directory
@@ -121,7 +121,7 @@ describe('create', () => {
 
   test('keeps what was generated when the product changes later', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, twoPages())
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
     const generation = await generationModel.create(database, renderer, {
       directory
     })
@@ -135,17 +135,21 @@ describe('create', () => {
 
   test('records the radio ad script with the saved template and dictionary', async () => {
     const { database, directory } = await setup()
-    radioAdModel.save(database, {
-      pronunciations: [{ term: 'Moça', spoken: 'Mossa' }],
-      radioScript: {
-        opening: 'Atenção!',
-        closings: [],
-        sequence: { start: [], middle: [], end: [] },
-        priceMarkers: ['somente'],
-        speakRepeatedOnce: true
-      }
-    })
-    offerModel.save(database, twoPages())
+    radioAdModel.save(
+      database,
+      {
+        pronunciations: [{ term: 'Moça', spoken: 'Mossa' }],
+        radioScript: {
+          opening: 'Atenção!',
+          closings: [],
+          sequence: { start: [], middle: [], end: [] },
+          priceMarkers: ['somente'],
+          speakRepeatedOnce: true
+        }
+      },
+      radioAdModel.findVersion(database)
+    )
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
 
     const generation = await generationModel.create(database, renderer, {
       directory
@@ -169,10 +173,14 @@ describe('create', () => {
 
   test('numbers the generations in order, newest first', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, twoPages())
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
 
     await generationModel.create(database, renderer, { directory })
-    offerModel.save(database, createOfferContent('mercado'))
+    offerModel.save(
+      database,
+      createOfferContent('mercado'),
+      offerModel.findVersion(database)
+    )
     await generationModel.create(database, renderer, { directory })
 
     expect(
@@ -188,10 +196,18 @@ describe('create', () => {
 
   test('keeps the validity it was generated with', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, { ...twoPages(), validUntil: '2026-11-12' })
+    offerModel.save(
+      database,
+      { ...twoPages(), validUntil: '2026-11-12' },
+      offerModel.findVersion(database)
+    )
     await generationModel.create(database, renderer, { directory })
 
-    offerModel.save(database, { ...twoPages(), validUntil: null })
+    offerModel.save(
+      database,
+      { ...twoPages(), validUntil: null },
+      offerModel.findVersion(database)
+    )
     await generationModel.create(database, renderer, { directory })
 
     expect(
@@ -201,7 +217,7 @@ describe('create', () => {
 
   test('leaves no row or file when rendering fails', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, twoPages())
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
 
     await expect(
       generationModel.create(
@@ -231,7 +247,7 @@ describe('create', () => {
 describe('remove', () => {
   test('removes the generation and its files, keeping the others', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, twoPages())
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
     const first = await generationModel.create(database, renderer, {
       directory
     })
@@ -255,7 +271,7 @@ describe('remove', () => {
 
   test('deleting the newest keeps its id out of later generations', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, twoPages())
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
     const first = await generationModel.create(database, renderer, {
       directory
     })
@@ -300,14 +316,23 @@ const butchery = (): OfferContent => {
 describe('copyPages', () => {
   test('appends the chosen pages after the current ones, keeping the generation', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, { ...twoPages(), validUntil: '2026-11-12' })
+    offerModel.save(
+      database,
+      { ...twoPages(), validUntil: '2026-11-12' },
+      offerModel.findVersion(database)
+    )
     const generation = await generationModel.create(database, renderer, {
       directory
     })
-    offerModel.save(database, {
-      ...createOfferContent('mercado'),
-      validUntil: null
-    })
+    offerModel.save(
+      database,
+      {
+        ...createOfferContent('mercado'),
+        validUntil: null
+      },
+      offerModel.findVersion(database)
+    )
+    const opened = offerModel.findVersion(database)
 
     expect(
       generationModel.copyPages(database, {
@@ -320,6 +345,8 @@ describe('copyPages', () => {
       missingProductCount: 0
     })
 
+    // An editor opened before the copy must not save the offer without the copied pages (#169)
+    expect(offerModel.findVersion(database)).toBeGreaterThan(opened ?? 0)
     const offer = offerModel.findCurrent(database)
     expect(offer?.validUntil).toBeNull()
     expect(offer?.pages).toHaveLength(2)
@@ -330,7 +357,7 @@ describe('copyPages', () => {
 
   test('keeps the layout and slot of each product', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, butchery())
+    offerModel.save(database, butchery(), offerModel.findVersion(database))
     const generation = await generationModel.create(database, renderer, {
       directory
     })
@@ -344,13 +371,13 @@ describe('copyPages', () => {
 
   test('keeps the price the offer already shows for the same product', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, butchery())
+    offerModel.save(database, butchery(), offerModel.findVersion(database))
     const generation = await generationModel.create(database, renderer, {
       directory
     })
     const current = butchery()
     current.pages[0].slots[1] = { product, priceInCents: 4290 }
-    offerModel.save(database, current)
+    offerModel.save(database, current, offerModel.findVersion(database))
 
     generationModel.copyPages(database, { id: generation.id, pageNumbers: [1] })
 
@@ -361,11 +388,15 @@ describe('copyPages', () => {
 
   test('finds the product by its codes when the id is gone', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, butchery())
+    offerModel.save(database, butchery(), offerModel.findVersion(database))
     const generation = await generationModel.create(database, renderer, {
       directory
     })
-    offerModel.save(database, createOfferContent('mercado'))
+    offerModel.save(
+      database,
+      createOfferContent('mercado'),
+      offerModel.findVersion(database)
+    )
     database.delete(products).run()
     const { codes, ...row } = product
     const otherId = '9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
@@ -387,11 +418,15 @@ describe('copyPages', () => {
 
   test('leaves the slot of a product that no longer exists empty', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, butchery())
+    offerModel.save(database, butchery(), offerModel.findVersion(database))
     const generation = await generationModel.create(database, renderer, {
       directory
     })
-    offerModel.save(database, createOfferContent('mercado'))
+    offerModel.save(
+      database,
+      createOfferContent('mercado'),
+      offerModel.findVersion(database)
+    )
     database.delete(products).run()
 
     expect(
@@ -411,7 +446,7 @@ describe('copyPages', () => {
 
   test('rebuilds the pages of a generation recorded before they were stored', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, butchery())
+    offerModel.save(database, butchery(), offerModel.findVersion(database))
     const generation = await generationModel.create(database, renderer, {
       directory
     })
@@ -426,7 +461,7 @@ describe('copyPages', () => {
 
   test('refuses a page the generation does not have', async () => {
     const { database, directory } = await setup()
-    offerModel.save(database, twoPages())
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
     const generation = await generationModel.create(database, renderer, {
       directory
     })

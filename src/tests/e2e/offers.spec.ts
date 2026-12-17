@@ -750,3 +750,45 @@ test('switches the offer to the Black Friday theme and back, keeping each page t
   await page.getByRole('button', { name: 'Salvar' }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 })
+
+test('refuses a save made from an offer another tab saved meanwhile, keeping the screen (#169)', async ({
+  page,
+  context
+}) => {
+  await openEmptyOffer(page)
+  const other = await context.newPage()
+  await other.goto('/')
+  // A fill before hydration never reaches the editor's state
+  await expect(async () => {
+    await other.getByLabel('Válida até').fill('')
+    await other.getByLabel('Válida até').fill('2027-01-15')
+    await expect(other.getByText('Alterações não salvas')).toBeVisible({
+      timeout: 1000
+    })
+  }).toPass()
+  await other.getByRole('button', { name: 'Salvar' }).click()
+  await expect(other.getByText('Oferta salva.')).toBeVisible()
+  await other.close()
+
+  const validity = page.getByLabel('Válida até')
+  await validity.fill('2027-02-20')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  const conflict = page.getByRole('alertdialog', {
+    name: 'Esta página está desatualizada'
+  })
+  await expect(conflict).toContainText('antes do último salvamento da oferta')
+
+  await conflict.getByRole('button', { name: 'Continuar editando' }).click()
+  await expect(conflict).toBeHidden()
+  await expect(validity).toHaveValue('2027-02-20')
+  await expect(page.getByText('Alterações não salvas')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await conflict.getByRole('button', { name: 'Recarregar a página' }).click()
+  await expect(validity).toHaveValue('2027-01-15')
+  await expect(page.getByText('Tudo salvo')).toBeVisible()
+
+  await validity.fill('2027-02-20')
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByText('Oferta salva.')).toBeVisible()
+})

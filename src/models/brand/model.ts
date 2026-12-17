@@ -3,6 +3,7 @@ import 'server-only'
 import type { Database } from '@/infra/database/relations'
 import { deleteLogo, readLogo as readLogoFile, saveLogo } from '@/infra/logo'
 import { PHOTO_MAX_MEGABYTES } from '@/models/product/product'
+import { saveVersionModel } from '@/models/save-version/model'
 import { brandRepo } from '@/repositories/brand-repo'
 
 import {
@@ -34,6 +35,8 @@ export type SaveBrandInput = {
   content: unknown
   logo: File | undefined
   removeLogo: boolean
+  // The brand's updatedAt the form opened, null on the first setup (#169)
+  version: unknown
 }
 
 export type SaveBrandResult =
@@ -62,8 +65,10 @@ const save = async (
   }
   const removeLogo = !upload && input.removeLogo
 
-  // The current logo comes from the server, never from the form
+  // The current logo comes from the server, never from the form. Checked before the logo is
+  // written too, so a refused save never replaces the other save's logo
   const current = findSettings(database)
+  saveVersionModel.check(current?.brand.updatedAt, input.version)
   let logo = current?.brand.logo ?? null
   if (upload) {
     try {
@@ -80,19 +85,24 @@ const save = async (
     logo = null
   }
 
-  brandRepo.saveSettings(database, {
-    brand: {
-      name: content.name.trim(),
-      slogan: content.slogan.trim(),
-      instagram: normalizeInstagram(content.instagram),
-      logo
-    },
-    templates: assignTemplateIds(
-      content.templates.map((template) => ({
-        ...template,
-        name: template.name.trim()
-      }))
-    )
+  database.transaction((transaction) => {
+    const savedAt = brandRepo.findSettings(transaction)?.brand.updatedAt
+    saveVersionModel.check(savedAt, input.version)
+    brandRepo.saveSettings(transaction, {
+      brand: {
+        name: content.name.trim(),
+        slogan: content.slogan.trim(),
+        instagram: normalizeInstagram(content.instagram),
+        logo,
+        updatedAt: saveVersionModel.next(savedAt)
+      },
+      templates: assignTemplateIds(
+        content.templates.map((template) => ({
+          ...template,
+          name: template.name.trim()
+        }))
+      )
+    })
   })
   if (removeLogo) await deleteLogo()
 

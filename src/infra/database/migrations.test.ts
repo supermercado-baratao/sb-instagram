@@ -165,7 +165,9 @@ test('radio-script-rounds keeps the saved blocks to convert and drops the moves'
     closings: null,
     sequence: null,
     priceMarkers: '["somente"]',
-    speakRepeatedOnce: 0
+    speakRepeatedOnce: 0,
+    // add-save-versions (#169)
+    updatedAt: 0
   })
   expect(
     sqlite

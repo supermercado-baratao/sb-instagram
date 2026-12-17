@@ -3,10 +3,16 @@
 import { revalidatePath } from 'next/cache'
 
 import { SIGNS_PATH } from '@/app/helpers/navigation'
-import { type ActionError, runAction } from '@/entry/action'
+import {
+  type ActionError,
+  runAction,
+  runSaveAction,
+  type SaveConflict
+} from '@/entry/action'
 import { database } from '@/infra/database/client'
 import type { OfferItem } from '@/models/offer/offer'
 import { productModel, type SlotLookupResult } from '@/models/product/model'
+import type { SaveVersion } from '@/models/save-version/save-version'
 import { signModel, type SignPrice } from '@/models/sign/model'
 import type { SignList } from '@/models/sign/sign-list'
 
@@ -51,22 +57,25 @@ export const listOfferSignItemsAction =
     )
 
 export type SaveSignListResult =
-  ActionError | { status: 'saved'; list: SignList }
+  | ActionError
+  | SaveConflict
+  | { status: 'saved'; list: SignList; version: SaveVersion }
 
 export const saveSignListAction = async (
-  list: unknown
+  list: unknown,
+  version: unknown
 ): Promise<SaveSignListResult> =>
-  runAction(
+  runSaveAction(
     {
       fallback: 'Não foi possível salvar as placas. Tente de novo.',
       invalid:
         'Não foi possível salvar as placas. Recarregue a página e tente de novo.'
     },
     () => {
-      const saved = signModel.save(database, list)
+      const saved = signModel.save(database, list, version)
       // A page keeps its old content for the browser's Back button, and saving that again would
       // undo this
       revalidatePath(SIGNS_PATH)
-      return { status: 'saved' as const, list: saved }
+      return { status: 'saved' as const, ...saved }
     }
   )

@@ -7,6 +7,7 @@ import { expect, test } from 'vitest'
 import { migrationsFolder } from '@/infra/database/file'
 import { relations } from '@/infra/database/relations'
 import { radioScriptTemplate } from '@/infra/database/schema'
+import { SaveConflictError } from '@/infra/errors'
 
 import { radioAdModel } from './model'
 import { INITIAL_PRONUNCIATIONS } from './pronunciation'
@@ -33,7 +34,12 @@ const saveTemplate = (
   database: ReturnType<typeof setup>,
   radioScript: RadioScriptTemplate,
   pronunciations: { term: string; spoken: string }[] = []
-) => radioAdModel.save(database, { pronunciations, radioScript })
+) =>
+  radioAdModel.save(
+    database,
+    { pronunciations, radioScript },
+    radioAdModel.findVersion(database)
+  )
 
 test('starts from the initial template until the first save', () => {
   expect(radioAdModel.findTemplate(setup())).toEqual(
@@ -130,8 +136,35 @@ test('answers the closing to fix without saving', () => {
   )
 })
 
+test('refuses a save made from a page another save replaced (#169)', () => {
+  const database = setup()
+  expect(radioAdModel.findVersion(database)).toBeNull()
+  const first = radioAdModel.save(
+    database,
+    { pronunciations: [], radioScript: TEMPLATE },
+    null
+  )
+  const opened = first.status === 'saved' ? first.version : null
+  saveTemplate(database, { ...TEMPLATE, opening: 'Olá' })
+  const savedAt = radioAdModel.findVersion(database)
+
+  expect(savedAt).toBeGreaterThan(opened ?? 0)
+  expect(() =>
+    radioAdModel.save(
+      database,
+      {
+        pronunciations: [{ term: 'kg', spoken: 'quilo' }],
+        radioScript: TEMPLATE
+      },
+      opened
+    )
+  ).toThrow(new SaveConflictError(savedAt ?? 0))
+  expect(radioAdModel.findTemplate(database).opening).toBe('Olá')
+  expect(radioAdModel.listPronunciations(database)).toEqual([])
+})
+
 test("refuses settings that are not the form's", () => {
   expect(() =>
-    radioAdModel.save(setup(), { pronunciations: [], radioScript: {} })
+    radioAdModel.save(setup(), { pronunciations: [], radioScript: {} }, null)
   ).toThrow()
 })
