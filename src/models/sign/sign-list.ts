@@ -2,8 +2,6 @@ import type { OfferItem, OfferPage } from '@/models/offer/offer'
 import type { Product } from '@/models/product/product'
 
 import {
-  getSignSize,
-  getSignsPerSheet,
   type SignBanner,
   type SignSizeId,
   signSizes,
@@ -26,6 +24,8 @@ export type SignItem = {
 
 export type SignList = {
   templateId: string
+  // Off, each size takes its own sheets, as before #171
+  combineSizes: boolean
   signs: SignItem[]
 }
 
@@ -33,6 +33,7 @@ export type StoredSign = Omit<SignItem, 'product'> & { productId: string }
 
 export type StoredSignList = {
   templateId: string
+  combineSizes: boolean
   signs: StoredSign[]
 }
 
@@ -93,9 +94,11 @@ export const createOfferSigns = (
 
 export const toStoredSignList = ({
   templateId,
+  combineSizes,
   signs
 }: SignList): StoredSignList => ({
   templateId,
+  combineSizes,
   signs: signs.map(({ product, ...sign }) => ({
     productId: product.id,
     ...sign
@@ -108,33 +111,6 @@ export const isSameSignList = (first: SignList, second: SignList) =>
 
 export const findSignWithoutPrice = (signs: SignItem[]) =>
   signs.findIndex(({ priceInCents }) => priceInCents <= 0)
-
-export type SignSheetPlan = {
-  size: SignSizeId
-  signs: SignItem[]
-}
-
-// Grouped by size in the order of the sizes, each sign repeated by its copies and the sheets
-// filled in the list's order, so a sheet only has empty places at the end of its size
-export const getSignSheets = (signs: SignItem[]): SignSheetPlan[] =>
-  signSizes.flatMap(({ id }) => {
-    const copies = signs
-      .filter((sign) => sign.size === id)
-      .flatMap((sign) => Array.from({ length: sign.copies }, () => sign))
-    const perSheet = getSignsPerSheet(getSignSize(id))
-    return Array.from(
-      { length: Math.ceil(copies.length / perSheet) },
-      (_, index) => ({
-        size: id,
-        signs: copies.slice(index * perSheet, (index + 1) * perSheet)
-      })
-    )
-  })
-
-export const describeSheetCount = (signs: SignItem[]) => {
-  const count = getSignSheets(signs).length
-  return count === 1 ? '1 folha' : `${count} folhas`
-}
 
 export type SignGroup<T extends SignItem = SignItem> = {
   size: SignSizeId

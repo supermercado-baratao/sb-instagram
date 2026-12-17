@@ -2,8 +2,18 @@ import type { Metadata } from 'next'
 
 import { templates } from '@/app/(pages)/preview/_components/fixtures'
 import type { PriceSignProps } from '@/app/components/blocks/sign'
-import { SignSheet } from '@/app/components/blocks/sign/sign-sheet'
-import { getSignsPerSheet, signSizes } from '@/models/sign/sign'
+import {
+  type SheetSign,
+  SignSheet
+} from '@/app/components/blocks/sign/sign-sheet'
+import { getSignSheets } from '@/models/sign/sheets'
+import {
+  getSignSize,
+  getSignsPerSheet,
+  type SignSizeId,
+  signSizes,
+  type SignStyle
+} from '@/models/sign/sign'
 
 export const metadata: Metadata = {
   title: 'Pré-visualização das placas'
@@ -50,9 +60,46 @@ const promotionSamples: Sample[] = [
   }
 ]
 
-const PreviewSigns = () => {
-  const { colors } = templates[0]
+type SampleSign = Omit<SheetSign, 'size'> & { size: SignSizeId; copies: 1 }
 
+const { colors } = templates[0]
+
+const getSamples = (
+  size: SignSizeId,
+  style: SignStyle,
+  count: number
+): SampleSign[] => {
+  const samples = style === 'regular' ? regularSamples : promotionSamples
+  return Array.from({ length: count }, (_, index) => ({
+    ...samples[index % samples.length],
+    colors,
+    style,
+    banner: index === 1 ? 'OFERTA' : 'PROMOÇÃO',
+    size,
+    copies: 1
+  }))
+}
+
+const getSampleSheets = (signs: SampleSign[], combineSizes: boolean) =>
+  getSignSheets(signs, { combineSizes }).map((sheet) => ({
+    ...sheet,
+    signs: sheet.signs.map(({ sign, ...place }) => ({
+      ...place,
+      sign: { ...sign, size: getSignSize(sign.size) }
+    }))
+  }))
+
+// The sheets a half sign or a pair of strips share with quarters (#171)
+const combinedSheets = getSampleSheets(
+  [
+    ...getSamples('retrato-2', 'regular', 1),
+    ...getSamples('faixa', 'promotion', 2),
+    ...getSamples('paisagem-4', 'promotion', 4)
+  ],
+  true
+)
+
+const PreviewSigns = () => {
   return (
     <main className="flex flex-1 flex-col items-center gap-8 bg-muted p-4 sm:p-8">
       <h1 className="text-2xl font-semibold">Pré-visualização das placas</h1>
@@ -61,26 +108,29 @@ const PreviewSigns = () => {
           <h2 className="text-center text-lg font-medium">{size.name}</h2>
           <div className="flex flex-wrap items-start justify-center gap-4">
             {(['regular', 'promotion'] as const).map((style) => {
-              const samples =
-                style === 'regular' ? regularSamples : promotionSamples
-              const perSheet = getSignsPerSheet(size)
+              const [sheet] = getSampleSheets(
+                getSamples(size.id, style, getSignsPerSheet(size)),
+                false
+              )
               return (
                 <SignSheet
                   key={style}
-                  size={size}
+                  sheet={sheet}
                   className={size.orientation === 'landscape' ? 'w-xl' : 'w-sm'}
-                  signs={Array.from({ length: perSheet }, (_, index) => ({
-                    ...samples[index % samples.length],
-                    colors,
-                    style,
-                    banner: index === 1 ? 'OFERTA' : 'PROMOÇÃO'
-                  }))}
                 />
               )
             })}
           </div>
         </section>
       ))}
+      <section className="flex w-full flex-col gap-4">
+        <h2 className="text-center text-lg font-medium">Tamanhos combinados</h2>
+        <div className="flex flex-wrap items-start justify-center gap-4">
+          {combinedSheets.map((sheet, index) => (
+            <SignSheet key={index} sheet={sheet} className="w-xl" />
+          ))}
+        </div>
+      </section>
     </main>
   )
 }

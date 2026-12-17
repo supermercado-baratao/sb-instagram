@@ -314,9 +314,9 @@ Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima v
 
 ## 9. Placas de preço
 
-A tela **Placas** monta as placas de preço para a gôndola e imprime todas de uma vez, em folhas A4. À direita, a **Prévia** mostra a placa em que você está mexendo, na folha.
+A tela **Placas** monta as placas de preço para a gôndola e imprime todas de uma vez, em folhas A4. À direita, a **Prévia** mostra as folhas como vão sair no PDF.
 
-![Tela de placas com a lista à esquerda e a prévia da placa da alcatra à direita](./imagens/uso/placas.png)
+![Tela de placas com a lista à esquerda e, à direita, a prévia na folha 1 de 4, com a placa da alcatra contornada e as miniaturas das folhas](./imagens/uso/placas.png)
 
 Bipe o código do produto em **Bipe ou digite o código** (ou digite e aperte Enter): a placa entra no fim da lista e o campo fica pronto para o próximo código, então dá para passar pela gôndola bipando um produto atrás do outro. Ao digitar, o app sugere os produtos cadastrados. Um código que ainda não foi cadastrado pode ser cadastrado ali mesmo, em **Cadastrar produto**.
 
@@ -345,7 +345,11 @@ Para mudar várias placas de uma vez, marque a caixa de cada uma, ou a caixa no 
 
 Com mais de um modelo de cores na [marca](#marca), o botão **Modelo**, abaixo do título da tela, escolhe as cores das placas.
 
-Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. Depois de salvar, **Imprimir placas** abre numa nova aba um PDF com as placas agrupadas por tamanho, cada tamanho nas folhas dele, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. O botão fica desligado enquanto há alterações não salvas ou alguma placa sem preço, e a linha abaixo dele diz o porquê.
+A **Prévia** mostra uma folha por vez, com **Folha 2 de 5** em cima, as setas para passar de folha e, embaixo, as miniaturas de todas as folhas, para ir direto a uma delas. Ao clicar numa placa da lista, a prévia vai para a folha dela e contorna a placa em azul.
+
+Com **Combinar tamanhos na mesma folha** marcado (o normal), o papel não sobra quando a lista mistura tamanhos: uma placa de **Retrato, 2 por folha** que fica sozinha divide a folha com duas placas de **Paisagem, 4 por folha**, girada de lado, e duas faixas de gôndola que ficam sozinhas dividem a folha com duas placas de 4 por folha. Nenhuma placa muda de tamanho, e cada uma continua com a linha de corte em volta. Desmarcado, cada tamanho sai nas folhas dele.
+
+Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. Depois de salvar, **Imprimir placas** abre numa nova aba um PDF com as mesmas folhas da prévia, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. O botão fica desligado enquanto há alterações não salvas ou alguma placa sem preço, e a linha abaixo dele diz o porquê.
 
 ![Folhas do PDF: a placa da alcatra em paisagem, as faixas de gôndola e duas placas de promoção em retrato](./imagens/uso/placas-pdf.png)
 

@@ -8,8 +8,8 @@ import { brandModel } from '@/models/brand/model'
 import { getPageTemplate } from '@/models/poster/poster'
 import { getSignText } from '@/models/product/product'
 import { signModel } from '@/models/sign/model'
+import { getSignSheets } from '@/models/sign/sheets'
 import { getSheetSize, getSignSize } from '@/models/sign/sign'
-import { getSignSheets } from '@/models/sign/sign-list'
 
 export const metadata: Metadata = {
   title: 'Impressão das placas',
@@ -25,13 +25,24 @@ const SignPrint = async () => {
   const template =
     settings && getPageTemplate(settings.templates, list?.templateId ?? '')
   if (!template || !list) notFound()
-  const sheets = getSignSheets(list.signs)
+  const sheets = getSignSheets(list.signs, list).map((sheet) => ({
+    ...sheet,
+    signs: sheet.signs.map(({ sign, ...place }) => ({
+      ...place,
+      sign: {
+        text: getSignText(sign.product),
+        priceInCents: sign.priceInCents,
+        style: sign.style,
+        banner: sign.banner,
+        size: getSignSize(sign.size),
+        colors: template.colors
+      }
+    }))
+  }))
   // What follows the last sheet (the root layout's Toaster) takes its page, since another named
   // page would break onto a blank sheet. The root layout's flex body makes Chromium shrink the
   // sheets when printing, so it goes back to a block
-  const lastOrientation = getSignSize(
-    sheets.at(-1)?.size ?? 'paisagem-1'
-  ).orientation
+  const lastOrientation = sheets.at(-1)?.orientation ?? 'landscape'
 
   return (
     // A wrapper, so the root layout's Toaster after it doesn't make the last sheet break onto a blank one
@@ -40,8 +51,7 @@ const SignPrint = async () => {
         {`@page landscape { size: A4 landscape; margin: 0; } @page portrait { size: A4 portrait; margin: 0; } body { display: block; page: ${lastOrientation}; }`}
       </style>
       {sheets.map((sheet, index) => {
-        const size = getSignSize(sheet.size)
-        const { width, height } = getSheetSize(size.orientation)
+        const { width, height } = getSheetSize(sheet.orientation)
         return (
           <section
             key={index}
@@ -50,20 +60,10 @@ const SignPrint = async () => {
               width: `${width}mm`,
               height: `${height}mm`,
               // Named pages, so landscape and portrait sheets share one PDF
-              page: size.orientation
+              page: sheet.orientation
             }}
           >
-            <SignSheet
-              size={size}
-              className="w-full"
-              signs={sheet.signs.map((sign) => ({
-                text: getSignText(sign.product),
-                priceInCents: sign.priceInCents,
-                style: sign.style,
-                banner: sign.banner,
-                colors: template.colors
-              }))}
-            />
+            <SignSheet sheet={sheet} className="w-full" />
           </section>
         )
       })}
