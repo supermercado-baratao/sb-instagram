@@ -18,6 +18,7 @@ import {
 } from '@/app/components/blocks/product/product-choice-dialog'
 import { ProductSuggestions } from '@/app/components/blocks/product/product-suggestions'
 import { ProductThumbnail } from '@/app/components/blocks/product/product-thumbnail'
+import { showStoreSystemFailure } from '@/app/components/blocks/store-system/store-system-toast'
 import {
   Autocomplete,
   AutocompleteInput
@@ -52,7 +53,6 @@ import {
   OfferCheckStatus
 } from './offer-check-status'
 import { PriceField } from './price-field'
-import { showStoreSystemFailure } from './store-system-toast'
 
 export type SlotKeyboardMove = {
   axis: 'column' | 'row'

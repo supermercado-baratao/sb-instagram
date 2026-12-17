@@ -10,6 +10,7 @@ import {
   notice,
   offerPageItems,
   offerPages,
+  priceSigns,
   products,
   pronunciations
 } from '@/infra/database/schema'
@@ -26,6 +27,13 @@ const summarize = (database: Database) => ({
   offerProductCount: countRows(database, offerPageItems),
   generationCount: countRows(database, generations),
   pronunciationCount: countRows(database, pronunciations),
+  signCount:
+    database
+      .select({
+        count: sql<number>`json_array_length(${priceSigns.content}, '$.signs')`
+      })
+      .from(priceSigns)
+      .get()?.count ?? 0,
   noticeTitle:
     database
       .select({

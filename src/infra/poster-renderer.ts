@@ -89,3 +89,7 @@ export const offerRenderer = {
     ),
   renderPdf: () => renderPosterPdf('/ofertas/impressao')
 }
+
+export const signRenderer = {
+  renderPdf: () => renderPosterPdf('/placas/impressao')
+}

@@ -58,12 +58,14 @@ test('getBackupChanges marks the rows that differ', () => {
     offerProductCount: 20,
     generationCount: 5,
     pronunciationCount: 2,
+    signCount: 0,
     noticeTitle: null
   }
   const changes = getBackupChanges(current, {
     ...current,
     brandName: null,
     productCount: 1180,
+    signCount: 12,
     noticeTitle: 'Funcionamento no Natal'
   })
   expect(changes.filter(({ changed }) => changed)).toEqual([
@@ -79,7 +81,8 @@ test('getBackupChanges marks the rows that differ', () => {
       current: '1.200',
       backup: '1.180',
       changed: true
-    }
+    },
+    { label: 'Placas', current: '0', backup: '12', changed: true }
   ])
-  expect(changes).toHaveLength(7)
+  expect(changes).toHaveLength(8)
 })

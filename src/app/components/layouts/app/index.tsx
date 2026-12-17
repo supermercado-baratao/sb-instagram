@@ -10,7 +10,8 @@ import {
   NOTICES_PATH,
   OFFER_PATH,
   PRODUCTS_PATH,
-  RADIO_AD_PATH
+  RADIO_AD_PATH,
+  SIGNS_PATH
 } from '@/app/helpers/navigation'
 import type { StoreBrand } from '@/models/brand/brand'
 
@@ -66,6 +67,9 @@ export const AppLayout = ({ brand, children }: AppLayoutProps) => {
               </li>
               <li>
                 <NavLink href={RADIO_AD_PATH}>Comercial</NavLink>
+              </li>
+              <li>
+                <NavLink href={SIGNS_PATH}>Placas</NavLink>
               </li>
               <li>
                 <NavLink href={PRODUCTS_PATH}>Produtos</NavLink>

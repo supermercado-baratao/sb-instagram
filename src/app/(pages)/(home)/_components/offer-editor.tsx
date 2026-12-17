@@ -16,6 +16,7 @@ import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
 import { PosterFormatToggle } from '@/app/components/blocks/poster/poster-format-toggle'
+import { showStoreSystemFailure } from '@/app/components/blocks/store-system/store-system-toast'
 import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
 import { Field, FieldGroup, FieldLabel } from '@/app/components/ui/shadcn/field'
@@ -89,7 +90,6 @@ import { PosterFullView } from './poster-full-view'
 import { PosterStage } from './poster-stage'
 import { PRICE_MISSING_ATTRIBUTE } from './price-field'
 import { RestoreOfferButton } from './restore-offer-button'
-import { showStoreSystemFailure } from './store-system-toast'
 
 type OfferEditorProps = {
   offer: OfferContent

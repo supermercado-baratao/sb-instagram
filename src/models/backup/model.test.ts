@@ -23,6 +23,7 @@ import { brand, generations, products } from '@/infra/database/schema'
 import { AppError } from '@/infra/errors'
 import { noticeModel } from '@/models/notice/model'
 import { getInitialNotice } from '@/models/notice/notice'
+import { signModel } from '@/models/sign/model'
 
 import { createBackupManifest } from './backup'
 import { backupModel } from './model'
@@ -111,6 +112,20 @@ describe('backup', () => {
       templateId: 'principal'
     }
     noticeModel.save(source.database, notice)
+    const signs = {
+      templateId: 'principal',
+      signs: [
+        {
+          productId: '0b6f3c1e-5d2a-4f8b-9c1d-2e3f4a5b6c7d',
+          priceInCents: 2490,
+          style: 'regular',
+          banner: 'PROMOÇÃO',
+          size: 'faixa',
+          copies: 2
+        }
+      ]
+    }
+    signModel.save(source.database, signs)
     await mkdir(path.join(source.dataDirectory, 'photos'))
     await writeFile(
       path.join(source.dataDirectory, 'photos', '7891000100103.png'),
@@ -158,6 +173,12 @@ describe('backup', () => {
 
     expect(backupModel.summarize(target.database)).toEqual(prepared.summary)
     expect(noticeModel.findCurrent(target.database)).toEqual(notice)
+    expect(prepared.summary.signCount).toBe(1)
+    expect(
+      signModel
+        .findCurrent(target.database)
+        ?.signs.map(({ product, copies }) => [product.description, copies])
+    ).toEqual([['Arroz', 2]])
     const [generation] = target.database.select().from(generations).all()
     expect(generation.id).toBe(3)
     expect(

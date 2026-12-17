@@ -228,6 +228,19 @@ export const notice = sqliteTable(
   (table) => [check('notice_single_row', sql`${table.id} = 1`)]
 )
 
+// The store's list of price signs (#160), one per instance like the notice. It is read and
+// written whole, and its signs point to products by id with no foreign key, so a product deleted
+// later only drops its sign
+export const priceSigns = sqliteTable(
+  'price_signs',
+  {
+    id: integer().primaryKey(),
+    content: text({ mode: 'json' }).$type<unknown>().notNull(),
+    updatedAt: integer({ mode: 'timestamp_ms' }).notNull()
+  },
+  (table) => [check('price_signs_single_row', sql`${table.id} = 1`)]
+)
+
 // One row per instance, like the brand: the store's management system API (#154). The key never
 // leaves the server, so only the models read it
 export const storeSystem = sqliteTable(

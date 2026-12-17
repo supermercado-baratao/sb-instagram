@@ -18,8 +18,9 @@ No fim, cada arte sai assim, pronta para postar:
 6. [Comercial](#6-comercial)
 7. [A oferta da semana seguinte](#7-a-oferta-da-semana-seguinte)
 8. [Avisos de funcionamento](#8-avisos-de-funcionamento)
-9. [Configurações](#configurações)
-10. [Dicas](#dicas)
+9. [Placas de preço](#9-placas-de-preço)
+10. [Configurações](#configurações)
+11. [Dicas](#dicas)
 
 ## O menu
 
@@ -28,6 +29,7 @@ O menu no topo segue a ordem do trabalho da semana:
 - **Oferta:** monta as artes da oferta atual.
 - **Avisos:** uma arte com os horários da loja em feriados e datas especiais.
 - **Comercial:** o roteiro do comercial e como a voz fala cada produto.
+- **Placas:** as placas de preço da gôndola, para imprimir em folhas A4.
 - **Produtos:** o cadastro dos produtos do mercado.
 - **Histórico:** as ofertas já geradas, com as artes, o PDF e os textos.
 - **Configurações**, no canto direito: a marca do mercado, o sistema da loja e o backup.
@@ -304,6 +306,37 @@ Clique em **Baixar imagem** para baixar o PNG, pronto para postar. Para ter a ar
 ![Arte de aviso nos Stories, com o tema das cores da loja](./imagens/uso/avisos-stories.png)
 
 Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima vez, a tela abre com ele, pronto para mudar as datas do feriado seguinte. **Baixar imagem** não salva, e o app pergunta antes de sair quando há alterações não salvas. O mercado guarda um aviso só, que entra no backup, mas não no **Histórico**.
+
+## 9. Placas de preço
+
+A tela **Placas** monta as placas de preço para a gôndola e imprime todas de uma vez, em folhas A4. À direita, a **Prévia** mostra a placa em que você está mexendo, na folha.
+
+![Tela de placas com a lista à esquerda e a prévia da placa da alcatra à direita](./imagens/uso/placas.png)
+
+Bipe o código do produto em **Bipe ou digite o código** (ou digite e aperte Enter): a placa entra no fim da lista e o campo fica pronto para o próximo código, então dá para passar pela gôndola bipando um produto atrás do outro. Ao digitar, o app sugere os produtos cadastrados. Um código que ainda não foi cadastrado pode ser cadastrado ali mesmo, em **Cadastrar produto**.
+
+O preço vem sozinho:
+
+1. da **oferta atual**, se o produto estiver nela, para a placa bater com o que está sendo anunciado;
+2. senão, do [sistema da loja](#sistema-da-loja), se estiver ligado;
+3. senão, digite o preço.
+
+O campo diz de onde veio o preço. Um produto tem o mesmo preço em todas as placas dele: mudar o preço de uma placa muda nas outras do mesmo produto.
+
+Em cada placa da lista:
+
+- **Estilo:** **Comum**, com a descrição na cor principal do modelo e a marca embaixo, na cor de destaque, ou **Promoção**, com a faixa na cor de destaque em cima e a descrição e a marca juntas numa linha.
+- **Faixa** (só na promoção): **PROMOÇÃO** ou **OFERTA**.
+- **Tamanho:** **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa de gôndola, 28 x 5 cm** (4 por folha), **Retrato, 1 por folha** ou **Retrato, 2 por folha**.
+- **Cópias:** quantas placas iguais imprimir.
+
+Uma placa nova repete o estilo e o tamanho da anterior. O texto da placa vem do **Texto da placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): o lápis abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista. Com mais de um modelo de cores na [marca](#marca), escolha em **Modelo** as cores das placas.
+
+Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. Depois de salvar, **Imprimir placas** abre numa nova aba um PDF com as placas agrupadas por tamanho, cada tamanho nas folhas dele, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. O botão fica desligado enquanto há alterações não salvas ou alguma placa sem preço, e a linha abaixo dele diz o porquê.
+
+![Folhas do PDF: a placa da alcatra em paisagem, as faixas de gôndola e duas placas de promoção em retrato](./imagens/uso/placas-pdf.png)
+
+A lista entra no backup, mas não no **Histórico**.
 
 ## Configurações
 

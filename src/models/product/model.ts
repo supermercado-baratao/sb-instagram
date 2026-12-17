@@ -76,6 +76,11 @@ const findById = (
 ): Product | undefined =>
   isProductId(id) ? productRepo.findById(database, id) : undefined
 
+const listByIds = (database: Database, ids: string[]): Product[] => {
+  const validIds = ids.filter((id) => isProductId(id))
+  return validIds.length > 0 ? productRepo.listByIds(database, validIds) : []
+}
+
 const readPhoto = async (
   database: Database,
   id: string,
@@ -638,6 +643,7 @@ const renameOutdatedPhotos = async (
 
 export const productModel = {
   findById,
+  listByIds,
   readPhoto,
   findWithCodes,
   findByCode,

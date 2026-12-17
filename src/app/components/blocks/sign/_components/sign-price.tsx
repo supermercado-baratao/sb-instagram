@@ -1,0 +1,120 @@
+import { splitPrice } from '@/models/poster/poster'
+import { isShrunk, splitInTwoLines, UNIT_FIT } from '@/models/sign/fit-line'
+import { signColors } from '@/models/sign/sign'
+
+import { type Box, SignLine } from './sign-line'
+
+type SignPriceProps = {
+  priceInCents: number
+  unit: string
+  box: Box
+}
+
+// The frames of the store's LibreOffice templates, the same in every size. Across, as shares
+// of the price's width: the reais, the cents and, under the cents, the comma and the unit.
+// Down, in 26 units of the price's height: the cents take 18, a gap 1 and the unit 7
+const columns = {
+  integer: { x: 0.087, width: 0.453 },
+  cents: { x: 0.566, width: 0.434 },
+  comma: { x: 0.558, width: 0.07 },
+  unit: { x: 0.645, width: 0.355 }
+}
+const ROWS = 26
+const CENTS_ROWS = 18
+const UNIT_ROWS = 7
+const CURRENCY = { height: 0.12, width: 0.06, gap: 0.017 }
+const UNIT_LINE_HEIGHT = 0.44
+// The comma's ink takes two thirds of its advance, starting a fifth into it, and the frame is
+// the ink's, so the advance is widened around it
+const COMMA_INK = { share: 0.66, start: 0.18 }
+
+const UnitLines = ({ unit, box }: { unit: string; box: Box }) => {
+  const lines = isShrunk(unit, 'heavy', box, UNIT_FIT)
+    ? splitInTwoLines(unit, 'heavy')
+    : [unit]
+  if (lines.length === 1) {
+    return (
+      <SignLine
+        text={unit}
+        font="heavy"
+        box={box}
+        fill={signColors.green}
+        limits={UNIT_FIT}
+      />
+    )
+  }
+  const lineHeight = box.height * UNIT_LINE_HEIGHT
+  return lines.map((line, index) => (
+    <SignLine
+      key={line}
+      text={line}
+      font="heavy"
+      box={{
+        ...box,
+        y: box.y + index * (box.height - lineHeight),
+        height: lineHeight
+      }}
+      fill={signColors.green}
+      limits={UNIT_FIT}
+    />
+  ))
+}
+
+export const SignPrice = ({ priceInCents, unit, box }: SignPriceProps) => {
+  const { integer, decimal } = splitPrice(priceInCents)
+  const row = box.height / ROWS
+  const column = (share: { x: number; width: number }) => ({
+    x: box.x + share.x * box.width,
+    width: share.width * box.width
+  })
+  const bottomRow = {
+    y: box.y + (ROWS - UNIT_ROWS) * row,
+    height: UNIT_ROWS * row
+  }
+  const integerColumn = column(columns.integer)
+  const currencyHeight = box.height * CURRENCY.height
+
+  return (
+    <g>
+      <SignLine
+        text="R$"
+        font="heavy"
+        box={{
+          x: integerColumn.x - box.width * (CURRENCY.gap + CURRENCY.width),
+          y: box.y + (box.height - currencyHeight) / 2,
+          width: box.width * CURRENCY.width,
+          height: currencyHeight
+        }}
+        fill={signColors.green}
+      />
+      <SignLine
+        text={integer}
+        font="heavy"
+        box={{ ...integerColumn, y: box.y, height: box.height }}
+        align="end"
+        fill={signColors.dark}
+      />
+      <SignLine
+        text={decimal}
+        font="heavy"
+        box={{ ...column(columns.cents), y: box.y, height: CENTS_ROWS * row }}
+        fill={signColors.dark}
+      />
+      <SignLine
+        text=","
+        font="heavy"
+        box={{
+          x:
+            box.x +
+            box.width *
+              (columns.comma.x -
+                (columns.comma.width / COMMA_INK.share) * COMMA_INK.start),
+          width: (box.width * columns.comma.width) / COMMA_INK.share,
+          ...bottomRow
+        }}
+        fill={signColors.dark}
+      />
+      <UnitLines unit={unit} box={{ ...column(columns.unit), ...bottomRow }} />
+    </g>
+  )
+}
