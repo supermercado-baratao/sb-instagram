@@ -1,3 +1,4 @@
+import type { OfferItem, OfferPage } from '@/models/offer/offer'
 import type { Product } from '@/models/product/product'
 
 import {
@@ -37,7 +38,7 @@ export type StoredSignList = {
 
 export type SignPriceSource = 'offer' | 'store-system'
 
-const DEFAULT_SIGN = {
+export const DEFAULT_SIGN = {
   style: 'regular',
   banner: 'PROMOÇÃO',
   size: 'paisagem-4'
@@ -55,6 +56,40 @@ export const createSign = (
   size: previous?.size ?? DEFAULT_SIGN.size,
   copies: 1
 })
+
+// The products the posters show (#117 leaves out the ones past the layout, like the generation's
+// JSON), each once with the first price shown, like findProductPrice
+export const getOfferSignItems = (pages: OfferPage[]): OfferItem[] => {
+  const items = new Map<string, OfferItem>()
+  for (const page of pages) {
+    for (const slot of page.slots.slice(0, page.layout)) {
+      if (slot && !items.has(slot.product.id)) items.set(slot.product.id, slot)
+    }
+  }
+  return items.values().toArray()
+}
+
+export type OfferSignLook = Pick<SignItem, 'size' | 'banner'>
+
+// A product already in the list keeps its sign, so adding the offer twice never repeats one (#161)
+export const createOfferSigns = (
+  items: OfferItem[],
+  signs: SignItem[],
+  { size, banner }: OfferSignLook
+) => {
+  const listed = new Set(signs.map(({ product }) => product.id))
+  const added = items
+    .filter(({ product }) => !listed.has(product.id))
+    .map(({ product, priceInCents }): SignItem => ({
+      product,
+      priceInCents,
+      style: 'promotion',
+      banner,
+      size,
+      copies: 1
+    }))
+  return { signs: added, skipped: items.length - added.length }
+}
 
 export const toStoredSignList = ({
   templateId,

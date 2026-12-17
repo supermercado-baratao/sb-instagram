@@ -12,6 +12,7 @@ import { signRepo } from '@/repositories/sign-repo'
 import { signListSchema, storedSignListSchema } from './schema'
 import {
   findSignWithoutPrice,
+  getOfferSignItems,
   type SignList,
   type SignPriceSource
 } from './sign-list'
@@ -61,6 +62,11 @@ const findPrice = async (
     : { priceInCents: storePrice, source: 'store-system' }
 }
 
+const listOfferItems = (database: Database) => {
+  const offer = offerModel.findCurrent(database)
+  return offer ? getOfferSignItems(offer.pages) : []
+}
+
 const renderPdf = async (database: Database) => {
   const list = findCurrent(database)
   if (!list || list.signs.length === 0) {
@@ -76,5 +82,6 @@ export const signModel = {
   findCurrent,
   save,
   findPrice,
+  listOfferItems,
   renderPdf
 }

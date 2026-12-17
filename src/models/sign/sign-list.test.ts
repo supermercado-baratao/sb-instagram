@@ -1,10 +1,14 @@
 import { describe, expect, test } from 'vitest'
 
+import { createOfferPage, type OfferPage } from '@/models/offer/offer'
+import type { PosterLayout } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
 
 import {
+  createOfferSigns,
   createSign,
   findSignWithoutPrice,
+  getOfferSignItems,
   getSignSheets,
   isSameSignList,
   type SignItem
@@ -98,4 +102,78 @@ test('isSameSignList compares the products by id only', () => {
   expect(
     isSameSignList(list, { ...list, signs: [sign('a', { copies: 2 })] })
   ).toBe(false)
+})
+
+const page = (
+  layout: PosterLayout,
+  slots: ([string, number] | null)[]
+): OfferPage => {
+  const base = createOfferPage('t')
+  return {
+    ...base,
+    layout,
+    slots: base.slots.map((_, index) => {
+      const slot = slots[index]
+      return slot ? { product: product(slot[0]), priceInCents: slot[1] } : null
+    })
+  }
+}
+
+describe('getOfferSignItems', () => {
+  test('takes the products the posters show, each once with the first price shown', () => {
+    const items = getOfferSignItems([
+      page(3, [['a', 990], null, ['b', 0], ['hidden', 500]]),
+      page(4, [
+        ['b', 1200],
+        ['a', 1500],
+        ['c', 300]
+      ])
+    ])
+
+    expect(
+      items.map(({ product: { id }, priceInCents }) => [id, priceInCents])
+    ).toEqual([
+      ['a', 990],
+      ['b', 0],
+      ['c', 300]
+    ])
+  })
+})
+
+describe('createOfferSigns', () => {
+  test('adds a promotion sign per product not yet listed, keeping a missing price at 0', () => {
+    const items = getOfferSignItems([
+      page(4, [
+        ['a', 990],
+        ['b', 0],
+        ['c', 300]
+      ])
+    ])
+
+    const { signs, skipped } = createOfferSigns(
+      items,
+      [sign('c', { style: 'regular', priceInCents: 250 })],
+      { size: 'faixa', banner: 'OFERTA' }
+    )
+
+    expect(skipped).toBe(1)
+    expect(signs).toEqual([
+      {
+        product: product('a'),
+        priceInCents: 990,
+        style: 'promotion',
+        banner: 'OFERTA',
+        size: 'faixa',
+        copies: 1
+      },
+      {
+        product: product('b'),
+        priceInCents: 0,
+        style: 'promotion',
+        banner: 'OFERTA',
+        size: 'faixa',
+        copies: 1
+      }
+    ])
+  })
 })

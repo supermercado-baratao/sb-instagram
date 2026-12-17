@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { SIGNS_PATH } from '@/app/helpers/navigation'
 import { type ActionError, runAction } from '@/entry/action'
 import { database } from '@/infra/database/client'
+import type { OfferItem } from '@/models/offer/offer'
 import { productModel, type SlotLookupResult } from '@/models/product/model'
 import { signModel, type SignPrice } from '@/models/sign/model'
 import type { SignList } from '@/models/sign/sign-list'
@@ -34,6 +35,20 @@ export const findSignPriceAction = async (
         : { status: 'missing' as const }
     }
   )
+
+export type OfferSignItemsResult =
+  ActionError | { status: 'found'; items: OfferItem[] }
+
+// The saved offer, since the signs must match what goes out to the public
+export const listOfferSignItemsAction =
+  async (): Promise<OfferSignItemsResult> =>
+    runAction(
+      { fallback: 'Não foi possível ler a oferta. Tente de novo.' },
+      () => ({
+        status: 'found' as const,
+        items: signModel.listOfferItems(database)
+      })
+    )
 
 export type SaveSignListResult =
   ActionError | { status: 'saved'; list: SignList }
