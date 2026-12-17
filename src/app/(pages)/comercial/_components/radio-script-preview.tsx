@@ -47,7 +47,7 @@ const COPY: Record<
 > = {
   script: {
     label: 'Copiar roteiro',
-    copied: 'Roteiro do comercial copiado.',
+    copied: 'Roteiro da locução copiado.',
     failed: 'Não foi possível copiar o roteiro.'
   },
   list: {

@@ -9,7 +9,7 @@ import { radioAdModel } from '@/models/radio-ad/model'
 
 import { RadioAdForm } from './_components/radio-ad-form'
 
-export const metadata: Metadata = { title: 'Comercial' }
+export const metadata: Metadata = { title: 'Locução' }
 
 const RadioAdPage = async () => {
   await connection()

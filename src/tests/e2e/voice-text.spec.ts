@@ -77,6 +77,7 @@ test('saves the radio ad settings and suggests the voice text through the dictio
     .getByLabel('Descrição', { exact: true })
     .fill('Biscoito Cream Cracker Vitarella')
   await dialog.getByLabel('Unidade', { exact: true }).fill('400g')
+  await dialog.getByRole('tab', { name: 'Locução' }).click()
   await dialog.getByRole('button', { name: 'Sugerir' }).click()
 
   await expect(
@@ -162,7 +163,7 @@ test('previews the radio ad of the saved offer before saving', async ({
   )
 
   await page.getByRole('button', { name: 'Copiar roteiro' }).click()
-  await expect(page.getByText('Roteiro do comercial copiado.')).toBeVisible()
+  await expect(page.getByText('Roteiro da locução copiado.')).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     '- Arroz tipo um, por apenas: três e cinquenta'
   )
@@ -170,10 +171,10 @@ test('previews the radio ad of the saved offer before saving', async ({
   await page.goto('/produtos')
   await page.getByLabel('Buscar produto').fill(code)
   await page.getByLabel('Buscar produto').press('Enter')
+  const editDialog = page.getByRole('dialog', { name: 'Editar produto' })
+  await editDialog.getByRole('tab', { name: 'Locução · personalizada' }).click()
   await expect(
-    page
-      .getByRole('dialog', { name: 'Editar produto' })
-      .getByRole('textbox', { name: 'Texto da locução' })
+    editDialog.getByRole('textbox', { name: 'Texto da locução' })
   ).toHaveValue('Arroz tipo um')
 })
 

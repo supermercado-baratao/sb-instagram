@@ -115,10 +115,10 @@ export const GenerationActionsMenu = ({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuLabel>Comercial</DropdownMenuLabel>
+                <DropdownMenuLabel>Locução</DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => setDialog('script')}>
                   <Megaphone aria-hidden />
-                  Roteiro do comercial…
+                  Roteiro da locução…
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setDialog('list')}>
                   <ListOrdered aria-hidden />
@@ -165,9 +165,9 @@ export const GenerationActionsMenu = ({
       {radioScript && (
         <>
           <RadioTextDialog
-            title="Roteiro do comercial"
-            description="Os blocos salvos em Comercial, com os produtos de cada arte e os preços por extenso."
-            copiedMessage="Roteiro do comercial copiado."
+            title="Roteiro da locução"
+            description="Os textos salvos em Locução, com os produtos de cada arte e os preços por extenso."
+            copiedMessage="Roteiro da locução copiado."
             generationNumber={generation.number}
             text={getRadioScriptMarkdown(radioScript)}
             warning={radioWarning}
@@ -178,7 +178,7 @@ export const GenerationActionsMenu = ({
           />
           <RadioTextDialog
             title="Lista de produtos"
-            description="Os produtos do comercial, numerados em sequência, com o texto da locução e o preço."
+            description="Os produtos da locução, numerados em sequência, com o texto da locução e o preço."
             copiedMessage="Lista de produtos copiada."
             generationNumber={generation.number}
             text={getRadioListMarkdown(radioScript)}

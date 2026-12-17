@@ -101,8 +101,8 @@ export const VoiceTextDialog = ({
           <DialogHeader>
             <DialogTitle>Editar locução de {product.description}</DialogTitle>
             <DialogDescription>
-              Como o comercial fala o produto. Fica salvo no cadastro do produto
-              e vale para as próximas ofertas geradas.
+              Como a locução fala o produto. Fica salvo no cadastro do produto e
+              vale para as próximas ofertas geradas.
             </DialogDescription>
           </DialogHeader>
           <Field>
@@ -115,7 +115,7 @@ export const VoiceTextDialog = ({
               onChange={(event) => setValue(event.target.value)}
             />
             <FieldDescription id={`${fieldId}-description`}>
-              Com números e medidas por extenso. Vazio, o comercial usa a
+              Com números e medidas por extenso. Vazio, a locução usa a
               sugestão: {suggestion}.
             </FieldDescription>
           </Field>

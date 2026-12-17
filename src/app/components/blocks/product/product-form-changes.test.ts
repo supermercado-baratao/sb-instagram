@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   getSavedSignText,
+  hasCustomSignText,
   hasProductFormChanges,
   type ProductFormValues
 } from './product-form-changes'
@@ -63,5 +64,22 @@ describe('getSavedSignText', () => {
 
   it('keeps a text of its own', () => {
     expect(getSavedSignText('Café', 'Café Pilão')).toBe('Café')
+  })
+})
+
+describe('hasCustomSignText', () => {
+  it('is false while every sign text follows the product', () => {
+    expect(
+      hasCustomSignText({ signName: '', signBrand: ' ', signUnit: '' })
+    ).toBe(false)
+  })
+
+  it('is true for a brand or a text of its own', () => {
+    expect(
+      hasCustomSignText({ signName: '', signBrand: 'Pilão', signUnit: '' })
+    ).toBe(true)
+    expect(
+      hasCustomSignText({ signName: '', signBrand: '', signUnit: '4 rolos' })
+    ).toBe(true)
   })
 })

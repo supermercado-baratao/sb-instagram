@@ -56,7 +56,7 @@ test('fills, saves and downloads a notice in both formats', async ({
 
   const nav = page.getByRole('navigation', { name: 'Principal' })
   const leave = page.getByRole('alertdialog', { name: 'Sair sem salvar?' })
-  await nav.getByRole('link', { name: 'Comercial' }).click()
+  await nav.getByRole('link', { name: 'Locução' }).click()
   await expect(leave).toBeVisible()
   await leave.getByRole('button', { name: 'Continuar editando' }).click()
   await expect(page).toHaveURL('/avisos')
@@ -73,7 +73,7 @@ test('fills, saves and downloads a notice in both formats', async ({
   })
 
   // Downloading doesn't save, so leaving still asks
-  await nav.getByRole('link', { name: 'Comercial' }).click()
+  await nav.getByRole('link', { name: 'Locução' }).click()
   await leave.getByRole('button', { name: 'Continuar editando' }).click()
 
   await page.getByRole('button', { name: 'Salvar', exact: true }).click()
@@ -86,7 +86,7 @@ test('fills, saves and downloads a notice in both formats', async ({
   await expect(third.getByLabel('Nome (opcional)')).toHaveValue('Ano Novo')
   await expect(third.getByLabel('Das')).toHaveCount(0)
 
-  await nav.getByRole('link', { name: 'Comercial' }).click()
+  await nav.getByRole('link', { name: 'Locução' }).click()
   await expect(page).toHaveURL('/comercial')
   await expect(leave).toBeHidden()
 })

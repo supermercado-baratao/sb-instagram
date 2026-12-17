@@ -162,14 +162,14 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
     }
   ])
 
-  await chooseGenerationAction(page, number, 'Roteiro do comercial…')
+  await chooseGenerationAction(page, number, 'Roteiro da locução…')
   const scriptDialog = page.getByRole('dialog', {
-    name: `Roteiro do comercial da oferta ${number}`
+    name: `Roteiro da locução da oferta ${number}`
   })
   // A reused e2e server keeps the opening and closings of a previous run, so only the product line
   // is fixed
   await expect(
-    scriptDialog.getByRole('region', { name: 'Roteiro do comercial' })
+    scriptDialog.getByRole('region', { name: 'Roteiro da locução' })
   ).toContainText(/- feijão carioca(, .+)?: sete e oitenta e nove/)
   await scriptDialog.press('Escape')
   await expect(

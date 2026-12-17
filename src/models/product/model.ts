@@ -422,7 +422,7 @@ const lookupForSlot = async (
   return { status: 'found', product }
 }
 
-// Only the voice text, so the Comercial tab never rewrites the codes or the photo (#111). A blank
+// Only the voice text, so the Locução page never rewrites the codes or the photo (#111). A blank
 // text goes back to the suggestion
 const saveVoiceText = (
   database: Database,

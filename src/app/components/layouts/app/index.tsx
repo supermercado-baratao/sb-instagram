@@ -57,19 +57,19 @@ export const AppLayout = ({ brand, children }: AppLayoutProps) => {
             )}
           </GuardedLink>
           <nav aria-label="Principal" className="flex min-w-0 flex-1">
-            {/* Ordered as the week's work goes; settings sit apart, since they are rarely used (#113) */}
+            {/* Ordered as the week's work goes (#168); settings sit apart, since they are rarely used (#113) */}
             <ul className="flex flex-1 flex-wrap gap-1">
               <li>
                 <NavLink href={OFFER_PATH}>Oferta</NavLink>
               </li>
               <li>
-                <NavLink href={NOTICES_PATH}>Avisos</NavLink>
-              </li>
-              <li>
-                <NavLink href={RADIO_AD_PATH}>Comercial</NavLink>
-              </li>
-              <li>
                 <NavLink href={SIGNS_PATH}>Placas</NavLink>
+              </li>
+              <li>
+                <NavLink href={RADIO_AD_PATH}>Locução</NavLink>
+              </li>
+              <li>
+                <NavLink href={NOTICES_PATH}>Avisos</NavLink>
               </li>
               <li>
                 <NavLink href={PRODUCTS_PATH}>Produtos</NavLink>

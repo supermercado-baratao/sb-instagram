@@ -103,7 +103,7 @@ test('keeps the order of the saved list and replaces it on the next save', () =>
   ])
 })
 
-test('starts from the initial dictionary until the Comercial page is saved', () => {
+test('starts from the initial dictionary until the Locução page is saved', () => {
   expect(radioAdModel.listPronunciations(setup())).toEqual(
     INITIAL_PRONUNCIATIONS
   )
