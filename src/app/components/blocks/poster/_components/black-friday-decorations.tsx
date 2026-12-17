@@ -4,6 +4,7 @@ import {
   type ArtSize,
   scatter
 } from '@/app/components/blocks/art/decoration-helpers'
+import { Tape, type TapeColors } from '@/app/components/blocks/art/tape'
 
 // Tailwind's yellow-400 and red-600
 const YELLOW = 'oklch(85.2% 0.199 91.936)'
@@ -46,65 +47,11 @@ const Spark = ({ x, y, size }: { x: number; y: number; size: number }) => (
   />
 )
 
-const TAPE_HEIGHT = 74
-
-// Instagram covers the Stories margins with its own controls, so only an ornament goes there
-const Tape = ({
-  y,
-  width,
-  rotate,
-  id
-}: {
-  y: number
-  width: number
-  rotate: number
-  id: string
-}) => {
-  const length = width * 1.4
-  const words = Array.from({ length: 6 }, () => 'BLACK FRIDAY').join('  ★  ')
-  return (
-    <g transform={`translate(${width / 2} ${y}) rotate(${rotate})`}>
-      <defs>
-        <pattern
-          id={id}
-          width={56}
-          height={TAPE_HEIGHT}
-          patternUnits="userSpaceOnUse"
-          patternTransform="skewX(-40)"
-        >
-          <rect width={56} height={TAPE_HEIGHT} fill={YELLOW} />
-          <rect width={28} height={TAPE_HEIGHT} fill="black" />
-        </pattern>
-      </defs>
-      <rect
-        x={-length / 2}
-        y={-TAPE_HEIGHT / 2}
-        width={length}
-        height={TAPE_HEIGHT}
-        fill={`url(#${id})`}
-      />
-      <rect
-        x={-length / 2}
-        y={-TAPE_HEIGHT / 2 + 12}
-        width={length}
-        height={TAPE_HEIGHT - 24}
-        fill="black"
-      />
-      <text
-        x={0}
-        y={1}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fill={YELLOW}
-        fontSize={34}
-        letterSpacing={3}
-        className="font-(family-name:--font-poster-heading)"
-      >
-        {words}
-      </text>
-    </g>
-  )
-}
+const TAPE_COLORS = {
+  stripes: [YELLOW, 'black'],
+  band: 'black',
+  text: YELLOW
+} satisfies TapeColors
 
 // Ornaments drawn in SVG, so the theme needs no image file. The cards cover most of the
 // art, so only the margins and the gaps between cards show them (#150)
@@ -156,12 +103,16 @@ export const BlackFridayDecorations = ({
             y={paddingTop * 0.5}
             width={width}
             rotate={-6}
+            text="BLACK FRIDAY"
+            colors={TAPE_COLORS}
           />
           <Tape
             id={`${tapeId}-bottom`}
             y={height - paddingBottom * 0.48}
             width={width}
             rotate={5}
+            text="BLACK FRIDAY"
+            colors={TAPE_COLORS}
           />
           <Bolt x={90} y={paddingTop * 0.5 - 70} size={90} rotate={-18} />
           <Bolt

@@ -2,10 +2,13 @@ import { cn } from 'cn'
 
 import {
   posterBodyFont,
+  posterCharWidth,
   posterHeadingFont
 } from '@/app/components/blocks/art/fonts'
 import { InstagramMark } from '@/app/components/blocks/art/instagram-mark'
 import { getPosterPalette } from '@/app/components/blocks/art/palette'
+import { POSTER_SIZE } from '@/constants/poster'
+import { fitFontSize } from '@/models/poster/fit-font-size'
 import {
   type Brand,
   DEFAULT_POSTER_FORMAT,
@@ -23,7 +26,12 @@ import {
 } from '@/models/poster/poster'
 
 import { BlackFridayDecorations } from './_components/black-friday-decorations'
+import {
+  ChristmasBackground,
+  ChristmasGarland
+} from './_components/christmas-decorations'
 import { ProductCard } from './_components/product-card'
+import santa from './_components/santa.png'
 
 type PosterProps = {
   brand: Brand
@@ -44,6 +52,69 @@ const STORE_BACKGROUND =
 const BLACK_FRIDAY_BACKGROUND =
   'radial-gradient(70% 40% at 0% 100%, var(--poster-accent-glow) 0%, transparent 70%), radial-gradient(60% 35% at 100% 0%, var(--poster-accent-glow) 0%, transparent 70%), linear-gradient(180deg, var(--poster-primary-bright) 0%, var(--poster-primary) 45%, var(--poster-primary-deep) 100%)'
 
+const CHRISTMAS_BACKGROUND =
+  'radial-gradient(120% 70% at 50% 0%, var(--poster-primary-bright) 0%, var(--poster-primary) 55%, var(--poster-primary-deep) 100%)'
+
+const backgrounds: Record<Offer['theme'], string> = {
+  store: STORE_BACKGROUND,
+  'black-friday': BLACK_FRIDAY_BACKGROUND,
+  christmas: CHRISTMAS_BACKGROUND
+}
+
+const SANTA_WIDTH = 230
+// The header's own classes, which the text fitting needs as numbers
+const LOGO_COLUMN_WIDTH = 352
+const HEADER_GAP = 18
+const HIGHLIGHT_BORDER = 5
+const HIGHLIGHT_PADDING_LEFT = 22
+const SANTA_PADDING_RIGHT = SANTA_WIDTH - 10
+// Every format is as wide as the feed, so the frame takes the same width in both
+const HIGHLIGHT_TEXT_WIDTH =
+  POSTER_SIZE.width -
+  POSTER_PADDING_X * 2 -
+  LOGO_COLUMN_WIDTH -
+  HEADER_GAP -
+  HIGHLIGHT_BORDER * 2 -
+  HIGHLIGHT_PADDING_LEFT -
+  SANTA_PADDING_RIGHT
+
+const HIGHLIGHT_FONT_SIZES = {
+  title: { max: 56, min: 40 },
+  message: { max: 42, min: 30 }
+}
+
+const fitHighlightText = (
+  text: string,
+  { max, min }: { max: number; min: number }
+) =>
+  fitFontSize({
+    text: text.toUpperCase(),
+    // Lines break between words, so they never fill the whole width
+    width: HIGHLIGHT_TEXT_WIDTH * 0.85,
+    lines: 2,
+    maxFontSize: max,
+    minFontSize: min,
+    charWidth: posterCharWidth.heading
+  })
+
+// Santa takes part of the highlight frame, so its texts shrink instead of losing their end. The
+// other themes keep their sizes, so an art made before #165 never changes
+const getHighlightFontSizes = (offer: Offer) => {
+  if (offer.theme !== 'christmas') {
+    return {
+      title: HIGHLIGHT_FONT_SIZES.title.max,
+      message: HIGHLIGHT_FONT_SIZES.message.max
+    }
+  }
+  return {
+    title: fitHighlightText(offer.highlightTitle, HIGHLIGHT_FONT_SIZES.title),
+    message: fitHighlightText(
+      offer.highlightMessage,
+      HIGHLIGHT_FONT_SIZES.message
+    )
+  }
+}
+
 export const Poster = ({
   brand,
   offer,
@@ -56,6 +127,7 @@ export const Poster = ({
   const size = getPosterFormatSize(format)
   const padding = getPosterPadding(format)
   const layoutConfig = getPosterLayout(layout)
+  const highlightFontSizes = getHighlightFontSizes(offer)
   const columnWidth =
     (size.width -
       POSTER_PADDING_X * 2 -
@@ -77,20 +149,26 @@ export const Poster = ({
         paddingTop: padding.top,
         paddingBottom: padding.bottom,
         paddingInline: POSTER_PADDING_X,
-        backgroundImage:
-          offer.theme === 'black-friday'
-            ? BLACK_FRIDAY_BACKGROUND
-            : STORE_BACKGROUND
+        backgroundImage: backgrounds[offer.theme]
       }}
     >
-      {offer.theme === 'black-friday' ? (
+      {offer.theme === 'black-friday' && (
         <BlackFridayDecorations
           width={size.width}
           height={size.height}
           paddingTop={padding.top}
           paddingBottom={padding.bottom}
         />
-      ) : (
+      )}
+      {offer.theme === 'christmas' && (
+        <ChristmasBackground
+          width={size.width}
+          height={size.height}
+          paddingTop={padding.top}
+          paddingBottom={padding.bottom}
+        />
+      )}
+      {offer.theme === 'store' && (
         <>
           <div
             aria-hidden
@@ -123,18 +201,51 @@ export const Poster = ({
             </p>
           )}
         </div>
-        <div className="flex flex-col justify-center gap-3 rounded-[26px] border-[5px] border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-[22px] py-[18px] font-(family-name:--font-poster-heading) uppercase shadow-[0_8px_0_var(--poster-shadow)]">
+        <div
+          className="relative flex flex-col justify-center gap-3 rounded-[26px] border-[5px] border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-[22px] py-[18px] font-(family-name:--font-poster-heading) uppercase shadow-[0_8px_0_var(--poster-shadow)]"
+          style={
+            offer.theme === 'christmas'
+              ? { paddingRight: SANTA_PADDING_RIGHT }
+              : undefined
+          }
+        >
+          {offer.theme === 'christmas' && (
+            // Cut at the bottom of the frame, so Santa seems to peek from behind it
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -top-6 right-0 bottom-0 overflow-hidden rounded-br-[21px]"
+              style={{ width: SANTA_WIDTH }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- next/image lazy loads, so the PNG could be captured before Santa arrives */}
+              <img
+                src={santa.src}
+                alt=""
+                className="absolute top-0 left-0 block h-auto w-full"
+              />
+            </div>
+          )}
           <h2
-            className="line-clamp-2 text-[56px] tracking-wide text-yellow-400 [text-shadow:0_3px_0_var(--poster-accent-shadow)]"
-            style={{ lineHeight: 0.95 }}
+            className="line-clamp-2 tracking-wide text-yellow-400 [text-shadow:0_3px_0_var(--poster-accent-shadow)]"
+            style={{ fontSize: highlightFontSizes.title, lineHeight: 0.95 }}
           >
             {offer.highlightTitle}
           </h2>
-          <p className="line-clamp-2 text-[42px]" style={{ lineHeight: 1.2 }}>
+          <p
+            className="line-clamp-2"
+            style={{ fontSize: highlightFontSizes.message, lineHeight: 1.2 }}
+          >
             {offer.highlightMessage}
           </p>
         </div>
       </header>
+
+      {offer.theme === 'christmas' && (
+        <ChristmasGarland
+          width={size.width}
+          height={size.height}
+          paddingTop={padding.top}
+        />
+      )}
 
       <ul
         className="relative grid min-h-0 flex-1 pb-1.5"

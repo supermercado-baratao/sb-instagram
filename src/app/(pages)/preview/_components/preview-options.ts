@@ -1,7 +1,11 @@
 import {
+  DEFAULT_OFFER_THEME,
+  DEFAULT_POSTER_FORMAT,
   DEFAULT_POSTER_LAYOUT,
   DEFAULT_PRICE_TAG_SIZE,
   getPageTemplate,
+  isOfferTheme,
+  isPosterFormat,
   isPosterLayout,
   isPriceTagSize
 } from '@/models/poster/poster'
@@ -19,6 +23,12 @@ export const getPreviewOptions = (parameters: SearchParameters) => {
     priceTagSize: isPriceTagSize(parameters.preco)
       ? parameters.preco
       : DEFAULT_PRICE_TAG_SIZE,
-    template: getPageTemplate(templates, String(parameters.template))
+    template: getPageTemplate(templates, String(parameters.template)),
+    theme: isOfferTheme(parameters.tema)
+      ? parameters.tema
+      : DEFAULT_OFFER_THEME,
+    format: isPosterFormat(parameters.formato)
+      ? parameters.formato
+      : DEFAULT_POSTER_FORMAT
   }
 }

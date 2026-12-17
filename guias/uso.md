@@ -123,16 +123,18 @@ A tela **Oferta** é a oferta atual do mercado. Ela tem uma ou mais **artes** (c
 
 Valem para todas as artes:
 
-- **Tema:** **Cores da loja** usa o **Modelo** de cada arte (veja [Artes](#artes)). **Black Friday** troca as cores de todas as artes por preto e vermelho, com raios e estrelas, e nos Stories põe uma faixa "Black Friday" no topo e no pé. Cada arte guarda o seu modelo: ao voltar para **Cores da loja**, as cores de antes voltam. A oferta gerada sai com o tema escolhido, no feed, nos Stories e no PDF.
+- **Tema:** **Cores da loja** usa o **Modelo** de cada arte (veja [Artes](#artes)). **Black Friday** troca as cores de todas as artes por preto e vermelho, com raios e estrelas, e nos Stories põe uma faixa "Black Friday" no topo e no pé. **Natal** usa vermelho e verde, com flocos de neve, uma guirlanda com luzinhas e bolas no alto e o Papai Noel espiando atrás do quadro de destaque, e nos Stories põe uma faixa "Feliz Natal!" no pé. Com o Papai Noel, o título e a mensagem do destaque diminuem quando são longos, para caber inteiros. Cada arte guarda o seu modelo: ao voltar para **Cores da loja**, as cores de antes voltam. A oferta gerada sai com o tema escolhido, no feed, nos Stories e no PDF.
 - **Válida até:** a data que aparece no rodapé.
 - **Título do destaque** e **Mensagem do destaque:** o texto grande no topo da arte, ao lado do logo.
 
 ![Oferta com o tema Black Friday: o seletor Tema no topo e a arte preta e vermelha na pré-visualização](./imagens/uso/oferta-black-friday.png)
 
+![Oferta com o tema Natal: a arte vermelha e verde na pré-visualização, com a guirlanda no alto e o Papai Noel no quadro de destaque](./imagens/uso/oferta-natal.png)
+
 ### Artes
 
 - **Adicionar arte** cria uma arte nova, vazia. As abas **Arte 1**, **Arte 2**… trocam a arte aberta.
-- **Modelo** escolhe as cores da arte (veja [Primeira configuração](#1-primeira-configuração)). Com o tema **Black Friday**, a arte usa as cores do tema, e o modelo escolhido vale de novo ao voltar para **Cores da loja**.
+- **Modelo** escolhe as cores da arte (veja [Primeira configuração](#1-primeira-configuração)). Com o tema **Black Friday** ou **Natal**, a arte usa as cores do tema, e o modelo escolhido vale de novo ao voltar para **Cores da loja**.
 - **Produtos na arte** escolhe quantos produtos a arte mostra: 12, 9, 6, 4 ou 3. Os formulários dos produtos seguem a mesma disposição da arte, com menos colunas em telas pequenas.
 - **Tamanho do preço** escolhe o tamanho da etiqueta de preço em todos os produtos da arte: **Pequeno**, **Médio**, **Grande** ou **Extra grande**. Quanto maior, mais ela cobre a foto.
 - **Mover para antes** e **Mover para depois** mudam a ordem das artes. Essa ordem é a do comercial e a dos arquivos gerados.
