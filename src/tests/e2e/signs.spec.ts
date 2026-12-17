@@ -16,7 +16,7 @@ test('scans a product into the signs and prints them', async ({ page }) => {
   await dialog.getByLabel('Descrição', { exact: true }).fill(description)
   await dialog.getByRole('button', { name: 'Salvar produto' }).click()
 
-  const sign = page.getByRole('listitem', { name: description })
+  const sign = page.getByRole('row', { name: description })
   await expect(sign).toBeVisible()
   await expect(codeField).toBeFocused()
   await sign.getByLabel(`Preço de ${description} (R$)`).fill('12,90')

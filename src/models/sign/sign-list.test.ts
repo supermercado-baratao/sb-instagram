@@ -5,11 +5,14 @@ import type { PosterLayout } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
 
 import {
+  applySignChanges,
   createOfferSigns,
   createSign,
   findSignWithoutPrice,
+  getCommonValue,
   getOfferSignItems,
   getSignSheets,
+  groupSignsBySize,
   isSameSignList,
   type SignItem
 } from './sign-list'
@@ -175,5 +178,78 @@ describe('createOfferSigns', () => {
         copies: 1
       }
     ])
+  })
+})
+
+describe('groupSignsBySize', () => {
+  test('groups the signs in the order of the sizes, keeping the list order in each', () => {
+    const groups = groupSignsBySize([
+      sign('a', { size: 'faixa' }),
+      sign('b', { size: 'paisagem-4' }),
+      sign('c', { size: 'faixa' }),
+      sign('d', { size: 'retrato-2' })
+    ])
+
+    expect(
+      groups.map(({ size, signs }) => [
+        size,
+        signs.map(({ product }) => product.id).join('')
+      ])
+    ).toEqual([
+      ['paisagem-4', 'b'],
+      ['faixa', 'ac'],
+      ['retrato-2', 'd']
+    ])
+  })
+})
+
+describe('applySignChanges', () => {
+  test('changes only the targeted signs and keeps their order and prices', () => {
+    const signs = applySignChanges(
+      [
+        sign('a', { style: 'regular', size: 'paisagem-4' }),
+        sign('b', { style: 'regular', size: 'paisagem-4' }),
+        sign('c', { style: 'regular', size: 'faixa', priceInCents: 500 })
+      ],
+      ({ product }) => product.id !== 'b',
+      { style: 'promotion', banner: 'OFERTA', size: 'retrato-1', copies: 3 }
+    )
+
+    expect(
+      signs.map(({ product, style, banner, size, copies, priceInCents }) => [
+        product.id,
+        style,
+        banner,
+        size,
+        copies,
+        priceInCents
+      ])
+    ).toEqual([
+      ['a', 'promotion', 'OFERTA', 'retrato-1', 3, 990],
+      ['b', 'regular', 'PROMOÇÃO', 'paisagem-4', 1, 990],
+      ['c', 'promotion', 'OFERTA', 'retrato-1', 3, 500]
+    ])
+  })
+
+  test('keeps the banner on a regular sign, for when it turns into a promotion', () => {
+    const [changed] = applySignChanges(
+      [sign('a', { style: 'regular' })],
+      () => true,
+      { banner: 'OFERTA' }
+    )
+
+    expect(changed).toMatchObject({ style: 'regular', banner: 'OFERTA' })
+  })
+})
+
+describe('getCommonValue', () => {
+  test('gives the value every sign shares, or null when they differ', () => {
+    const signs = [
+      sign('a', { style: 'promotion', copies: 2 }),
+      sign('b', { style: 'promotion', copies: 3 })
+    ]
+
+    expect(getCommonValue(signs, 'style')).toBe('promotion')
+    expect(getCommonValue(signs, 'copies')).toBeNull()
   })
 })
