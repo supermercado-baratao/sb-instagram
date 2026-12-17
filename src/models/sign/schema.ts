@@ -21,14 +21,21 @@ const storedSignSchema = z.object({
 
 export const signListSchema = z.object({
   templateId: z.string().max(120),
+  combineSizes: z.boolean(),
   signs: z.array(storedSignSchema).max(SIGN_LIST_MAX_LENGTH)
 }) satisfies z.ZodType<StoredSignList>
 
 // Read back one sign at a time, so a sign a later version no longer reads drops alone
 export const storedSignListSchema = z
-  .object({ templateId: z.string(), signs: z.array(z.unknown()) })
-  .transform(({ templateId, signs }) => ({
+  .object({
+    templateId: z.string(),
+    // A list saved before #171 combines the sizes, like a new one
+    combineSizes: z.boolean().default(true),
+    signs: z.array(z.unknown())
+  })
+  .transform(({ templateId, combineSizes, signs }) => ({
     templateId,
+    combineSizes,
     signs: signs.flatMap((sign) => {
       const parsed = storedSignSchema.safeParse(sign)
       return parsed.success ? [parsed.data] : []

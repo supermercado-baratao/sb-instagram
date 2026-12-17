@@ -114,6 +114,7 @@ describe('backup', () => {
     noticeModel.save(source.database, notice, null)
     const signs = {
       templateId: 'principal',
+      combineSizes: true,
       signs: [
         {
           productId: '0b6f3c1e-5d2a-4f8b-9c1d-2e3f4a5b6c7d',

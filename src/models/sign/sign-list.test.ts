@@ -11,7 +11,6 @@ import {
   findSignWithoutPrice,
   getCommonValue,
   getOfferSignItems,
-  getSignSheets,
   groupSignsBySize,
   isSameSignList,
   type SignItem
@@ -33,34 +32,6 @@ const sign = (id: string, changes: Partial<SignItem> = {}): SignItem => ({
   ...createSign(product(id)),
   priceInCents: 990,
   ...changes
-})
-
-describe('getSignSheets', () => {
-  test('groups the copies by size, in the order of the sizes, and fills each sheet', () => {
-    const sheets = getSignSheets([
-      sign('a', { size: 'paisagem-4', copies: 3 }),
-      sign('b', { size: 'faixa', copies: 5 }),
-      sign('c', { size: 'paisagem-4', copies: 2 }),
-      sign('d', { size: 'retrato-1' })
-    ])
-
-    expect(
-      sheets.map(({ size, signs }) => [
-        size,
-        signs.map(({ product }) => product.id).join('')
-      ])
-    ).toEqual([
-      ['paisagem-4', 'aaac'],
-      ['paisagem-4', 'c'],
-      ['faixa', 'bbbb'],
-      ['faixa', 'b'],
-      ['retrato-1', 'd']
-    ])
-  })
-
-  test('has no sheet for an empty list', () => {
-    expect(getSignSheets([])).toEqual([])
-  })
 })
 
 test('createSign repeats the last sign’s look, with one copy and no price', () => {
@@ -93,7 +64,11 @@ test('findSignWithoutPrice finds the first sign with no price', () => {
 })
 
 test('isSameSignList compares the products by id only', () => {
-  const list = { templateId: 'principal', signs: [sign('a')] }
+  const list = {
+    templateId: 'principal',
+    combineSizes: true,
+    signs: [sign('a')]
+  }
   const fixed = {
     ...list,
     signs: [

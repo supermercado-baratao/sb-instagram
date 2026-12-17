@@ -94,6 +94,7 @@ describe('findCurrent', () => {
       database,
       {
         templateId: 'principal',
+        combineSizes: true,
         signs: [sign(kept), sign(deleted), { ...sign(kept), copies: 3 }]
       },
       signModel.findVersion(database)
@@ -115,11 +116,11 @@ describe('save', () => {
   test('refuses a save made from a list another save replaced (#169)', () => {
     const { database, addProduct } = setup()
     const product = addProduct('Arroz', '1')
-    const empty = { templateId: 'principal', signs: [] }
+    const empty = { templateId: 'principal', combineSizes: true, signs: [] }
     const { version: opened } = signModel.save(database, empty, null)
     const { version: savedAt } = signModel.save(
       database,
-      { templateId: 'principal', signs: [sign(product)] },
+      { templateId: 'principal', combineSizes: true, signs: [sign(product)] },
       opened
     )
 

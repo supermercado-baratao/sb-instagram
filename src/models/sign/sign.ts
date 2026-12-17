@@ -9,7 +9,7 @@ export const signBanners = ['PROMOÇÃO', 'OFERTA'] as const
 
 export type SignBanner = (typeof signBanners)[number]
 
-type SheetOrientation = 'landscape' | 'portrait'
+export type SheetOrientation = 'landscape' | 'portrait'
 
 // A4, in mm
 const A4 = { width: 297, height: 210 }

@@ -5,7 +5,6 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
-import { SignSheet } from '@/app/components/blocks/sign/sign-sheet'
 import { showStoreSystemFailure } from '@/app/components/blocks/store-system/store-system-toast'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
@@ -13,15 +12,15 @@ import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import { formatPrice, type OfferItem } from '@/models/offer/offer'
 import { getPageTemplate, type PosterTemplate } from '@/models/poster/poster'
-import { getSignText, type Product } from '@/models/product/product'
+import type { Product } from '@/models/product/product'
 import type { SaveVersion } from '@/models/save-version/save-version'
-import { getSignSize, getSignsPerSheet } from '@/models/sign/sign'
+import { getSignSheets } from '@/models/sign/sheets'
+import { getSignSize } from '@/models/sign/sign'
 import {
   applySignChanges,
   createOfferSigns,
   createSign,
   DEFAULT_SIGN,
-  describeSheetCount,
   describeSignCount,
   findSignWithoutPrice,
   groupSignsBySize,
@@ -39,6 +38,7 @@ import { AddFromOfferDialog } from './add-from-offer-dialog'
 import { SignBatchBar } from './sign-batch-bar'
 import { SignGroup } from './sign-group'
 import { SignScanField } from './sign-scan-field'
+import { SignSheetPreview } from './sign-sheet-preview'
 import { getSignCheckboxSelector, SignTableRow } from './sign-table-row'
 import { TemplateMenu } from './template-menu'
 
@@ -111,6 +111,7 @@ export const SignEditor = ({
   const { reloading, showConflict, conflictDialog } =
     useSaveConflict('das placas')
   const [previewKey, setPreviewKey] = useState<number>()
+  const [previewSelection, setPreviewSelection] = useState(0)
   // The screen's own, never saved (#170)
   const [checkedKeys, setCheckedKeys] = useState(new Set<number>())
   const [priceSources, setPriceSources] = useState(
@@ -128,6 +129,7 @@ export const SignEditor = ({
   const selected =
     list.signs.find(({ key }) => key === previewKey) ?? list.signs[0]
   const groups = groupSignsBySize(list.signs)
+  const sheets = getSignSheets(list.signs, list)
   const checkedSigns = list.signs.filter(({ key }) => checkedKeys.has(key))
   const copyCount = list.signs.reduce((total, { copies }) => total + copies, 0)
   const missingPrice = findSignWithoutPrice(list.signs) !== -1
@@ -360,8 +362,6 @@ export const SignEditor = ({
     })
   }
 
-  const previewSize = selected && getSignSize(selected.size)
-
   return (
     <div className="flex flex-col gap-8">
       {conflictDialog}
@@ -423,7 +423,7 @@ export const SignEditor = ({
           </div>
           <p id={`${id}-print-hint`} className="text-sm text-muted-foreground">
             {printHint ??
-              `${copyCount === 1 ? '1 placa' : `${copyCount} placas`} em ${describeSheetCount(list.signs)}, abertas em PDF numa nova aba.`}
+              `${copyCount === 1 ? '1 placa' : `${copyCount} placas`} em ${sheets.length === 1 ? '1 folha' : `${sheets.length} folhas`}, abertas em PDF numa nova aba.`}
           </p>
         </div>
       </header>
@@ -492,7 +492,10 @@ export const SignEditor = ({
                           onCheckedChange={(checked) =>
                             setChecked([sign.key], checked)
                           }
-                          onPreview={() => setPreviewKey(sign.key)}
+                          onPreview={() => {
+                            setPreviewKey(sign.key)
+                            setPreviewSelection((current) => current + 1)
+                          }}
                           onChange={(changes) => {
                             if (changes.priceInCents === undefined) {
                               updateSign(sign.key, changes)
@@ -532,45 +535,25 @@ export const SignEditor = ({
         </div>
 
         <aside
-          aria-label="Prévia da placa"
+          aria-labelledby={`${id}-preview`}
           className="flex flex-col gap-3 lg:sticky lg:top-6 lg:self-start"
         >
-          <h2 className="text-lg font-semibold">Prévia</h2>
-          {selected && previewSize && template ? (
-            <>
-              <p className="text-sm text-muted-foreground">
-                {previewSize.name}
-              </p>
-              <div className="rounded-lg bg-muted p-4">
-                <SignSheet
-                  size={previewSize}
-                  className={
-                    previewSize.orientation === 'portrait'
-                      ? 'mx-auto w-2/3 shadow-sm'
-                      : 'w-full shadow-sm'
-                  }
-                  signs={Array.from(
-                    {
-                      length: Math.min(
-                        selected.copies,
-                        getSignsPerSheet(previewSize)
-                      )
-                    },
-                    () => ({
-                      text: getSignText(selected.product),
-                      priceInCents: selected.priceInCents,
-                      style: selected.style,
-                      banner: selected.banner,
-                      colors: template.colors
-                    })
-                  )}
-                />
-              </div>
-            </>
-          ) : (
-            <p className="text-muted-foreground">
-              A placa escolhida na lista aparece aqui.
-            </p>
+          <h2 id={`${id}-preview`} className="text-lg font-semibold">
+            Prévia
+          </h2>
+          {template && (
+            <SignSheetPreview
+              id={id}
+              sheets={sheets}
+              selectedKey={selected?.key}
+              selection={previewSelection}
+              colors={template.colors}
+              combineSizes={list.combineSizes}
+              disabled={saving}
+              onCombineSizesChange={(combineSizes) =>
+                setList((current) => ({ ...current, combineSizes }))
+              }
+            />
           )}
         </aside>
       </div>
