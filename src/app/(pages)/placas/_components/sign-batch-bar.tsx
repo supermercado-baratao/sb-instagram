@@ -17,8 +17,10 @@ import {
 import { Button } from '@/app/components/ui/shadcn/button'
 import { Field, FieldLabel } from '@/app/components/ui/shadcn/field'
 import { Input } from '@/app/components/ui/shadcn/input'
+import { getSignProfileKey, type SignProfile } from '@/models/sign/profile'
 import {
   describeSignCount,
+  getCommonProfile,
   getCommonValue,
   SIGN_MAX_COPIES,
   type SignChanges,
@@ -77,8 +79,15 @@ const CopiesBatch = ({ copies, onApply }: CopiesBatchProps) => {
   )
 }
 
+const NO_PROFILE = 'nenhum'
+
+const toProfileValue = (profile: SignProfile | null) =>
+  profile ? getSignProfileKey(profile) : NO_PROFILE
+
 type SignBatchBarProps = {
   signs: SignItem[]
+  // This browser's profiles and the list's, each once
+  profileOptions: { profile: SignProfile; label: string }[]
   // Changes with the selection, so the copies field starts again from what it shares
   selectionId: string
   onChange: (changes: SignChanges) => void
@@ -88,12 +97,22 @@ type SignBatchBarProps = {
 
 export const SignBatchBar = ({
   signs,
+  profileOptions,
   selectionId,
   onChange,
   onRemove,
   onClear
 }: SignBatchBarProps) => {
   const count = describeSignCount(signs.length)
+  const commonProfile = getCommonProfile(signs)
+  const profiles = [
+    ...profileOptions.map(({ profile, label }) => ({
+      value: toProfileValue(profile),
+      label,
+      profile
+    })),
+    { value: NO_PROFILE, label: 'Sem perfil', profile: null }
+  ]
 
   return (
     <div
@@ -135,6 +154,19 @@ export const SignBatchBar = ({
         options={sizeOptions}
         onChange={(size) => onChange({ size })}
         className="w-56"
+      />
+      <SignSelect
+        label="Perfil"
+        value={
+          commonProfile === undefined ? null : toProfileValue(commonProfile)
+        }
+        placeholder={MIXED}
+        options={profiles}
+        onChange={(value) => {
+          const option = profiles.find((candidate) => candidate.value === value)
+          if (option) onChange({ profile: option.profile })
+        }}
+        className="w-40"
       />
       <CopiesBatch
         key={selectionId}

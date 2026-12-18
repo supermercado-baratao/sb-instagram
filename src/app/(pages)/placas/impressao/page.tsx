@@ -2,12 +2,15 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 
+import { SignFontFaces } from '@/app/components/blocks/sign/font-faces'
 import { SignSheet } from '@/app/components/blocks/sign/sign-sheet'
 import { database } from '@/infra/database/client'
 import { brandModel } from '@/models/brand/model'
+import { fontModel } from '@/models/font/model'
 import { getPageTemplate } from '@/models/poster/poster'
 import { getSignText } from '@/models/product/product'
 import { signModel } from '@/models/sign/model'
+import { getSignFaces } from '@/models/sign/profile'
 import { getSignSheets } from '@/models/sign/sheets'
 import { getSheetSize, getSignSize } from '@/models/sign/sign'
 
@@ -25,6 +28,7 @@ const SignPrint = async () => {
   const template =
     settings && getPageTemplate(settings.templates, list?.templateId ?? '')
   if (!template || !list) notFound()
+  const fonts = fontModel.list(database)
   const sheets = getSignSheets(list.signs, list).map((sheet) => ({
     ...sheet,
     signs: sheet.signs.map(({ sign, ...place }) => ({
@@ -35,7 +39,8 @@ const SignPrint = async () => {
         style: sign.style,
         banner: sign.banner,
         size: getSignSize(sign.size),
-        colors: template.colors
+        colors: template.colors,
+        faces: getSignFaces(sign.profile, fonts)
       }
     }))
   }))
@@ -47,6 +52,7 @@ const SignPrint = async () => {
   return (
     // A wrapper, so the root layout's Toaster after it doesn't make the last sheet break onto a blank one
     <div>
+      <SignFontFaces fonts={fonts} />
       <style>
         {`@page landscape { size: A4 landscape; margin: 0; } @page portrait { size: A4 portrait; margin: 0; } body { display: block; page: ${lastOrientation}; }`}
       </style>

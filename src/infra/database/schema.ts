@@ -260,3 +260,21 @@ export const storeSystem = sqliteTable(
   },
   (table) => [check('store_system_single_row', sql`${table.id} = 1`)]
 )
+
+// Fonts the store uploads for its price signs (#172). The files live in fonts/ in the data
+// directory, never in git nor in the image, since they are the store's licenses
+export const fonts = sqliteTable(
+  'fonts',
+  {
+    // A random UUID, which names the file and the family the sign draws with
+    id: text().notNull(),
+    name: text().notNull(),
+    fileName: text().notNull(),
+    // The widths and ink read from the file, so a sign fits its text without a browser
+    metrics: text({ mode: 'json' }).$type<unknown>().notNull(),
+    createdAt: integer({ mode: 'timestamp_ms' })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (table) => [primaryKey({ columns: [table.id] })]
+)

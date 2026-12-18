@@ -12,6 +12,7 @@ describe('getBackupFilePath', () => {
   test.each([
     ['files/photos/7891000100103.png', ['photos', '7891000100103.png']],
     ['files/generations/3/pagina-1.png', ['generations', '3', 'pagina-1.png']],
+    ['files/fonts/a.ttf', ['fonts', 'a.ttf']],
     ['files/logo.png', ['logo.png']]
   ])('accepts %s', (name, segments) => {
     expect(getBackupFilePath(name)).toEqual(segments)
@@ -59,6 +60,7 @@ test('getBackupChanges marks the rows that differ', () => {
     generationCount: 5,
     pronunciationCount: 2,
     signCount: 0,
+    fontCount: 0,
     noticeTitle: null
   }
   const changes = getBackupChanges(current, {
@@ -84,5 +86,5 @@ test('getBackupChanges marks the rows that differ', () => {
     },
     { label: 'Placas', current: '0', backup: '12', changed: true }
   ])
-  expect(changes).toHaveLength(8)
+  expect(changes).toHaveLength(9)
 })

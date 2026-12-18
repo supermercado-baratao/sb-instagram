@@ -1,5 +1,6 @@
 import { splitPrice } from '@/models/poster/poster'
 import { isShrunk, splitInTwoLines, UNIT_FIT } from '@/models/sign/fit-line'
+import type { SignFace } from '@/models/sign/profile'
 import { signColors } from '@/models/sign/sign'
 
 import { type Box, SignLine } from './sign-line'
@@ -8,6 +9,7 @@ type SignPriceProps = {
   priceInCents: number
   unit: string
   box: Box
+  font: SignFace
 }
 
 // The frames of the store's LibreOffice templates, the same in every size. Across, as shares
@@ -28,15 +30,17 @@ const UNIT_LINE_HEIGHT = 0.44
 // the ink's, so the advance is widened around it
 const COMMA_INK = { share: 0.66, start: 0.18 }
 
-const UnitLines = ({ unit, box }: { unit: string; box: Box }) => {
-  const lines = isShrunk(unit, 'heavy', box, UNIT_FIT)
-    ? splitInTwoLines(unit, 'heavy')
+type UnitLinesProps = { unit: string; box: Box; font: SignFace }
+
+const UnitLines = ({ unit, box, font }: UnitLinesProps) => {
+  const lines = isShrunk(unit, font.metrics, box, UNIT_FIT)
+    ? splitInTwoLines(unit, font.metrics)
     : [unit]
   if (lines.length === 1) {
     return (
       <SignLine
         text={unit}
-        font="heavy"
+        font={font}
         box={box}
         fill={signColors.green}
         limits={UNIT_FIT}
@@ -48,7 +52,7 @@ const UnitLines = ({ unit, box }: { unit: string; box: Box }) => {
     <SignLine
       key={line}
       text={line}
-      font="heavy"
+      font={font}
       box={{
         ...box,
         y: box.y + index * (box.height - lineHeight),
@@ -60,7 +64,12 @@ const UnitLines = ({ unit, box }: { unit: string; box: Box }) => {
   ))
 }
 
-export const SignPrice = ({ priceInCents, unit, box }: SignPriceProps) => {
+export const SignPrice = ({
+  priceInCents,
+  unit,
+  box,
+  font
+}: SignPriceProps) => {
   const { integer, decimal } = splitPrice(priceInCents)
   const row = box.height / ROWS
   const column = (share: { x: number; width: number }) => ({
@@ -78,7 +87,7 @@ export const SignPrice = ({ priceInCents, unit, box }: SignPriceProps) => {
     <g>
       <SignLine
         text="R$"
-        font="heavy"
+        font={font}
         box={{
           x: integerColumn.x - box.width * (CURRENCY.gap + CURRENCY.width),
           y: box.y + (box.height - currencyHeight) / 2,
@@ -89,20 +98,20 @@ export const SignPrice = ({ priceInCents, unit, box }: SignPriceProps) => {
       />
       <SignLine
         text={integer}
-        font="heavy"
+        font={font}
         box={{ ...integerColumn, y: box.y, height: box.height }}
         align="end"
         fill={signColors.dark}
       />
       <SignLine
         text={decimal}
-        font="heavy"
+        font={font}
         box={{ ...column(columns.cents), y: box.y, height: CENTS_ROWS * row }}
         fill={signColors.dark}
       />
       <SignLine
         text=","
-        font="heavy"
+        font={font}
         box={{
           x:
             box.x +
@@ -114,7 +123,11 @@ export const SignPrice = ({ priceInCents, unit, box }: SignPriceProps) => {
         }}
         fill={signColors.dark}
       />
-      <UnitLines unit={unit} box={{ ...column(columns.unit), ...bottomRow }} />
+      <UnitLines
+        unit={unit}
+        box={{ ...column(columns.unit), ...bottomRow }}
+        font={font}
+      />
     </g>
   )
 }

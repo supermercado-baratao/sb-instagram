@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // to start next to the developer's own dev server
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
   reactCompiler: true,
+  // fontkit's dependencies read their data files through `new URL(..., import.meta.url)`, which
+  // breaks once bundled (#172)
+  serverExternalPackages: ['fontkit'],
   experimental: {
     serverActions: {
       // Phone photos are often larger than the 1 MB default; leaves room above PHOTO_MAX_MEGABYTES

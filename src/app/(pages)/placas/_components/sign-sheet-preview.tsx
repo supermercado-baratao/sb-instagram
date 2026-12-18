@@ -10,7 +10,9 @@ import {
 } from '@/app/components/blocks/sign/sign-sheet'
 import { Button } from '@/app/components/ui/shadcn/button'
 import { Checkbox } from '@/app/components/ui/shadcn/checkbox'
+import type { StoreFont } from '@/models/font/font'
 import { getSignText } from '@/models/product/product'
+import { getSignFaces } from '@/models/sign/profile'
 import type { SignSheetPlan } from '@/models/sign/sheets'
 import { getSignSize, signSizes } from '@/models/sign/sign'
 import type { SignItem } from '@/models/sign/sign-list'
@@ -24,6 +26,7 @@ type SignSheetPreviewProps = {
   // Changes each time a sign is picked in the list, even the same one again
   selection: number
   colors: { primary: string; accent: string }
+  fonts: StoreFont[]
   combineSizes: boolean
   disabled: boolean
   onCombineSizesChange: (combineSizes: boolean) => void
@@ -32,6 +35,7 @@ type SignSheetPreviewProps = {
 const toSheet = (
   { orientation, signs }: SignSheetPlan<PreviewSign>,
   colors: SignSheetPreviewProps['colors'],
+  fonts: StoreFont[],
   selectedKey?: number
 ): SignSheetPlan<SheetSign> => ({
   orientation,
@@ -44,6 +48,7 @@ const toSheet = (
       banner: sign.banner,
       size: getSignSize(sign.size),
       colors,
+      faces: getSignFaces(sign.profile, fonts),
       highlighted: sign.key === selectedKey
     }
   }))
@@ -69,6 +74,7 @@ export const SignSheetPreview = ({
   selectedKey,
   selection,
   colors,
+  fonts,
   combineSizes,
   disabled,
   onCombineSizesChange
@@ -151,7 +157,7 @@ export const SignSheetPreview = ({
           </div>
           <div className="rounded-lg bg-muted p-4">
             <SignSheet
-              sheet={toSheet(sheet, colors, selectedKey)}
+              sheet={toSheet(sheet, colors, fonts, selectedKey)}
               className={
                 sheet.orientation === 'portrait'
                   ? 'mx-auto w-2/3 shadow-sm'
@@ -174,7 +180,7 @@ export const SignSheetPreview = ({
                   )}
                 >
                   <SignSheet
-                    sheet={toSheet(thumbnail, colors)}
+                    sheet={toSheet(thumbnail, colors, fonts)}
                     className="h-full shadow-sm"
                   />
                   {/* Over the sheet rather than around it, since a button takes no block content */}

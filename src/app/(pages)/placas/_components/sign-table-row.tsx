@@ -8,6 +8,7 @@ import { Button } from '@/app/components/ui/shadcn/button'
 import { Checkbox } from '@/app/components/ui/shadcn/checkbox'
 import { TableCell, TableRow } from '@/app/components/ui/shadcn/table'
 import { getSignText, type Product } from '@/models/product/product'
+import { getSignProfileName } from '@/models/sign/profile'
 import type { SignItem, SignPriceSource } from '@/models/sign/sign-list'
 
 import { CopiesField } from './copies-field'
@@ -86,6 +87,10 @@ export const SignTableRow = ({
         <p className="text-xs text-muted-foreground">
           <span className="font-mono">{product.codes[0]}</span>
           {text.unit && ` · ${text.unit}`}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          <span className="sr-only">Perfil: </span>
+          {getSignProfileName(sign.profile)}
         </p>
       </TableCell>
       <TableCell className="whitespace-normal">
