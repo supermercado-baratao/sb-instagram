@@ -6,6 +6,7 @@ import {
   type SheetSign,
   SignSheet
 } from '@/app/components/blocks/sign/sign-sheet'
+import { DEFAULT_SIGN_FACES } from '@/models/sign/profile'
 import { getSignSheets } from '@/models/sign/sheets'
 import {
   getSignSize,
@@ -19,7 +20,10 @@ export const metadata: Metadata = {
   title: 'Pré-visualização das placas'
 }
 
-type Sample = Omit<PriceSignProps, 'size' | 'colors' | 'style' | 'banner'>
+type Sample = Omit<
+  PriceSignProps,
+  'size' | 'colors' | 'style' | 'banner' | 'faces'
+>
 
 const regularSamples: Sample[] = [
   {
@@ -73,6 +77,7 @@ const getSamples = (
   return Array.from({ length: count }, (_, index) => ({
     ...samples[index % samples.length],
     colors,
+    faces: DEFAULT_SIGN_FACES,
     style,
     banner: index === 1 ? 'OFERTA' : 'PROMOÇÃO',
     size,

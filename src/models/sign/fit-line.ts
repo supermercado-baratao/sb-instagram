@@ -109,14 +109,28 @@ const boldAdvances: Record<string, number> = {
   z: 0.5
 }
 
-export const signFonts = {
-  heavy: { advances: heavyAdvances, fallback: 0.67 },
-  bold: { advances: boldAdvances, fallback: 0.56 }
+// The ink and widths of a font, in em, read from its glyphs (`font/metrics.ts`) for a font the
+// store uploads (#172). A character without an entry takes the fallback
+export type SignFontMetrics = {
+  advances: Record<string, number>
+  fallbackAdvance: number
+  // How far a glyph's ink goes above and below the baseline
+  ascents: Record<string, number>
+  descents: Record<string, number>
+  fallbackAscent: number
 }
 
-export type SignFont = keyof typeof signFonts
+// The characters a sign's text is measured by: what `toSignCase` leaves, the accents of
+// Portuguese, the lowercase of a unit ("700g") and the price
+export const SIGN_CHARACTERS = [
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  ...'abcdefghijklmnopqrstuvwxyz',
+  ...'0123456789',
+  ...'ÁÀÂÃÉÊÍÓÔÕÚÜÇáàâãéêíóôõúüç',
+  ...' .,-/%&()+$:;!?*#@\'"'
+]
 
-// How far the ink of a glyph goes above and below the baseline (em), the same in both fonts
+// How far the ink of a glyph goes above and below the baseline (em), the same in both default fonts
 const INK = {
   accentedCapital: 0.9,
   ascender: 0.74,
@@ -138,21 +152,38 @@ const getCharAscent = (char: string) => {
 const getCharDescent = (char: string) =>
   /[gjpqyçÇQ(),]/.test(char) ? INK.descender : 0
 
-export const getTextInk = (text: string) => {
+const toTable = (measure: (char: string) => number) =>
+  Object.fromEntries(SIGN_CHARACTERS.map((char) => [char, measure(char)]))
+
+const defaultInk = {
+  ascents: toTable(getCharAscent),
+  descents: toTable(getCharDescent),
+  fallbackAscent: INK.capital
+}
+
+// The fonts a sign uses without a profile (`blocks/sign/fonts.ts`): Archivo Black for the text
+// and the price, Arimo Bold for a promotion's name
+export const defaultSignFonts = {
+  heavy: { advances: heavyAdvances, fallbackAdvance: 0.67, ...defaultInk },
+  bold: { advances: boldAdvances, fallbackAdvance: 0.56, ...defaultInk }
+} satisfies Record<string, SignFontMetrics>
+
+export const getTextInk = (text: string, font: SignFontMetrics) => {
   let ascent = 0
   let descent = 0
   for (const char of text) {
-    ascent = Math.max(ascent, getCharAscent(char))
-    descent = Math.max(descent, getCharDescent(char))
+    ascent = Math.max(ascent, font.ascents[char] ?? font.fallbackAscent)
+    descent = Math.max(descent, font.descents[char] ?? 0)
   }
   return { ascent, descent }
 }
 
-export const getTextWidth = (text: string, font: SignFont) => {
-  const { advances, fallback } = signFonts[font]
+export const getTextWidth = (text: string, font: SignFontMetrics) => {
   let width = 0
   for (const char of text.normalize('NFD')) {
-    if (!/\p{Mn}/u.test(char)) width += advances[char] ?? fallback
+    if (!/\p{Mn}/u.test(char)) {
+      width += font.advances[char] ?? font.fallbackAdvance
+    }
   }
   return width
 }
@@ -178,8 +209,12 @@ export type FittedLine = {
 
 type Size = { width: number; height: number }
 
-const getInkFontSize = (text: string, height: number) => {
-  const { ascent, descent } = getTextInk(text)
+const getInkFontSize = (
+  text: string,
+  font: SignFontMetrics,
+  height: number
+) => {
+  const { ascent, descent } = getTextInk(text, font)
   return height / (ascent + descent)
 }
 
@@ -188,17 +223,17 @@ const getInkFontSize = (text: string, height: number) => {
 // within the limits, and a line that would be squeezed further gets a smaller font
 export const fitLine = (
   text: string,
-  font: SignFont,
+  font: SignFontMetrics,
   box: Size,
   { maxStretch, minSqueeze }: FitLimits = TEXT_FIT
 ): FittedLine => {
-  const { ascent, descent } = getTextInk(text)
+  const { ascent, descent } = getTextInk(text, font)
   const naturalWidth = getTextWidth(text, font)
   if (naturalWidth === 0 || ascent + descent === 0) {
     return { fontSize: 0, textLength: 0, baseline: 0 }
   }
 
-  let fontSize = getInkFontSize(text, box.height)
+  let fontSize = getInkFontSize(text, font, box.height)
   let textLength = box.width
   const ratio = box.width / (naturalWidth * fontSize)
   if (ratio > maxStretch) textLength = naturalWidth * fontSize * maxStretch
@@ -210,15 +245,16 @@ export const fitLine = (
 
 export const isShrunk = (
   text: string,
-  font: SignFont,
+  font: SignFontMetrics,
   box: Size,
   limits?: FitLimits
 ) =>
-  fitLine(text, font, box, limits).fontSize < getInkFontSize(text, box.height)
+  fitLine(text, font, box, limits).fontSize <
+  getInkFontSize(text, font, box.height)
 
 // Splits at the space that leaves the two halves closest in width, as a long unit
 // ("24 rolos de 30m") goes on two lines under the cents
-export const splitInTwoLines = (text: string, font: SignFont) => {
+export const splitInTwoLines = (text: string, font: SignFontMetrics) => {
   const words = text.split(' ')
   if (words.length < 2) return [text]
   const total = getTextWidth(text, font)

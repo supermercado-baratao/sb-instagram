@@ -5,15 +5,19 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
+import { SignFontFaces } from '@/app/components/blocks/sign/font-faces'
 import { showStoreSystemFailure } from '@/app/components/blocks/store-system/store-system-toast'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import { useSaveConflict } from '@/app/hooks/use-save-conflict'
+import { useSignProfiles } from '@/app/hooks/use-sign-profiles'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
+import type { StoreFont } from '@/models/font/font'
 import { formatPrice, type OfferItem } from '@/models/offer/offer'
 import { getPageTemplate, type PosterTemplate } from '@/models/poster/poster'
 import type { Product } from '@/models/product/product'
 import type { SaveVersion } from '@/models/save-version/save-version'
+import { listSignProfileOptions, toSignProfile } from '@/models/sign/profile'
 import { getSignSheets } from '@/models/sign/sheets'
 import { getSignSize } from '@/models/sign/sign'
 import {
@@ -35,6 +39,7 @@ import {
 
 import { findSignPriceAction, saveSignListAction } from './actions'
 import { AddFromOfferDialog } from './add-from-offer-dialog'
+import { ProfileMenu } from './profile-menu'
 import { SignBatchBar } from './sign-batch-bar'
 import { SignGroup } from './sign-group'
 import { SignScanField } from './sign-scan-field'
@@ -52,13 +57,14 @@ type EditorList = Omit<SignList, 'signs'> & { signs: EditorSign[] }
 const toSignList = ({ signs, ...list }: EditorList): SignList => ({
   ...list,
   signs: signs.map(
-    ({ product, priceInCents, style, banner, size, copies }) => ({
+    ({ product, priceInCents, style, banner, size, copies, profile }) => ({
       product,
       priceInCents,
       style,
       banner,
       size,
-      copies
+      copies,
+      profile
     })
   )
 })
@@ -70,6 +76,14 @@ const withKeys = (list: SignList): EditorList => ({
 
 const describeSignChanges = (count: number, changes: SignChanges) => {
   const signs = describeSignCount(count)
+  if (changes.profile !== undefined) {
+    const profile = changes.profile
+      ? `o perfil ${changes.profile.name}`
+      : 'as fontes padrão'
+    return count === 1
+      ? `1 placa passou para ${profile}.`
+      : `${signs} passaram para ${profile}.`
+  }
   if (changes.size !== undefined) {
     const size = getSignSize(changes.size).name
     return count === 1
@@ -96,15 +110,21 @@ type SignEditorProps = {
   // What the editor opened, sent with each save so it never undoes another one (#169)
   version: SaveVersion
   noEanImages: string[]
+  fonts: StoreFont[]
 }
 
 export const SignEditor = ({
   templates,
   initialList,
   version: initialVersion,
-  noEanImages
+  noEanImages,
+  fonts
 }: SignEditorProps) => {
   const id = useId()
+  const profiles = useSignProfiles()
+  const currentProfile = profiles.current
+    ? toSignProfile(profiles.current)
+    : null
   const [list, setList] = useState(() => withKeys(initialList))
   const [savedList, setSavedList] = useState(initialList)
   const [version, setVersion] = useState(initialVersion)
@@ -277,7 +297,7 @@ export const SignEditor = ({
       (sign) => sign.product.id === product.id && sign.priceInCents > 0
     )
     const sign = {
-      ...createSign(product, list.signs.at(-1)),
+      ...createSign(product, list.signs.at(-1), currentProfile),
       priceInCents: priced?.priceInCents ?? 0,
       key
     }
@@ -293,7 +313,12 @@ export const SignEditor = ({
       toast.info('A oferta salva não tem produtos nas artes.')
       return
     }
-    const { signs, skipped } = createOfferSigns(items, list.signs, look)
+    const { signs, skipped } = createOfferSigns(
+      items,
+      list.signs,
+      look,
+      currentProfile
+    )
     if (signs.length === 0) {
       toast.info('Todos os produtos da oferta já estão na lista.')
       return
@@ -365,14 +390,16 @@ export const SignEditor = ({
   return (
     <div className="flex flex-col gap-8">
       {conflictDialog}
+      <SignFontFaces fonts={fonts} />
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">Placas</h1>
           <p className="text-muted-foreground">
             Placas de preço para imprimir em folhas A4.
           </p>
-          {templates.length > 1 && template && (
-            <div className="-ml-2.5">
+          <div className="-ml-2.5 flex flex-wrap gap-1">
+            <ProfileMenu profiles={profiles} fonts={fonts} disabled={saving} />
+            {templates.length > 1 && template && (
               <TemplateMenu
                 templates={templates}
                 template={template}
@@ -381,8 +408,8 @@ export const SignEditor = ({
                   setList((current) => ({ ...current, templateId }))
                 }
               />
-            </div>
-          )}
+            )}
+          </div>
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className="flex flex-wrap gap-2">
@@ -517,6 +544,11 @@ export const SignEditor = ({
                 {checkedSigns.length > 0 && (
                   <SignBatchBar
                     signs={checkedSigns}
+                    profileOptions={listSignProfileOptions(
+                      profiles.profiles,
+                      list.signs,
+                      fonts
+                    )}
                     selectionId={checkedSigns.map(({ key }) => key).join(',')}
                     onChange={(changes) =>
                       changeSigns(
@@ -548,6 +580,7 @@ export const SignEditor = ({
               selectedKey={selected?.key}
               selection={previewSelection}
               colors={template.colors}
+              fonts={fonts}
               combineSizes={list.combineSizes}
               disabled={saving}
               onCombineSizesChange={(combineSizes) =>

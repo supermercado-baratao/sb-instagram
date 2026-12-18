@@ -1,5 +1,6 @@
 import { formatPrice } from '@/models/offer/offer'
 import type { SignText } from '@/models/product/product'
+import type { SignFaces } from '@/models/sign/profile'
 import {
   getSignDimensions,
   type SignBanner,
@@ -19,6 +20,7 @@ export type PriceSignProps = {
   banner: SignBanner
   size: SignSize
   colors: { primary: string; accent: string }
+  faces: SignFaces
 }
 
 type Section = {
@@ -99,7 +101,8 @@ export const PriceSign = ({
   style,
   banner,
   size,
-  colors
+  colors,
+  faces
 }: PriceSignProps) => {
   const { width, height } = getSignDimensions(size)
   const { padding } = size
@@ -153,7 +156,7 @@ export const PriceSign = ({
             <SignLine
               key={kind}
               text={promotion ? [name, brand].filter(Boolean).join(' ') : name}
-              font={promotion ? 'bold' : 'heavy'}
+              font={promotion ? faces.promotionText : faces.text}
               box={box}
               fill={promotion ? signColors.dark : colors.primary}
             />
@@ -164,7 +167,7 @@ export const PriceSign = ({
             <SignLine
               key={kind}
               text={brand}
-              font="heavy"
+              font={faces.text}
               box={box}
               fill={colors.accent}
             />
@@ -176,7 +179,7 @@ export const PriceSign = ({
               <rect {...box} fill={colors.accent} />
               <SignLine
                 text={banner}
-                font="heavy"
+                font={faces.text}
                 box={{
                   x: box.x + unit,
                   y: box.y + unit,
@@ -195,6 +198,7 @@ export const PriceSign = ({
           priceInCents={priceInCents}
           unit={text.unit ?? ''}
           box={priceBox}
+          font={faces.numbers}
         />
       )}
     </svg>

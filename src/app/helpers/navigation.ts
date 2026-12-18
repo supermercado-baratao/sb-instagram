@@ -5,6 +5,7 @@ export const SIGNS_PATH = '/placas'
 export const PRODUCTS_PATH = '/produtos'
 export const BRAND_SETTINGS_PATH = '/configuracoes'
 export const BACKUP_PATH = '/configuracoes/backup'
+export const FONTS_SETTINGS_PATH = '/configuracoes/fontes'
 export const STORE_SYSTEM_PATH = '/configuracoes/sistema-da-loja'
 
 const LEGACY_TAB_PATHS = new Map([

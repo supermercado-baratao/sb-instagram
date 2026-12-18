@@ -29,28 +29,32 @@ const product = (id: string): Product => ({
 })
 
 const sign = (id: string, changes: Partial<SignItem> = {}): SignItem => ({
-  ...createSign(product(id)),
+  ...createSign(product(id), undefined, null),
   priceInCents: 990,
   ...changes
 })
 
-test('createSign repeats the last sign’s look, with one copy and no price', () => {
+const ana = { name: 'Ana', textFontId: null, numberFontId: null }
+
+test('createSign repeats the last sign’s look, with one copy, no price and the adder’s profile', () => {
   const previous = sign('a', {
     style: 'promotion',
     banner: 'OFERTA',
     size: 'faixa',
-    copies: 4
+    copies: 4,
+    profile: { name: 'Bia', textFontId: null, numberFontId: null }
   })
 
-  expect(createSign(product('b'), previous)).toEqual({
+  expect(createSign(product('b'), previous, ana)).toEqual({
     product: product('b'),
     priceInCents: 0,
     style: 'promotion',
     banner: 'OFERTA',
     size: 'faixa',
-    copies: 1
+    copies: 1,
+    profile: ana
   })
-  expect(createSign(product('b'))).toMatchObject({
+  expect(createSign(product('b'), undefined, null)).toMatchObject({
     style: 'regular',
     size: 'paisagem-4'
   })
@@ -131,7 +135,8 @@ describe('createOfferSigns', () => {
     const { signs, skipped } = createOfferSigns(
       items,
       [sign('c', { style: 'regular', priceInCents: 250 })],
-      { size: 'faixa', banner: 'OFERTA' }
+      { size: 'faixa', banner: 'OFERTA' },
+      ana
     )
 
     expect(skipped).toBe(1)
@@ -142,7 +147,8 @@ describe('createOfferSigns', () => {
         style: 'promotion',
         banner: 'OFERTA',
         size: 'faixa',
-        copies: 1
+        copies: 1,
+        profile: ana
       },
       {
         product: product('b'),
@@ -150,7 +156,8 @@ describe('createOfferSigns', () => {
         style: 'promotion',
         banner: 'OFERTA',
         size: 'faixa',
-        copies: 1
+        copies: 1,
+        profile: ana
       }
     ])
   })

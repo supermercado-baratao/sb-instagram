@@ -32,7 +32,7 @@ O menu no topo segue a ordem do trabalho da semana:
 - **Avisos:** uma arte com os horários da loja em feriados e datas especiais.
 - **Produtos:** o cadastro dos produtos do mercado.
 - **Histórico:** as ofertas já geradas, com as artes, o PDF e os textos.
-- **Configurações**, no canto direito: a marca do mercado, o sistema da loja e o backup.
+- **Configurações**, no canto direito: a marca do mercado, as fontes das placas, o sistema da loja e o backup.
 
 ## 1. Primeira configuração
 
@@ -330,7 +330,7 @@ O campo diz de onde veio o preço. Um produto tem o mesmo preço em todas as pla
 
 Quando a oferta da semana muda, **Adicionar da oferta** (ao lado de **Lista de placas**) monta de uma vez as placas de promoção dos produtos que aparecem nas artes da oferta salva, com o preço da oferta. Escolha o **Tamanho** e a **Faixa** e clique em **Adicionar placas**. Cada produto entra uma vez só, mesmo que esteja em mais de uma arte; os que já estão na lista e os que ficaram **Fora da arte** não entram. Um produto ainda sem preço na oferta entra sem preço, para digitar.
 
-A lista fica separada por tamanho, na mesma ordem do PDF, e cada grupo diz quantas placas tem. Cada placa é uma linha, com o produto (descrição, código e unidade) e:
+A lista fica separada por tamanho, na mesma ordem do PDF, e cada grupo diz quantas placas tem. Cada placa é uma linha, com o produto (descrição, código e unidade), o [perfil](#perfis-e-fontes) de quem a fez e:
 
 - **Preço**.
 - **Estilo:** **Comum**, com a descrição na cor principal do modelo e a marca embaixo, na cor de destaque, ou **Promoção**, com a faixa na cor de destaque em cima e a descrição e a marca juntas numa linha.
@@ -339,11 +339,23 @@ A lista fica separada por tamanho, na mesma ordem do PDF, e cada grupo diz quant
 
 Os tamanhos são **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa de gôndola, 28 x 5 cm** (4 por folha), **Retrato, 1 por folha** e **Retrato, 2 por folha**. Uma placa nova repete o estilo e o tamanho da anterior. O texto da placa vem da aba **Placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): o lápis abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista.
 
-Para mudar várias placas de uma vez, marque a caixa de cada uma, ou a caixa no título da tabela para marcar o grupo todo. Aparece embaixo da lista, sempre à vista na tela, uma barra com **Estilo**, **Faixa**, **Tamanho** e **Cópias** (digite o número e clique em **Aplicar**), que mudam todas as placas marcadas; quando elas estão diferentes, o campo mostra **Vários**. **Remover** tira as placas marcadas da lista, depois de confirmar, e **Limpar seleção** desmarca todas. Para mudar o grupo inteiro sem marcar nada, use **Alterar o grupo**, ao lado do título do grupo. Uma placa que muda de tamanho vai para o grupo do tamanho novo.
+Para mudar várias placas de uma vez, marque a caixa de cada uma, ou a caixa no título da tabela para marcar o grupo todo. Aparece embaixo da lista, sempre à vista na tela, uma barra com **Estilo**, **Faixa**, **Tamanho**, **Perfil** e **Cópias** (digite o número e clique em **Aplicar**), que mudam todas as placas marcadas; quando elas estão diferentes, o campo mostra **Vários**. **Remover** tira as placas marcadas da lista, depois de confirmar, e **Limpar seleção** desmarca todas. Para mudar o grupo inteiro sem marcar nada, use **Alterar o grupo**, ao lado do título do grupo. Uma placa que muda de tamanho vai para o grupo do tamanho novo.
 
 ![Lista de placas com duas placas marcadas e a barra para mudar o estilo, a faixa, o tamanho e as cópias delas](./imagens/uso/placas-selecao.png)
 
 Com mais de um modelo de cores na [marca](#marca), o botão **Modelo**, abaixo do título da tela, escolhe as cores das placas.
+
+### Perfis e fontes
+
+Sem nada configurado, as placas saem com as fontes padrão do app. Para usar as fontes da loja (por exemplo, Arial Black ou Cooper Black), envie os arquivos em [Configurações → Fontes](#fontes) e crie um perfil.
+
+O perfil diz quem está fazendo as placas e com quais fontes. No botão **Perfil**, abaixo do título da tela, clique em **Novo perfil…**, escreva o seu nome e escolha a **Fonte do texto** (descrição, marca e faixa, na placa comum e na de promoção) e a **Fonte dos números** (preço e unidade). Cada fonte aparece na lista com o próprio desenho. Clique em **Salvar perfil**: ele passa a ser o perfil escolhido.
+
+![Janela Novo perfil com o nome, a fonte do texto e a fonte dos números](./imagens/uso/placas-perfil.png)
+
+Cada placa que entra na lista, bipada ou por **Adicionar da oferta**, leva uma cópia do perfil escolhido, com o nome e as fontes, e sai com essas fontes na prévia e no PDF, em qualquer computador. O nome do perfil aparece na linha da placa, então dá para saber quem fez cada uma. Para trocar o perfil de placas que já estão na lista, marque-as e escolha outro em **Perfil**, na barra de baixo; **Sem perfil** volta às fontes padrão.
+
+O perfil fica guardado só neste navegador: cada pessoa cria o seu no computador que usa, e ele não entra no backup (as placas, sim, com a cópia do perfil). No mesmo botão **Perfil** dá para trocar de perfil, editar ou excluir o escolhido. Editar ou excluir um perfil não muda as placas que já estão na lista. Uma placa com uma fonte que foi excluída sai com a fonte padrão.
 
 A **Prévia** mostra uma folha por vez, com **Folha 2 de 5** em cima, as setas para passar de folha e, embaixo, as miniaturas de todas as folhas, para ir direto a uma delas. Ao clicar numa placa da lista, a prévia vai para a folha dela e contorna a placa em azul.
 
@@ -363,6 +375,14 @@ Em **Configurações** → **Marca**, você muda o nome, o slogan, o Instagram, 
 
 ![Aba Marca nas configurações](./imagens/uso/configuracoes-marca.png)
 
+### Fontes
+
+Em **Configurações** → **Fontes**, **Escolher arquivo de fonte** envia uma fonte (arquivo TTF, OTF, WOFF ou WOFF2, de até 10 MB) para usar nas [placas](#perfis-e-fontes). O app lê o nome e as medidas de cada letra, para encaixar o texto na placa, e mostra cada fonte com um exemplo. Uma fonte precisa ter todas as letras maiúsculas e os números.
+
+![Aba Fontes com duas fontes enviadas, cada uma com um exemplo](./imagens/uso/configuracoes-fontes.png)
+
+Envie só fontes que a loja tem licença para usar, como as que vêm com o Windows ou foram compradas. Elas ficam guardadas no app, entram no backup e nunca são enviadas para fora dele. A lixeira exclui uma fonte; as placas e os perfis que a usavam passam a sair com a fonte padrão.
+
 ### Sistema da loja
 
 Se o sistema de gestão da loja tem uma API de produtos, o app pode buscar nela o preço do dia de cada produto da oferta. Em **Configurações** → **Sistema da loja**, preencha o **Endereço da API** (por exemplo, `http://192.168.0.10:3333`) e a **Chave da API**, se ela pedir uma. **Testar conexão** diz se o sistema respondeu; depois, clique em **Salvar**.
@@ -375,7 +395,7 @@ A chave salva não aparece mais na tela; deixe o campo em branco para mantê-la.
 
 ### Backup
 
-Em **Configurações** → **Backup**, **Baixar backup** baixa num único `.zip` tudo o que o mercado cadastrou: produtos e fotos, oferta, marca e logo, locução e histórico. Guarde uma cópia fora do computador do app.
+Em **Configurações** → **Backup**, **Baixar backup** baixa num único `.zip` tudo o que o mercado cadastrou: produtos e fotos, oferta, marca e logo, placas e fontes, locução e histórico. Guarde uma cópia fora do computador do app.
 
 **Restaurar backup** substitui todos os dados do app pelos de um backup. Antes de aplicar, o app mostra o que muda:
 

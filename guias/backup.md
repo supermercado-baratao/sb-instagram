@@ -1,6 +1,6 @@
 # Backup e restauração
 
-Tudo o que o mercado cadastra no app fica no volume de dados do Docker: o banco (produtos, ofertas, marca, modelos e a locução), as fotos dos produtos, o logo e as ofertas geradas (imagens e PDFs). O backup é uma cópia de tudo isso num único arquivo.
+Tudo o que o mercado cadastra no app fica no volume de dados do Docker: o banco (produtos, ofertas, marca, modelos, placas e a locução), as fotos dos produtos, o logo, as fontes enviadas para as placas e as ofertas geradas (imagens e PDFs). Os perfis das placas ficam no navegador de cada pessoa e não entram no backup; as placas, sim, com o perfil de quem as fez. O backup é uma cópia de tudo isso num único arquivo.
 
 Faça um backup antes de cada [atualização](./atualizacao.md) e, de tempos em tempos, guarde uma cópia fora do computador do app (num pendrive, num HD externo ou na nuvem). Se esse computador quebrar, é essa cópia que salva os dados do mercado.
 
@@ -18,7 +18,7 @@ O app continua funcionando enquanto o backup é baixado. Com um histórico grand
 A restauração **apaga todos os dados atuais do app** e coloca no lugar os do backup. Tudo o que foi salvo depois do backup se perde.
 
 1. Em **Configurações** → **Backup**, em **Restaurar backup**, escolha o arquivo `.zip` do backup.
-2. Clique em **Restaurar backup**. O app lê o arquivo e mostra o que muda: a marca e quantos produtos, artes da oferta, ofertas no histórico e termos do dicionário existem agora e no backup.
+2. Clique em **Restaurar backup**. O app lê o arquivo e mostra o que muda: a marca, o aviso e quantos produtos, artes da oferta, ofertas no histórico, termos do dicionário, placas e fontes existem agora e no backup.
 3. Confira e clique em **Restaurar backup** de novo para confirmar, ou em **Cancelar** para deixar tudo como está.
 
 Um backup feito numa versão mais antiga do app é atualizado na restauração. Um backup feito numa versão mais nova é recusado: [atualize o app](./atualizacao.md) antes de restaurá-lo.

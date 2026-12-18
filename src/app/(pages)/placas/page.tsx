@@ -5,6 +5,7 @@ import { AppLayout } from '@/app/components/layouts/app'
 import { requireBrandSettings } from '@/entry/brand'
 import { database } from '@/infra/database/client'
 import { catalogModel } from '@/models/catalog/model'
+import { fontModel } from '@/models/font/model'
 import { signModel } from '@/models/sign/model'
 
 import { SignEditor } from './_components/sign-editor'
@@ -29,6 +30,7 @@ const SignsPage = async () => {
             }
           }
           noEanImages={await catalogModel.listNoEanImages()}
+          fonts={fontModel.list(database)}
         />
       </main>
     </AppLayout>

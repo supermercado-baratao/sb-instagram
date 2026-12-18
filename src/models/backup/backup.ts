@@ -1,4 +1,5 @@
 import { LOGO_FILE_NAME } from '@/constants/brand'
+import { FONTS_DIRECTORY_NAME } from '@/constants/font'
 
 export const BACKUP_FORMAT = 'sb-instagram-backup'
 
@@ -12,7 +13,12 @@ const BACKUP_FILES_PREFIX = 'files/'
 
 // The entries of the data directory a backup carries, besides the database. A known list, so a
 // restore never deletes something else a store keeps in the volume
-export const BACKUP_DATA_ENTRIES = ['photos', 'generations', LOGO_FILE_NAME]
+export const BACKUP_DATA_ENTRIES = [
+  'photos',
+  'generations',
+  FONTS_DIRECTORY_NAME,
+  LOGO_FILE_NAME
+]
 
 export type BackupManifest = {
   format: typeof BACKUP_FORMAT
@@ -28,6 +34,7 @@ export type BackupSummary = {
   generationCount: number
   pronunciationCount: number
   signCount: number
+  fontCount: number
   noticeTitle: unknown
 }
 
@@ -99,7 +106,8 @@ export const getBackupChanges = (
         ['Produtos na oferta', 'offerProductCount'],
         ['Ofertas no histórico', 'generationCount'],
         ['Termos do dicionário', 'pronunciationCount'],
-        ['Placas', 'signCount']
+        ['Placas', 'signCount'],
+        ['Fontes', 'fontCount']
       ] as const
     ).map(([label, key]): [string, string, string] => [
       label,

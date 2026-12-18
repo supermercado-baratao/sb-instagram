@@ -1,6 +1,7 @@
 import type { OfferItem, OfferPage } from '@/models/offer/offer'
 import type { Product } from '@/models/product/product'
 
+import { getSignProfileKey, type SignProfile } from './profile'
 import {
   type SignBanner,
   type SignSizeId,
@@ -20,6 +21,8 @@ export type SignItem = {
   banner: SignBanner
   size: SignSizeId
   copies: number
+  // A copy of the profile of who added it, null for none or a sign saved before #172
+  profile: SignProfile | null
 }
 
 export type SignList = {
@@ -45,17 +48,20 @@ export const DEFAULT_SIGN = {
   size: 'paisagem-4'
 } as const satisfies Partial<SignItem>
 
-// A new sign repeats the last one's look, since a store usually prints a batch of the same kind
+// A new sign repeats the last one's look, since a store usually prints a batch of the same kind,
+// and takes the profile of who adds it
 export const createSign = (
   product: Product,
-  previous?: SignItem
+  previous: SignItem | undefined,
+  profile: SignProfile | null
 ): SignItem => ({
   product,
   priceInCents: 0,
   style: previous?.style ?? DEFAULT_SIGN.style,
   banner: previous?.banner ?? DEFAULT_SIGN.banner,
   size: previous?.size ?? DEFAULT_SIGN.size,
-  copies: 1
+  copies: 1,
+  profile
 })
 
 // The products the posters show (#117 leaves out the ones past the layout, like the generation's
@@ -76,7 +82,8 @@ export type OfferSignLook = Pick<SignItem, 'size' | 'banner'>
 export const createOfferSigns = (
   items: OfferItem[],
   signs: SignItem[],
-  { size, banner }: OfferSignLook
+  { size, banner }: OfferSignLook,
+  profile: SignProfile | null
 ) => {
   const listed = new Set(signs.map(({ product }) => product.id))
   const added = items
@@ -87,7 +94,8 @@ export const createOfferSigns = (
       style: 'promotion',
       banner,
       size,
-      copies: 1
+      copies: 1,
+      profile
     }))
   return { signs: added, skipped: items.length - added.length }
 }
@@ -129,7 +137,7 @@ export const groupSignsBySize = <T extends SignItem>(
     .filter((group) => group.signs.length > 0)
 
 export type SignChanges = Partial<
-  Pick<SignItem, 'style' | 'banner' | 'size' | 'copies'>
+  Pick<SignItem, 'style' | 'banner' | 'size' | 'copies' | 'profile'>
 >
 
 // A banner also goes to a regular sign, which keeps it for when it turns into a promotion
@@ -143,10 +151,16 @@ export const describeSignCount = (count: number) =>
   count === 1 ? '1 placa' : `${count} placas`
 
 // The value every sign shares, or null when they differ
-export const getCommonValue = <K extends keyof SignChanges>(
+export const getCommonValue = <K extends Exclude<keyof SignChanges, 'profile'>>(
   signs: SignItem[],
   key: K
 ) => {
   const values = new Set(signs.map((sign) => sign[key]))
   return values.size === 1 ? (values.values().next().value ?? null) : null
+}
+
+// The profile every sign shares, compared by what they keep, or undefined when they differ
+export const getCommonProfile = (signs: SignItem[]) => {
+  const keys = new Set(signs.map(({ profile }) => getSignProfileKey(profile)))
+  return keys.size === 1 ? (signs[0]?.profile ?? null) : undefined
 }

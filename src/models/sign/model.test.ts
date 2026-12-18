@@ -8,7 +8,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { migrationsFolder } from '@/infra/database/file'
 import { relations } from '@/infra/database/relations'
-import { productCodes, products } from '@/infra/database/schema'
+import { priceSigns, productCodes, products } from '@/infra/database/schema'
 import { SaveConflictError } from '@/infra/errors'
 import { offerModel } from '@/models/offer/model'
 import { createOfferContent } from '@/models/offer/offer'
@@ -38,7 +38,8 @@ const sign = (productId: string): StoredSign => ({
   style: 'regular',
   banner: 'PROMOÇÃO',
   size: 'paisagem-4',
-  copies: 1
+  copies: 1,
+  profile: null
 })
 
 const placeInOffer = (
@@ -109,6 +110,28 @@ describe('findCurrent', () => {
       ['Arroz', 1],
       ['Arroz', 3]
     ])
+  })
+
+  test('reads a sign saved before profiles (#172) with none', () => {
+    const { database, addProduct } = setup()
+    const before = {
+      productId: addProduct('Arroz', '1'),
+      priceInCents: 990,
+      style: 'regular',
+      banner: 'PROMOÇÃO',
+      size: 'paisagem-4',
+      copies: 1
+    }
+    database
+      .insert(priceSigns)
+      .values({
+        id: 1,
+        content: { templateId: 'principal', signs: [before] },
+        updatedAt: new Date()
+      })
+      .run()
+
+    expect(signModel.findCurrent(database)?.signs[0]?.profile).toBeNull()
   })
 })
 
