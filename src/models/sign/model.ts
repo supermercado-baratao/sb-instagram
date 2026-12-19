@@ -31,7 +31,6 @@ const findCurrent = (database: Database): SignList | undefined => {
       .map((product) => [product.id, product])
   )
   return {
-    templateId: stored.templateId,
     combineSizes: stored.combineSizes,
     signs: stored.signs.flatMap(({ productId, ...sign }) => {
       const product = products.get(productId)

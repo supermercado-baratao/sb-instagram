@@ -9,6 +9,26 @@ export const signBanners = ['PROMOÇÃO', 'OFERTA'] as const
 
 export type SignBanner = (typeof signBanners)[number]
 
+// The style and, for a promotion, what its banner says, which a store picks as one choice (#180)
+export const signKinds = [
+  { id: 'regular', name: 'Comum' },
+  { id: 'PROMOÇÃO', name: 'Promoção' },
+  { id: 'OFERTA', name: 'Oferta' }
+] as const satisfies readonly { id: 'regular' | SignBanner; name: string }[]
+
+export type SignKind = (typeof signKinds)[number]['id']
+
+type SignLook = { style: SignStyle; banner: SignBanner }
+
+export const getSignKind = ({ style, banner }: SignLook): SignKind =>
+  style === 'regular' ? 'regular' : banner
+
+// A regular sign keeps its banner, for when it turns into a promotion
+export const getSignKindChanges = (kind: SignKind): Partial<SignLook> =>
+  kind === 'regular'
+    ? { style: 'regular' }
+    : { style: 'promotion', banner: kind }
+
 export type SheetOrientation = 'landscape' | 'portrait'
 
 // A4, in mm

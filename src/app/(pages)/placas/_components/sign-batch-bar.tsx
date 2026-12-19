@@ -17,9 +17,12 @@ import {
 import { Button } from '@/app/components/ui/shadcn/button'
 import { Field, FieldLabel } from '@/app/components/ui/shadcn/field'
 import { Input } from '@/app/components/ui/shadcn/input'
+import type { PosterTemplate } from '@/models/poster/poster'
 import { getSignProfileKey, type SignProfile } from '@/models/sign/profile'
+import { getSignKindChanges } from '@/models/sign/sign'
 import {
   describeSignCount,
+  getCommonKind,
   getCommonProfile,
   getCommonValue,
   SIGN_MAX_COPIES,
@@ -28,12 +31,8 @@ import {
 } from '@/models/sign/sign-list'
 
 import { parseCopies } from './copies-field'
-import {
-  bannerOptions,
-  SignSelect,
-  sizeOptions,
-  styleOptions
-} from './sign-select'
+import { SignTemplateSelect } from './sign-look-fields'
+import { kindOptions, SignSelect, sizeOptions } from './sign-select'
 
 const MIXED = 'Vários'
 
@@ -86,6 +85,7 @@ const toProfileValue = (profile: SignProfile | null) =>
 
 type SignBatchBarProps = {
   signs: SignItem[]
+  templates: PosterTemplate[]
   // This browser's profiles and the list's, each once
   profileOptions: { profile: SignProfile; label: string }[]
   // Changes with the selection, so the copies field starts again from what it shares
@@ -97,6 +97,7 @@ type SignBatchBarProps = {
 
 export const SignBatchBar = ({
   signs,
+  templates,
   profileOptions,
   selectionId,
   onChange,
@@ -133,18 +134,10 @@ export const SignBatchBar = ({
       </div>
       <SignSelect
         label="Estilo"
-        value={getCommonValue(signs, 'style')}
+        value={getCommonKind(signs)}
         placeholder={MIXED}
-        options={styleOptions}
-        onChange={(style) => onChange({ style })}
-        className="w-32"
-      />
-      <SignSelect
-        label="Faixa"
-        value={getCommonValue(signs, 'banner')}
-        placeholder={MIXED}
-        options={bannerOptions}
-        onChange={(banner) => onChange({ banner })}
+        options={kindOptions}
+        onChange={(kind) => onChange(getSignKindChanges(kind))}
         className="w-32"
       />
       <SignSelect
@@ -154,6 +147,13 @@ export const SignBatchBar = ({
         options={sizeOptions}
         onChange={(size) => onChange({ size })}
         className="w-56"
+      />
+      <SignTemplateSelect
+        templates={templates}
+        value={getCommonValue(signs, 'templateId')}
+        placeholder={MIXED}
+        onChange={(templateId) => onChange({ templateId })}
+        className="w-36"
       />
       <SignSelect
         label="Perfil"

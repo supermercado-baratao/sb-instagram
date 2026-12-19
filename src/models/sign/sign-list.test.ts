@@ -7,12 +7,15 @@ import type { Product } from '@/models/product/product'
 import {
   applySignChanges,
   createOfferSigns,
-  createSign,
+  createSigns,
   findSignWithoutPrice,
+  getCommonKind,
   getCommonValue,
+  getInitialLook,
   getOfferSignItems,
   groupSignsBySize,
   isSameSignList,
+  type NewSignLook,
   type SignItem
 } from './sign-list'
 
@@ -29,34 +32,47 @@ const product = (id: string): Product => ({
 })
 
 const sign = (id: string, changes: Partial<SignItem> = {}): SignItem => ({
-  ...createSign(product(id), undefined, null),
+  ...createSigns(product(id), getInitialLook(undefined, 'principal'), null)[0],
   priceInCents: 990,
   ...changes
 })
 
 const ana = { name: 'Ana', textFontId: null, numberFontId: null }
 
-test('createSign repeats the last sign’s look, with one copy, no price and the adder’s profile', () => {
-  const previous = sign('a', {
-    style: 'promotion',
-    banner: 'OFERTA',
-    size: 'faixa',
-    copies: 4,
-    profile: { name: 'Bia', textFontId: null, numberFontId: null }
-  })
+const look: NewSignLook = {
+  style: 'promotion',
+  banner: 'OFERTA',
+  sizes: ['paisagem-4', 'faixa'],
+  templateId: 'acougue'
+}
 
-  expect(createSign(product('b'), previous, ana)).toEqual({
+test('createSigns makes one sign per size, with one copy, no price and the adder’s profile', () => {
+  const base = {
     product: product('b'),
     priceInCents: 0,
     style: 'promotion',
     banner: 'OFERTA',
-    size: 'faixa',
+    templateId: 'acougue',
     copies: 1,
     profile: ana
-  })
-  expect(createSign(product('b'), undefined, null)).toMatchObject({
+  }
+
+  expect(createSigns(product('b'), look, ana)).toEqual([
+    { ...base, size: 'paisagem-4' },
+    { ...base, size: 'faixa' }
+  ])
+})
+
+test('getInitialLook repeats the last sign’s look, or the defaults in the given template', () => {
+  expect(getInitialLook(sign('a', { size: 'faixa' }), 'acougue')).toEqual({
     style: 'regular',
-    size: 'paisagem-4'
+    banner: 'PROMOÇÃO',
+    sizes: ['faixa'],
+    templateId: 'principal'
+  })
+  expect(getInitialLook(undefined, 'acougue')).toMatchObject({
+    sizes: ['paisagem-4'],
+    templateId: 'acougue'
   })
 })
 
@@ -69,7 +85,6 @@ test('findSignWithoutPrice finds the first sign with no price', () => {
 
 test('isSameSignList compares the products by id only', () => {
   const list = {
-    templateId: 'principal',
     combineSizes: true,
     signs: [sign('a')]
   }
@@ -123,42 +138,33 @@ describe('getOfferSignItems', () => {
 })
 
 describe('createOfferSigns', () => {
-  test('adds a promotion sign per product not yet listed, keeping a missing price at 0', () => {
+  test('adds a promotion sign per product and size not yet listed, keeping a missing price at 0', () => {
     const items = getOfferSignItems([
       page(4, [
         ['a', 990],
-        ['b', 0],
-        ['c', 300]
+        ['b', 0]
       ])
     ])
 
     const { signs, skipped } = createOfferSigns(
       items,
-      [sign('c', { style: 'regular', priceInCents: 250 })],
-      { size: 'faixa', banner: 'OFERTA' },
+      [sign('a', { size: 'faixa', priceInCents: 250 })],
+      look,
       ana
     )
 
     expect(skipped).toBe(1)
-    expect(signs).toEqual([
-      {
-        product: product('a'),
-        priceInCents: 990,
-        style: 'promotion',
-        banner: 'OFERTA',
-        size: 'faixa',
-        copies: 1,
-        profile: ana
-      },
-      {
-        product: product('b'),
-        priceInCents: 0,
-        style: 'promotion',
-        banner: 'OFERTA',
-        size: 'faixa',
-        copies: 1,
-        profile: ana
-      }
+    expect(
+      signs.map(({ product, size, style, priceInCents }) => [
+        product.id,
+        size,
+        style,
+        priceInCents
+      ])
+    ).toEqual([
+      ['a', 'paisagem-4', 'promotion', 990],
+      ['b', 'paisagem-4', 'promotion', 0],
+      ['b', 'faixa', 'promotion', 0]
     ])
   })
 })
@@ -234,4 +240,11 @@ describe('getCommonValue', () => {
     expect(getCommonValue(signs, 'style')).toBe('promotion')
     expect(getCommonValue(signs, 'copies')).toBeNull()
   })
+})
+
+test('getCommonKind ignores the banner a regular sign keeps', () => {
+  const regular = sign('a', { banner: 'OFERTA' })
+
+  expect(getCommonKind([regular, sign('b')])).toBe('regular')
+  expect(getCommonKind([regular, sign('b', { style: 'promotion' })])).toBeNull()
 })
