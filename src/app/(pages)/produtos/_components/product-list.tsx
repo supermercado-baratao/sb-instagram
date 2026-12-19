@@ -3,10 +3,11 @@ import { Badge } from '@/app/components/ui/shadcn/badge'
 import { Checkbox } from '@/app/components/ui/shadcn/checkbox'
 import { getCatalogPhotoUrl, getPhotoUrl } from '@/app/helpers/product-photo'
 import type { CatalogStatus as Status } from '@/models/catalog-export/catalog-export'
-import type {
-  CatalogMatch,
-  Product,
-  ProductListItem
+import {
+  type CatalogMatch,
+  getProductName,
+  type Product,
+  type ProductListItem
 } from '@/models/product/product'
 
 import { CatalogStatus } from './catalog-status'
@@ -59,7 +60,7 @@ export const ProductList = ({
               // Its invisible hit area would cover the edge of the button that opens the product
               className="mr-2"
               // Not every product is unique by description, so the codes tell them apart
-              aria-label={`Selecionar ${product.description} (${product.codes.join(', ')})`}
+              aria-label={`Selecionar ${getProductName(product)} (${product.codes.join(', ')})`}
             />
           ) : (
             // Only the store's products can be merged, but the rows stay aligned
@@ -78,7 +79,7 @@ export const ProductList = ({
             <ProductThumbnail src={photo} loading="lazy" />
             <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
               <span className="font-medium wrap-break-word">
-                {product.description}
+                {getProductName(product)}
               </span>
               {product.unit && (
                 <span className="text-sm text-muted-foreground">

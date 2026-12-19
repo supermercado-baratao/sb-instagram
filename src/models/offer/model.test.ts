@@ -27,7 +27,7 @@ const product: Product = {
   unit: '395 g',
   voiceText: null,
   signName: null,
-  signBrand: null,
+  brand: null,
   signUnit: null,
   photo: null
 }

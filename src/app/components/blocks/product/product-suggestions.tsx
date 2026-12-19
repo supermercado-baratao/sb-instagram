@@ -5,7 +5,7 @@ import {
   AutocompleteStatus
 } from '@/app/components/ui/custom/autocomplete'
 import { getPhotoUrl } from '@/app/helpers/product-photo'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 
 import { ProductThumbnail } from './product-thumbnail'
 
@@ -23,7 +23,7 @@ const ProductSuggestion = ({ product }: { product: Product }) => {
       />
       <span className="flex min-w-0 flex-col">
         <span className="font-medium wrap-break-word">
-          {product.description}
+          {getProductName(product)}
         </span>
         <span className="text-xs text-muted-foreground">
           {product.unit && `${product.unit} · `}

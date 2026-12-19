@@ -26,19 +26,21 @@ São os produtos com código de barras, que é o mesmo em qualquer mercado. Cada
 
 O EAN é o número impresso embaixo do código de barras, só com os dígitos. São aceitos códigos de 8 dígitos (EAN-8), 13 dígitos (EAN-13) e 12 dígitos (UPC-A, comum em importados). O último dígito é o verificador, então um número digitado errado é recusado pela validação.
 
-O JSON tem exatamente dois campos, os dois texto e nenhum vazio:
+O JSON tem a descrição e a unidade, obrigatórias, e a marca, quando o produto tem uma, todas em texto e nenhuma vazia:
 
 ```json
 {
-  "description": "Leite Integral Marca",
+  "description": "Leite Integral",
+  "brand": "Marca",
   "unit": "1 L"
 }
 ```
 
-| Campo         | O que é                                                            | Exemplos                                         |
-| ------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
-| `description` | Nome do produto com a marca, como aparece no pôster, sem a unidade | `Leite Integral Nestlé`, `Arroz Tipo 1 Tio João` |
-| `unit`        | Quantidade e unidade da embalagem                                  | `1 L`, `5 kg`, `500 g`, `12 un`                  |
+| Campo         | O que é                                    | Exemplos                         |
+| ------------- | ------------------------------------------ | -------------------------------- |
+| `description` | Nome do produto, sem a marca nem a unidade | `Leite Integral`, `Arroz Tipo 1` |
+| `brand`       | Marca do produto, opcional                 | `Nestlé`, `Tio João`             |
+| `unit`        | Quantidade e unidade da embalagem          | `1 L`, `5 kg`, `500 g`, `12 un`  |
 
 Os dois arquivos andam juntos: uma foto sem JSON (ou um JSON sem foto) é recusada.
 
@@ -48,7 +50,8 @@ Quando uma foto mostra variações vendidas com códigos de barras diferentes (a
 
 ```json
 {
-  "description": "Sabonete Marca",
+  "description": "Sabonete",
+  "brand": "Marca",
   "unit": "85 g",
   "codes": ["7891000100110", "7891000100127"]
 }

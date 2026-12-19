@@ -25,7 +25,7 @@ const product = (id: string): Product => ({
   unit: null,
   voiceText: null,
   signName: null,
-  signBrand: null,
+  brand: null,
   signUnit: null,
   photo: null,
   codes: [id]
@@ -90,9 +90,7 @@ test('isSameSignList compares the products by id only', () => {
   }
   const fixed = {
     ...list,
-    signs: [
-      { ...list.signs[0], product: { ...product('a'), signBrand: 'Tio' } }
-    ]
+    signs: [{ ...list.signs[0], product: { ...product('a'), brand: 'Tio' } }]
   }
 
   expect(isSameSignList(list, fixed)).toBe(true)

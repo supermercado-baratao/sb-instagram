@@ -33,6 +33,7 @@ import {
   getInvalidCodeMessage,
   getPhotoFileName,
   getProductChanges,
+  getProductName,
   isSameCodeSet,
   isValidCode,
   normalizeCode,
@@ -40,7 +41,6 @@ import {
   type Product,
   PRODUCT_SUGGESTION_LIMIT,
   type ProductChange,
-  type ProductDetails,
   type ProductListFilter,
   type ProductListItem,
   type ProductPage
@@ -68,8 +68,8 @@ type ProductDirectories = {
   noEan?: string
 }
 
-const getDuplicateMessage = ({ description }: Product) =>
-  `Já existe um produto com estes mesmos códigos: ${description}.`
+const getDuplicateMessage = (product: Product) =>
+  `Já existe um produto com estes mesmos códigos: ${getProductName(product)}.`
 
 const findById = (
   database: Database | Transaction,
@@ -109,6 +109,7 @@ const toCatalogMatch = ({ ean, product }: CatalogEntry): CatalogMatch => ({
   ean,
   codes: getCatalogProductCodes(ean, product),
   description: product.description,
+  brand: product.brand ?? null,
   unit: product.unit
 })
 
@@ -165,14 +166,14 @@ export type PhotoSource =
   | { kind: 'no-ean'; name: string }
   | { kind: 'ean'; ean: string }
 
-export type ProductInput = ProductDetails & {
+export type ProductInput = Pick<Product, 'description' | 'unit'> & {
   // Left out for a new product
   id?: string
   codes: string[]
   // Left out, the current texts stay
+  brand?: string | null
   voiceText?: string | null
   signName?: string | null
-  signBrand?: string | null
   signUnit?: string | null
   // Left out, the current photo stays, renamed if the codes change its file name
   photo?: PhotoSource
@@ -268,10 +269,10 @@ const save = async (
     id,
     codes,
     description: input.description,
+    brand: keepWhenLeftOut(input.brand, current?.brand),
     unit: input.unit,
     voiceText: keepWhenLeftOut(input.voiceText, current?.voiceText),
     signName: keepWhenLeftOut(input.signName, current?.signName),
-    signBrand: keepWhenLeftOut(input.signBrand, current?.signBrand),
     signUnit: keepWhenLeftOut(input.signUnit, current?.signUnit),
     photo
   }
@@ -315,10 +316,10 @@ const saveForm = async (
     : form.catalogImage
   const details = {
     description: form.description,
+    brand: form.brand,
     unit: form.unit,
     voiceText: form.voiceText,
     signName: form.signName,
-    signBrand: form.signBrand,
     signUnit: form.signUnit
   }
 
@@ -550,7 +551,7 @@ const loadMerge = (database: Database | Transaction, input: MergeInput) => {
   const duplicate = findWithCodes(database, codes)
   if (duplicate && !ids.includes(duplicate.id)) {
     throw new AppError(
-      `Os produtos juntos teriam os mesmos códigos de “${duplicate.description}”. Mescle-o junto ou escolha outros produtos.`
+      `Os produtos juntos teriam os mesmos códigos de “${getProductName(duplicate)}”. Mescle-o junto ou escolha outros produtos.`
     )
   }
 

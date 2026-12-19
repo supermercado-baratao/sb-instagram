@@ -11,7 +11,7 @@ import {
   type StoreSystemFailure
 } from '@/infra/store-system-client'
 import { productModel } from '@/models/product/model'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 import { storeSystemRepo } from '@/repositories/store-system-repo'
 
 import {
@@ -225,7 +225,10 @@ const checkOffer = async (
     answer = await postStoreSystemOfferCheck(
       connection,
       entries.map(({ product, priceInCents }) => ({
-        description: product.description.slice(0, CHECK_DESCRIPTION_MAX_LENGTH),
+        description: getProductName(product).slice(
+          0,
+          CHECK_DESCRIPTION_MAX_LENGTH
+        ),
         codes: product.codes,
         priceInCents
       }))

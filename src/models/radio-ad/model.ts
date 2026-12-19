@@ -137,6 +137,7 @@ const suggestVoiceText = (
   suggest(
     {
       description: readText(details.description),
+      brand: readText(details.brand) || null,
       unit: readText(details.unit) || null
     },
     listPronunciations(database)

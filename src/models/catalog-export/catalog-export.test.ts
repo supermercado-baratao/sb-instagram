@@ -21,7 +21,7 @@ const eanProduct: Product = {
   unit: '395 g',
   voiceText: null,
   signName: null,
-  signBrand: null,
+  brand: null,
   signUnit: null,
   photo: `${EAN}.png`
 }
@@ -33,7 +33,7 @@ const internalProduct: Product = {
   unit: null,
   voiceText: null,
   signName: null,
-  signBrand: null,
+  brand: null,
   signUnit: null,
   photo: '2001.png'
 }
@@ -176,6 +176,17 @@ describe('checkCatalogExport', () => {
 })
 
 describe('formatCatalogProduct', () => {
+  test('writes the brand after the description', () => {
+    expect(
+      formatCatalogProduct(
+        { ...eanProduct, description: 'Leite Condensado', brand: ' Moça ' },
+        []
+      )
+    ).toBe(
+      '{\n  "description": "Leite Condensado",\n  "brand": "Moça",\n  "unit": "395 g"\n}\n'
+    )
+  })
+
   test('writes only the catalog fields, trimmed', () => {
     expect(
       JSON.parse(
@@ -204,13 +215,13 @@ describe('formatCatalogExportReport', () => {
       formatCatalogExportReport([
         {
           codes: [OTHER_EAN],
-          description: 'Café',
+          name: 'Café',
           kind: 'in-catalog',
           reason: `O EAN ${OTHER_EAN} já está no catálogo`
         },
         {
           codes: [EAN, '2001'],
-          description: 'Leite Condensado',
+          name: 'Leite Condensado',
           kind: 'pending',
           reason: 'Falta a unidade'
         }
@@ -234,7 +245,7 @@ describe('formatCatalogExportReport', () => {
       formatCatalogExportReport([
         {
           codes: ['2001'],
-          description: 'Pão Francês',
+          name: 'Pão Francês',
           kind: 'in-catalog',
           reason: 'O catálogo já tem a imagem pao-frances.png'
         }

@@ -31,7 +31,6 @@ const slotSchema = z
     product: productSchema.extend({
       voiceText: z.string().nullable().default(null),
       signName: z.string().nullable().default(null),
-      signBrand: z.string().nullable().default(null),
       signUnit: z.string().nullable().default(null)
     }),
     priceInCents: priceSchema

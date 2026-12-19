@@ -16,7 +16,7 @@ const product: Product = {
   unit: '1L',
   voiceText: null,
   signName: null,
-  signBrand: null,
+  brand: null,
   signUnit: null,
   photo: '7891000100103.png'
 }

@@ -24,6 +24,7 @@ import {
   ToggleGroupItem
 } from '@/app/components/ui/shadcn/toggle-group'
 import type { CatalogStatus } from '@/models/catalog-export/catalog-export'
+import { getProductName } from '@/models/product/product'
 import {
   getCodeType,
   isValidCode,
@@ -227,8 +228,8 @@ export const ProductEditor = ({
     if (savedToast.current !== undefined) toast.dismiss(savedToast.current)
     savedToast.current = toast.success(
       outcome === 'unchanged'
-        ? `${product.description} já estava cadastrado, e nenhum dado mudou.`
-        : `${product.description} salvo. Bipe o próximo código.`
+        ? `${getProductName(product)} já estava cadastrado, e nenhum dado mudou.`
+        : `${getProductName(product)} salvo. Bipe o próximo código.`
     )
   }
 
@@ -365,13 +366,13 @@ export const ProductEditor = ({
         {deleted && (
           <p className="flex items-center gap-2 text-sm">
             <CircleCheck className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            {deleted.description} excluído.
+            {getProductName(deleted)} excluído.
           </p>
         )}
         {merged && (
           <p className="flex items-center gap-2 text-sm">
             <CircleCheck className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            Produtos mesclados em {merged.description}.
+            Produtos mesclados em {getProductName(merged)}.
           </p>
         )}
       </div>

@@ -70,7 +70,7 @@ import {
   type PosterFormat,
   type PosterTemplate
 } from '@/models/poster/poster'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 import type { SaveVersion } from '@/models/save-version/save-version'
 import {
   describeOfferCheck,
@@ -318,7 +318,7 @@ export const OfferEditor = ({
         : { ...saved, pages: replaceProduct(saved.pages, product) }
     )
     setPhotoVersion(Date.now())
-    toast.success(`${product.description} atualizado.`)
+    toast.success(`${getProductName(product)} atualizado.`)
   }
 
   const addNewPage = () => {
@@ -339,7 +339,7 @@ export const OfferEditor = ({
     const from = { page: selectedIndex, position }
     const copied = selectedPage.slots[position]
     if (!copied) return
-    const { description } = copied.product
+    const description = getProductName(copied.product)
 
     if (target.kind === 'new-page') {
       update({
@@ -366,7 +366,7 @@ export const OfferEditor = ({
     const from = { page: selectedIndex, position }
     const moved = selectedPage.slots[position]
     if (!moved) return
-    const { description } = moved.product
+    const description = getProductName(moved.product)
 
     if (target.kind === 'new-page') {
       update({
@@ -399,7 +399,7 @@ export const OfferEditor = ({
       getPageConflict(withoutOther, other.product) === 'shared-code'
     const warnedPage = warnsSource ? from.page : to.page
     notify(
-      `${description} movido para a arte ${to.page + 1}, e ${other.product.description} veio para esta arte.`,
+      `${description} movido para a arte ${to.page + 1}, e ${getProductName(other.product)} veio para esta arte.`,
       warnsTarget || warnsSource ? warnedPage : undefined
     )
   }

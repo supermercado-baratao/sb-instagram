@@ -16,7 +16,7 @@ import {
   AlertDialogTrigger
 } from '@/app/components/ui/shadcn/alert-dialog'
 import { Button } from '@/app/components/ui/shadcn/button'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 
 export const PRODUCTS_HEADING_ID = 'products-title'
 
@@ -73,7 +73,7 @@ export const DeleteProductButton = ({
       <AlertDialogTrigger
         render={<Button variant="ghost" size="icon" />}
         // Not every product is unique by description, so the codes tell them apart
-        aria-label={`Excluir ${product.description} (${product.codes.join(', ')})`}
+        aria-label={`Excluir ${getProductName(product)} (${product.codes.join(', ')})`}
         disabled={disabled}
       >
         <Trash2 aria-hidden />
@@ -82,8 +82,8 @@ export const DeleteProductButton = ({
         <AlertDialogHeader>
           <AlertDialogTitle>
             {refusal
-              ? `Não é possível excluir “${product.description}”`
-              : `Excluir “${product.description}”?`}
+              ? `Não é possível excluir “${getProductName(product)}”`
+              : `Excluir “${getProductName(product)}”?`}
           </AlertDialogTitle>
           <AlertDialogDescription
             // A fresh alert is announced, while a changed description is not read again

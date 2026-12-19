@@ -42,10 +42,11 @@ export const productSchema = z.object({
   id: productIdSchema,
   codes: z.array(storedCodeSchema),
   description: z.string(),
+  // A page opened before #181 sends none
+  brand: z.string().nullable().default(null),
   unit: z.string().nullable(),
   voiceText: z.string().nullable(),
   signName: z.string().nullable(),
-  signBrand: z.string().nullable(),
   signUnit: z.string().nullable(),
   photo: z.string().nullable()
 })
@@ -83,10 +84,10 @@ export const productFormSchema = z
       (id) => id === '' || isProductId(id),
       MISSING_PRODUCT_MESSAGE
     ),
+    brand: formOptionalText,
     unit: formOptionalText,
     voiceText: formOptionalText,
     signName: formOptionalText,
-    signBrand: formOptionalText,
     signUnit: formOptionalText,
     catalogImage: formText,
     catalogEan: formText,

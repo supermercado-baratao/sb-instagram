@@ -55,7 +55,7 @@ const item: OfferItem = {
     unit: 'Kg',
     voiceText: null,
     signName: null,
-    signBrand: null,
+    brand: null,
     signUnit: null,
     photo: null
   },

@@ -70,7 +70,8 @@ Depois de salvar, o cursor volta para o campo de busca com o aviso "Bipe o próx
 Clique em **Cadastrar produto**, ou bipe um código novo, e preencha:
 
 - **Código de barras ou código interno:** só números, até 14 dígitos.
-- **Descrição:** o nome e a marca, como devem aparecer na arte (por exemplo, "CAFÉ PILÃO").
+- **Descrição:** o nome do produto, sem a marca (por exemplo, "CAFÉ A VÁCUO").
+- **Marca**, opcional: por exemplo, "PILÃO". A arte mostra a descrição e a marca juntas ("CAFÉ A VÁCUO PILÃO"); a placa comum, em linhas separadas. Se a descrição já tiver a marca, o app não a repete e oferece **Tirar da descrição**.
 - **Unidade:** como o produto é vendido, por exemplo "1kg", "395g" ou "2L". Ela aparece junto do preço.
 - **Foto:** em **Enviar foto**, escolha uma foto do produto (JPG, PNG ou WebP de até 10 MB). Para produtos sem código de barras, como carnes e frios, a janela também oferece **Ou escolha uma imagem do catálogo**.
 - **Outros códigos:** quando uma foto vale para várias variações, como as fragrâncias de um sabonete, bipe aqui o código de cada uma. Bipar qualquer um deles encontra o mesmo produto.
@@ -78,11 +79,11 @@ Clique em **Cadastrar produto**, ou bipe um código novo, e preencha:
 Esses campos bastam para a maioria dos produtos. Abaixo deles, **Textos opcionais** tem duas abas, para quando a locução ou a placa precisam de outro texto. A aba mostra "· personalizada" quando o produto tem um texto próprio ali:
 
 - **Locução:** o **Texto da locução**, como a voz fala o produto. Clique em **Sugerir** para o app escrever por você, com números e medidas por extenso. Deixe vazio para usar sempre a sugestão (veja [Locução](#6-locução)).
-- **Placa:** como o produto aparece na placa de preço. **Descrição na placa** e **Unidade na placa** começam iguais à **Descrição** e à **Unidade** e acompanham as duas até você mudá-las, para quando a placa pede outro texto (por exemplo, "Papel higiênico folha dupla" e "4 rolos de 30m", quando a oferta usa "4/30m"). Em **Marca na placa**, escreva a marca ("Neve"): na placa comum ela vai na linha de baixo; na de promoção, ao lado da descrição.
+- **Placa:** como o produto aparece na placa de preço. **Descrição na placa** e **Unidade na placa** começam iguais à **Descrição** e à **Unidade** e acompanham as duas até você mudá-las, para quando a placa pede outro texto (por exemplo, "Papel higiênico folha dupla" e "4 rolos de 30m", quando a oferta usa "4/30m"). A marca vem do campo **Marca**: na placa comum ela vai na linha de baixo; na de promoção, ao lado da descrição.
 
 ![Animação: cadastro de um produto com código interno, descrição, unidade, texto sugerido e foto](./imagens/uso/produto-cadastrar.gif)
 
-Se o código for de um produto que você já cadastrou, a janela avisa e oferece **Abrir produto cadastrado**. Para um código novo de um produto que já existe, use **Adicionar a um produto existente**, que procura o produto pela descrição e junta o código a ele.
+Se o código for de um produto que você já cadastrou, a janela avisa e oferece **Abrir produto cadastrado**. Para um código novo de um produto que já existe, use **Adicionar a um produto existente**, que procura o produto pela descrição ou pela marca e junta o código a ele.
 
 ### Editar um produto
 
@@ -102,7 +103,7 @@ Se o mesmo produto foi cadastrado duas vezes (por exemplo, uma pelo código de b
 
 ![Dois produtos marcados na lista e o botão Mesclar](./imagens/uso/produtos-selecionados.png)
 
-Escolha o **Produto que fica**: ele mantém a descrição, a unidade e a foto e recebe os códigos do outro, que é excluído. A janela mostra quais códigos passam para ele e se a oferta atual muda.
+Escolha o **Produto que fica**: ele mantém a descrição, a marca, a unidade e a foto e recebe os códigos do outro, que é excluído. A janela mostra quais códigos passam para ele e se a oferta atual muda.
 
 ![Janela Mesclar 2 produtos com a escolha do produto que fica](./imagens/uso/produtos-mesclar.png)
 
@@ -281,7 +282,7 @@ Cada arte com produtos vira uma **rodada** da locução, na ordem das artes: a *
 
 ### Como a voz fala os produtos
 
-Cada produto é falado pelo **Texto da locução** do seu cadastro ou, quando ele está vazio, por uma sugestão: a descrição e a unidade em minúsculas, com números e medidas por extenso ("café pilão, duzentos e cinquenta gramas").
+Cada produto é falado pelo **Texto da locução** do seu cadastro ou, quando ele está vazio, por uma sugestão: a descrição, a marca e a unidade em minúsculas, separadas por vírgulas, com números e medidas por extenso ("café a vácuo, pilão, duzentos e cinquenta gramas").
 
 Se a voz lê alguma palavra errado, ensine a pronúncia no **Dicionário de pronúncia**: o **Termo** como está escrito e **Como falar**. Ele vale para a sugestão de todos os produtos.
 
@@ -428,7 +429,7 @@ Se o sistema de gestão da loja tem uma API de produtos, o app pode buscar nela 
 
 ![Aba Sistema da loja com o endereço e a chave da API](./imagens/uso/configuracoes-sistema-da-loja.png)
 
-Do sistema, o app usa só o preço: descrição, unidade, códigos e foto continuam sendo cadastrados no app. Veja como o preço entra em [Colocar produtos](#colocar-produtos) e em [Salvar](#salvar).
+Do sistema, o app usa só o preço: descrição, marca, unidade, códigos e foto continuam sendo cadastrados no app. Veja como o preço entra em [Colocar produtos](#colocar-produtos) e em [Salvar](#salvar).
 
 A chave salva não aparece mais na tela; deixe o campo em branco para mantê-la. Para parar de usar o sistema da loja, apague o endereço e salve.
 

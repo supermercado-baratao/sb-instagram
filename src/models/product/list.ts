@@ -1,6 +1,7 @@
 import { normalizeSearchText } from '@/infra/database/search-text'
 
 import {
+  getProductName,
   type Product,
   type ProductDetails,
   type ProductListItem,
@@ -14,17 +15,20 @@ export const getSearchWords = (query: string) =>
 // Joining the fields lets a query mix them, e.g. a description and a unit ("sabonete 85"), like
 // the SQLite search of the store's products
 export const matchesProductQuery = (
-  { description, unit, codes }: ProductDetails & Pick<Product, 'codes'>,
+  { description, brand, unit, codes }: ProductDetails & Pick<Product, 'codes'>,
   query: string
 ) => {
   const fields = normalizeSearchText(
-    [description, unit ?? '', codes.join(' ')].join(' ')
+    [description, brand ?? '', unit ?? '', codes.join(' ')].join(' ')
   )
   return getSearchWords(query).every((word) => fields.includes(word))
 }
 
 const getSortKey = ({ product }: ProductListItem) =>
-  [normalizeSearchText(product.description), product.codes[0] ?? ''] as const
+  [
+    normalizeSearchText(getProductName(product)),
+    product.codes[0] ?? ''
+  ] as const
 
 // Plain code unit order, like SQLite's BINARY collation, so both origins sort alike
 const compareText = (a: string, b: string) => {

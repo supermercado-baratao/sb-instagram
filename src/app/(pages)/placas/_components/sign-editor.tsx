@@ -17,7 +17,7 @@ import { useUserProfiles } from '@/app/hooks/use-user-profiles'
 import type { StoreFont } from '@/models/font/font'
 import { formatPrice, type OfferItem } from '@/models/offer/offer'
 import { getPageTemplate, type PosterTemplate } from '@/models/poster/poster'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 import type { SaveVersion } from '@/models/save-version/save-version'
 import { listSignProfileOptions, toSignProfile } from '@/models/sign/profile'
 import { getSignSheets } from '@/models/sign/sheets'
@@ -307,7 +307,7 @@ export const SignEditor = ({
     if (!filled) return
     setPriceSource(key, source)
     setStatus(
-      `Preço de ${product.description} preenchido: R$ ${formatPrice(priceInCents)}.`
+      `Preço de ${getProductName(product)} preenchido: R$ ${formatPrice(priceInCents)}.`
     )
   }
 
@@ -336,8 +336,8 @@ export const SignEditor = ({
     setPreviewKey(key)
     setStatus(
       added.length === 1
-        ? `Placa de ${product.description} adicionada.`
-        : `${added.length} placas de ${product.description} adicionadas.`
+        ? `Placa de ${getProductName(product)} adicionada.`
+        : `${added.length} placas de ${getProductName(product)} adicionadas.`
     )
     if (!priced) void fillPrice(key, product)
   }
@@ -352,7 +352,7 @@ export const SignEditor = ({
     }))
     setPreviewKey(key)
     toast.success(
-      `Placa de ${sign.product.description} duplicada em ${getSignSize(size).name}.`
+      `Placa de ${getProductName(sign.product)} duplicada em ${getSignSize(size).name}.`
     )
   }
 
@@ -400,7 +400,7 @@ export const SignEditor = ({
     })
     setChecked([sign.key], false)
     setPriceSource(sign.key)
-    setStatus(`Placa de ${sign.product.description} removida.`)
+    setStatus(`Placa de ${getProductName(sign.product)} removida.`)
     scanInput.current?.focus()
   }
 
