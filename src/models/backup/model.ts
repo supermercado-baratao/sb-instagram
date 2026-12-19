@@ -95,7 +95,7 @@ async function* createArchive(
         // Deleted while the backup ran
         continue
       }
-      // Photos and generations are PNG and PDF, already compressed
+      // Photos and generations are PNG, PDF and MP3, already compressed
       zip.add(getBackupFileEntryName(file), data, 0)
       yield* zip.flush()
     }

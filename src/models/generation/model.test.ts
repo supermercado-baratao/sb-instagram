@@ -161,6 +161,12 @@ describe('create', () => {
       version: 3,
       script:
         'Atenção!\n\n- leite condensado Mossa, trezentos e noventa e cinco gramas, somente: sete e noventa e nove',
+      blocks: [
+        {
+          pageNumber: 1,
+          text: 'Atenção!\n\n- leite condensado Mossa, trezentos e noventa e cinco gramas, somente: sete e noventa e nove'
+        }
+      ],
       list: [
         {
           number: 1,

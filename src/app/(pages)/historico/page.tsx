@@ -6,6 +6,7 @@ import { GENERATIONS_HEADING_ID } from '@/app/helpers/generation'
 import { requireBrandSettings } from '@/entry/brand'
 import { database } from '@/infra/database/client'
 import { generationModel } from '@/models/generation/model'
+import { voiceModel } from '@/models/voice/model'
 
 import { GenerationList } from './_components/generation-list'
 import { ImportGenerationButton } from './_components/import-generation-button'
@@ -36,7 +37,10 @@ const GenerationsPage = async () => {
           </div>
           <ImportGenerationButton />
         </header>
-        <GenerationList generations={generationModel.list(database)} />
+        <GenerationList
+          generations={generationModel.list(database)}
+          voiceSettings={voiceModel.findSettings(database)}
+        />
       </main>
     </AppLayout>
   )

@@ -7,6 +7,7 @@ import { type ActionError, runAction } from '@/entry/action'
 import { database } from '@/infra/database/client'
 import { generationModel } from '@/models/generation/model'
 import { generationArchiveModel } from '@/models/generation-archive/model'
+import { voiceModel } from '@/models/voice/model'
 
 export type DeleteGenerationResult = ActionError | { status: 'deleted' }
 
@@ -67,5 +68,20 @@ export const copyGenerationPagesAction = async (
       revalidatePath(OFFER_PATH)
       revalidatePath(RADIO_AD_PATH)
       return result
+    }
+  )
+
+export const generateVoiceAudioAction = async (
+  input: unknown
+): Promise<ActionError | { status: 'generated' }> =>
+  runAction(
+    {
+      fallback: 'Não foi possível gerar o áudio. Tente de novo.',
+      invalid: 'Escolha a voz e o modelo de novo.'
+    },
+    async () => {
+      await voiceModel.generate(database, input)
+      refresh()
+      return { status: 'generated' as const }
     }
   )

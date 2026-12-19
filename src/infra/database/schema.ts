@@ -152,6 +152,9 @@ export const generations = sqliteTable(
     pages: text({ mode: 'json' }).$type<unknown>(),
     // False for generations recorded before the offer arts had a Stories version (#142)
     hasStories: integer({ mode: 'boolean' }).notNull().default(false),
+    // The recorded blocks of the script (#73), the only part of a generation that changes after it
+    // is written; the MP3 files live in its folder
+    voiceAudios: text({ mode: 'json' }).$type<unknown>(),
     createdAt: integer({ mode: 'timestamp_ms' })
       .notNull()
       .$defaultFn(() => new Date())
@@ -259,6 +262,21 @@ export const storeSystem = sqliteTable(
     apiKey: text().notNull()
   },
   (table) => [check('store_system_single_row', sql`${table.id} = 1`)]
+)
+
+// The store's ElevenLabs account and the voice used when a profile picks none (#73). No row means
+// the voice is off
+export const voiceService = sqliteTable(
+  'voice_service',
+  {
+    id: integer().primaryKey(),
+    apiKey: text().notNull(),
+    voiceId: text(),
+    // Kept beside the id, so the choice is readable without asking the service
+    voiceName: text(),
+    modelId: text().notNull()
+  },
+  (table) => [check('voice_service_single_row', sql`${table.id} = 1`)]
 )
 
 // Fonts the store uploads for its price signs (#172). The files live in fonts/ in the data

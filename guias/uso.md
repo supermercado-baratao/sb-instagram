@@ -32,7 +32,7 @@ O menu no topo segue a ordem do trabalho da semana:
 - **Avisos:** uma arte com os horários da loja em feriados e datas especiais.
 - **Produtos:** o cadastro dos produtos do mercado.
 - **Histórico:** as ofertas já geradas, com as artes, o PDF e os textos.
-- **Configurações**, no canto direito: a marca do mercado, as fontes das placas, o sistema da loja e o backup.
+- **Configurações**, no canto direito: a marca do mercado, o seu perfil, as fontes das placas, a voz da locução, o sistema da loja e o backup.
 
 ## 1. Primeira configuração
 
@@ -240,12 +240,26 @@ Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta fica
 - **Baixar artes (Stories):** as mesmas artes no formato dos Stories. Uma oferta gerada antes desta versão do app tem só as do feed.
 - **Imprimir artes:** abre o PDF, com uma arte por folha A4, para imprimir pelo navegador.
 - **Roteiro da locução** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava a locução.
+- **Áudio da locução:** gera e toca os áudios da locução, quando a loja usa a ElevenLabs (veja [abaixo](#gerar-os-áudios-da-locução)).
 - **Baixar dados (JSON):** os dados da oferta, para quem monta o anúncio fora do app.
 - **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para o histórico de outra instalação com **Importar para o histórico**, no topo da página.
 - **Copiar para a oferta atual:** traz artes desta oferta de volta para a oferta atual (veja [abaixo](#7-a-oferta-da-semana-seguinte)).
 - **Excluir:** apaga a oferta do histórico, depois de confirmar.
 
 ![Janela Roteiro da locução com o texto pronto para copiar](./imagens/uso/historico-roteiro.png)
+
+### Gerar os áudios da locução
+
+Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → Locução](#voz-da-locução), o app gera os áudios sem precisar colar o roteiro no site. Em **Ações**, clique em **Áudio da locução**:
+
+![Janela Áudio da locução com um áudio por arte](./imagens/uso/historico-audio.png)
+
+1. Clique em **Gerar áudios**. O app mostra quantos caracteres serão enviados, que é o que a ElevenLabs cobra, e a voz e o modelo do seu perfil, que podem ser trocados só desta vez.
+2. Clique em **Gerar**. Cada arte vira um áudio, um de cada vez, e pode levar alguns minutos. Dá para fechar a janela, mas continue no **Histórico**: ao sair da página, o app para antes do próximo áudio.
+3. Ouça cada um. Se um trecho não ficou bom, clique em **Gerar de novo** nele: só esse áudio é trocado, e ele é cobrado outra vez.
+4. **Baixar áudios (ZIP)** baixa todos em MP3.
+
+Uma oferta gerada antes dessa função tem um áudio só, com o roteiro inteiro. Os áudios entram no backup, mas não em **Baixar tudo (ZIP)**.
 
 ## 6. Locução
 
@@ -349,13 +363,11 @@ Com mais de um modelo de cores na [marca](#marca), o botão **Modelo**, abaixo d
 
 Sem nada configurado, as placas saem com as fontes padrão do app. Para usar as fontes da loja (por exemplo, Arial Black ou Cooper Black), envie os arquivos em [Configurações → Fontes](#fontes) e crie um perfil.
 
-O perfil diz quem está fazendo as placas e com quais fontes. No botão **Perfil**, abaixo do título da tela, clique em **Novo perfil…**, escreva o seu nome e escolha a **Fonte do texto** (descrição, marca e faixa, na placa comum e na de promoção) e a **Fonte dos números** (preço e unidade). Cada fonte aparece na lista com o próprio desenho. Clique em **Salvar perfil**: ele passa a ser o perfil escolhido.
-
-![Janela Novo perfil com o nome, a fonte do texto e a fonte dos números](./imagens/uso/placas-perfil.png)
+O [perfil](#perfil) diz quem está fazendo as placas e com quais fontes. Abaixo do título da tela, **Perfil** mostra o que está em uso; clique nele para abrir **Configurações** → **Perfil** e trocar ou criar um.
 
 Cada placa que entra na lista, bipada ou por **Adicionar da oferta**, leva uma cópia do perfil escolhido, com o nome e as fontes, e sai com essas fontes na prévia e no PDF, em qualquer computador. O nome do perfil aparece na linha da placa, então dá para saber quem fez cada uma. Para trocar o perfil de placas que já estão na lista, marque-as e escolha outro em **Perfil**, na barra de baixo; **Sem perfil** volta às fontes padrão.
 
-O perfil fica guardado só neste navegador: cada pessoa cria o seu no computador que usa, e ele não entra no backup (as placas, sim, com a cópia do perfil). No mesmo botão **Perfil** dá para trocar de perfil, editar ou excluir o escolhido. Editar ou excluir um perfil não muda as placas que já estão na lista. Uma placa com uma fonte que foi excluída sai com a fonte padrão.
+Editar ou excluir um perfil não muda as placas que já estão na lista. Uma placa com uma fonte que foi excluída sai com a fonte padrão.
 
 A **Prévia** mostra uma folha por vez, com **Folha 2 de 5** em cima, as setas para passar de folha e, embaixo, as miniaturas de todas as folhas, para ir direto a uma delas. Ao clicar numa placa da lista, a prévia vai para a folha dela e contorna a placa em azul.
 
@@ -375,6 +387,19 @@ Em **Configurações** → **Marca**, você muda o nome, o slogan, o Instagram, 
 
 ![Aba Marca nas configurações](./imagens/uso/configuracoes-marca.png)
 
+### Perfil
+
+Em **Configurações** → **Perfil**, cada pessoa guarda as suas preferências. Clique em **Novo perfil**, escreva o seu nome e escolha:
+
+- **Fonte do texto** (descrição, marca e faixa) e **Fonte dos números** (preço e unidade) das [placas](#perfis-e-fontes). Cada fonte aparece na lista com o próprio desenho.
+- **Voz** e **Modelo** da [locução](#gerar-os-áudios-da-locução), se a loja salvou a chave da ElevenLabs. **Padrão da loja** segue o que está em **Configurações** → **Locução**.
+
+![Janela do perfil com o nome, as fontes das placas e a voz da locução](./imagens/uso/configuracoes-perfil.png)
+
+Clique em **Salvar perfil**: ele passa a ser o perfil em uso. Na lista, marque outro perfil para trocar, ou use o lápis e a lixeira para editar e excluir.
+
+O perfil fica guardado só neste navegador: cada pessoa cria o seu no computador que usa, e ele não entra no backup. Ele também vale só para o endereço em que foi criado: quem abre o app por outro endereço não o vê.
+
 ### Fontes
 
 Em **Configurações** → **Fontes**, **Escolher arquivo de fonte** envia uma fonte (arquivo TTF, OTF, WOFF ou WOFF2, de até 10 MB) para usar nas [placas](#perfis-e-fontes). O app lê o nome e as medidas de cada letra, para encaixar o texto na placa, e mostra cada fonte com um exemplo. Uma fonte precisa ter todas as letras maiúsculas e os números.
@@ -382,6 +407,20 @@ Em **Configurações** → **Fontes**, **Escolher arquivo de fonte** envia uma f
 ![Aba Fontes com duas fontes enviadas, cada uma com um exemplo](./imagens/uso/configuracoes-fontes.png)
 
 Envie só fontes que a loja tem licença para usar, como as que vêm com o Windows ou foram compradas. Elas ficam guardadas no app, entram no backup e nunca são enviadas para fora dele. A lixeira exclui uma fonte; as placas e os perfis que a usavam passam a sair com a fonte padrão.
+
+### Voz da locução
+
+Em **Configurações** → **Locução**, a loja liga o app à sua conta da [ElevenLabs](https://elevenlabs.io) para [gerar os áudios da locução](#gerar-os-áudios-da-locução):
+
+1. No site da ElevenLabs, crie uma chave de API com permissão para converter texto em fala e para ler as vozes e os modelos. Defina um **limite de créditos** para ela: o app não tem senha, então quem está na rede do mercado pode gerar áudios.
+2. Cole a chave em **Chave da API da ElevenLabs** e clique em **Testar conexão**. As vozes e os modelos da conta aparecem nas listas.
+3. Escolha a **Voz** e o **Modelo** padrão da loja e clique em **Salvar**. Quem quiser outros escolhe no próprio [perfil](#perfil).
+
+![Aba Locução com a chave, a voz e o modelo padrão da loja](./imagens/uso/configuracoes-locucao.png)
+
+O modelo padrão é o Eleven v3. Cada modelo tem um limite de caracteres por áudio, que a tela mostra, e pode ler as marcações de tom de um jeito diferente.
+
+A chave salva não aparece mais na tela. Para parar de usar a ElevenLabs, marque **Remover a chave salva** e salve; os áudios já gerados continuam no histórico.
 
 ### Sistema da loja
 
@@ -407,5 +446,5 @@ O passo a passo, inclusive como fazer o backup pelo terminal quando o app não a
 
 - **Leitor de código de barras:** todo campo de código aceita o leitor. Ele "digita" o código e aperta Enter, e o app já busca o produto.
 - **Vários computadores:** o app pode ser aberto em qualquer computador da rede do mercado (veja a [instalação](./instalacao.md)). Todos veem os mesmos dados, mas evite editar a oferta em dois lugares ao mesmo tempo: o último a salvar substitui o outro.
-- **Sem internet:** depois de instalado, o app funciona só com a rede do mercado. Nada é enviado para fora dele.
+- **Sem internet:** depois de instalado, o app funciona só com a rede do mercado. Nada é enviado para fora dele, a não ser o texto do roteiro, quando alguém gera os [áudios da locução](#gerar-os-áudios-da-locução), que precisam de internet.
 - **Antes de atualizar:** faça um backup e siga o [guia de atualização](./atualizacao.md).

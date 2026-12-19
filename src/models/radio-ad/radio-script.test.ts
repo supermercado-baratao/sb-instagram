@@ -201,6 +201,16 @@ describe('getRadioScript', () => {
         '- Café, por apenas: dez e setenta e cinco',
         'Fim.'
       ].join('\n\n'),
+      blocks: [
+        {
+          pageNumber: 1,
+          text: 'Confira:\n\n- Arroz, por apenas: vinte e nove e noventa\n\nTchau.'
+        },
+        {
+          pageNumber: 2,
+          text: 'Confira:\n\n- Café, por apenas: dez e setenta e cinco\n\nFim.'
+        }
+      ],
       list: [
         { number: 1, text: 'Arroz', price: '29,90' },
         { number: 2, text: 'Café', price: '10,75' }
@@ -272,6 +282,7 @@ describe('getRadioScript', () => {
     expect(getRadioScript(content, template({ opening: 'Oi' }), [])).toEqual({
       version: 3,
       script: '',
+      blocks: [],
       list: []
     })
   })

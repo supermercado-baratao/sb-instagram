@@ -14,6 +14,7 @@ const generationColumns = {
     string | null
   >`json_extract(${generations.offerExport}, '$.validUntil')`,
   radioScript: generations.radioScript,
+  voiceAudios: generations.voiceAudios,
   createdAt: generations.createdAt
 }
 
@@ -48,6 +49,18 @@ const findLastNumber = (database: Database) =>
 const insert = (database: Database, values: typeof generations.$inferInsert) =>
   database.insert(generations).values(values).returning(generationColumns).get()
 
+const updateVoiceAudios = (
+  database: Database,
+  id: number,
+  voiceAudios: unknown
+) => {
+  database
+    .update(generations)
+    .set({ voiceAudios })
+    .where(eq(generations.id, id))
+    .run()
+}
+
 const deleteById = (database: Database, id: number) =>
   database.delete(generations).where(eq(generations.id, id)).run().changes > 0
 
@@ -57,5 +70,6 @@ export const generationRepo = {
   findTexts,
   findLastNumber,
   insert,
+  updateVoiceAudios,
   deleteById
 }

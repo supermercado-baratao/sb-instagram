@@ -11,6 +11,7 @@ import {
   generationsDirectory,
   getGenerationFolder,
   getTemporaryGenerationFolder,
+  hasFolder,
   moveToGenerationFolder,
   readGenerationFile,
   removeFolder,
@@ -52,6 +53,13 @@ import {
   type GenerationPage,
   generationPagesSchema
 } from './schema'
+import {
+  getVoiceAudioFileName,
+  listVoiceBlocks,
+  setVoiceAudio,
+  type VoiceAudio,
+  voiceAudiosSchema
+} from './voice-audio'
 
 export type OfferRenderer = {
   renderPage: (
@@ -65,12 +73,20 @@ type GenerationOptions = { directory?: string }
 
 const MISSING_GENERATION_MESSAGE = 'Esta oferta não está mais no histórico.'
 
-type GenerationRow = Omit<Generation, 'radioScript'> & { radioScript: unknown }
+type GenerationRow = Omit<Generation, 'radioScript' | 'voiceAudios'> & {
+  radioScript: unknown
+  voiceAudios: unknown
+}
 
-// The script is stored JSON, so one that isn't a script is shown as none
-const toGeneration = ({ radioScript, ...row }: GenerationRow): Generation => ({
+// The script and the audios are stored JSON, so what isn't one is shown as none
+const toGeneration = ({
+  radioScript,
+  voiceAudios,
+  ...row
+}: GenerationRow): Generation => ({
   ...row,
-  radioScript: radioScriptSchema.safeParse(radioScript).data ?? null
+  radioScript: radioScriptSchema.safeParse(radioScript).data ?? null,
+  voiceAudios: voiceAudiosSchema.safeParse(voiceAudios).data ?? []
 })
 
 const list = (database: Database): Generation[] =>
@@ -274,6 +290,55 @@ const create = async (
   }
 }
 
+// Only the recorded block's audio changes (#73). The generation may have been deleted while the
+// voice service worked
+const saveVoiceAudio = async (
+  database: Database,
+  id: number,
+  audio: VoiceAudio,
+  mp3: Uint8Array,
+  { directory = generationsDirectory }: GenerationOptions = {}
+) => {
+  const folder = getGenerationFolder(id, directory)
+  if (!findById(database, id) || !(await hasFolder(folder))) {
+    throw new AppError(MISSING_GENERATION_MESSAGE)
+  }
+  await writeFolderFile(folder, getVoiceAudioFileName(audio.block), mp3)
+  database.transaction((transaction) => {
+    const generation = findById(transaction, id)
+    if (!generation) throw new AppError(MISSING_GENERATION_MESSAGE)
+    generationRepo.updateVoiceAudios(
+      transaction,
+      id,
+      setVoiceAudio(generation.voiceAudios, audio)
+    )
+  })
+}
+
+const readVoiceAudio = (
+  generation: Generation,
+  block: number,
+  options: GenerationOptions = {}
+) =>
+  generation.voiceAudios.some((audio) => audio.block === block)
+    ? readFile(generation.id, getVoiceAudioFileName(block), options)
+    : undefined
+
+// In the script's order; MP3 is already compressed, so the files are only stored
+const createVoiceArchive = async (
+  generation: Generation,
+  options: GenerationOptions = {}
+) => {
+  const files: Record<string, Uint8Array> = {}
+  for (const { block } of listVoiceBlocks(generation.radioScript)) {
+    const mp3 = await readVoiceAudio(generation, block, options)
+    if (mp3) files[getVoiceAudioFileName(block)] = mp3
+  }
+  return Object.keys(files).length > 0
+    ? zipSync(files, { level: 0 })
+    : undefined
+}
+
 const remove = async (
   database: Database,
   id: unknown,
@@ -301,6 +366,9 @@ export const generationModel = {
   copyPages,
   record,
   create,
+  saveVoiceAudio,
+  readVoiceAudio,
+  createVoiceArchive,
   remove,
   removeUnfinished
 }

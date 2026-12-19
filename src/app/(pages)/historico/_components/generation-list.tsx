@@ -9,6 +9,7 @@ import {
 import { getGenerationPageHref } from '@/app/helpers/generation'
 import type { Generation } from '@/models/generation/generation'
 import { formatValidUntil } from '@/models/offer/offer'
+import type { VoiceSettings } from '@/models/voice/voice'
 
 import { GeneratedAt } from './generated-at'
 import { GenerationActionsMenu } from './generation-actions-menu'
@@ -16,7 +17,12 @@ import { GenerationActionsMenu } from './generation-actions-menu'
 const describePages = (pageCount: number) =>
   pageCount === 1 ? '1 arte' : `${pageCount} artes`
 
-const GenerationCard = ({ generation }: { generation: Generation }) => {
+type GenerationCardProps = {
+  generation: Generation
+  voiceSettings: VoiceSettings
+}
+
+const GenerationCard = ({ generation, voiceSettings }: GenerationCardProps) => {
   const validUntil = formatValidUntil(generation.validUntil)
   const pageNumbers = Array.from(
     { length: generation.pageCount },
@@ -36,7 +42,10 @@ const GenerationCard = ({ generation }: { generation: Generation }) => {
           <GeneratedAt date={generation.createdAt} />
         </CardDescription>
         <CardAction>
-          <GenerationActionsMenu generation={generation} />
+          <GenerationActionsMenu
+            generation={generation}
+            voiceSettings={voiceSettings}
+          />
         </CardAction>
       </CardHeader>
       <CardContent>
@@ -69,9 +78,11 @@ const GenerationCard = ({ generation }: { generation: Generation }) => {
 }
 
 export const GenerationList = ({
-  generations
+  generations,
+  voiceSettings
 }: {
   generations: Generation[]
+  voiceSettings: VoiceSettings
 }) =>
   generations.length === 0 ? (
     <p className="text-sm text-muted-foreground">
@@ -82,7 +93,10 @@ export const GenerationList = ({
     <ol className="flex flex-col gap-4">
       {generations.map((generation) => (
         <li key={generation.id}>
-          <GenerationCard generation={generation} />
+          <GenerationCard
+            generation={generation}
+            voiceSettings={voiceSettings}
+          />
         </li>
       ))}
     </ol>
