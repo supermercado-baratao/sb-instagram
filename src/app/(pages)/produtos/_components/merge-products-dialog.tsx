@@ -110,8 +110,8 @@ export const MergeProductsDialog = ({
             Mesclar {products.length} produtos?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            O produto que fica mantém descrição, unidade e foto e recebe os
-            códigos dos outros, que serão excluídos junto com as fotos.
+            O produto que fica mantém descrição, marca, unidade e foto e recebe
+            os códigos dos outros, que serão excluídos junto com as fotos.
           </AlertDialogDescription>
         </AlertDialogHeader>
 

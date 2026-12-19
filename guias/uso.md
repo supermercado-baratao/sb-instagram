@@ -80,7 +80,7 @@ Esses campos bastam para a maioria dos produtos. Abaixo deles, **Textos opcionai
 - **Locução:** o **Texto da locução**, como a voz fala o produto. Clique em **Sugerir** para o app escrever por você, com números e medidas por extenso. Deixe vazio para usar sempre a sugestão (veja [Locução](#6-locução)).
 - **Placa:** como o produto aparece na placa de preço. **Descrição na placa** e **Unidade na placa** começam iguais à **Descrição** e à **Unidade** e acompanham as duas até você mudá-las, para quando a placa pede outro texto (por exemplo, "Papel higiênico folha dupla" e "4 rolos de 30m", quando a oferta usa "4/30m"). A marca vem do campo **Marca**: na placa comum ela vai na linha de baixo; na de promoção, ao lado da descrição.
 
-![Animação: cadastro de um produto com código interno, descrição, unidade, texto sugerido e foto](./imagens/uso/produto-cadastrar.gif)
+![Animação: cadastro de um produto com código interno, descrição, marca, unidade, texto sugerido e foto](./imagens/uso/produto-cadastrar.gif)
 
 Se o código for de um produto que você já cadastrou, a janela avisa e oferece **Abrir produto cadastrado**. Para um código novo de um produto que já existe, use **Adicionar a um produto existente**, que procura o produto pela descrição ou pela marca e junta o código a ele.
 
@@ -88,7 +88,7 @@ Se o código for de um produto que você já cadastrou, a janela avisa e oferece
 
 Bipe o código, ou clique no produto na lista, para abrir **Editar produto**. Mude o que precisar e clique em **Salvar produto**. A oferta atual já mostra a mudança.
 
-![Janela Editar produto com os códigos, a descrição, a unidade, a foto e as abas Locução e Placa](./imagens/uso/produto-editar.png)
+![Janela Editar produto com os códigos, a descrição, a marca, a unidade, a foto e as abas Locução e Placa](./imagens/uso/produto-editar.png)
 
 ### A lista de produtos
 
@@ -114,7 +114,7 @@ Clique na lixeira ao lado do produto e confirme. Um produto que está na oferta 
 
 ### Enviar fotos ao catálogo da comunidade
 
-Cada produto da loja mostra se já está no catálogo da comunidade (**No catálogo**), se pode ir para ele (**Pronto para o catálogo**) ou o que falta, como **Sem foto** ou **Falta a unidade**. **Exportar para o catálogo** baixa um `.zip` com os produtos novos ou alterados, no formato do catálogo. **Como enviar ao catálogo** explica como mandar esse arquivo pelo site do GitHub. Assim, outros mercados passam a encontrar esses produtos já com foto.
+Cada produto da loja mostra se já está no catálogo da comunidade (**No catálogo**), se pode ir para ele (**Pronto para o catálogo**) ou o que falta, como **Sem foto** ou **Falta a unidade**. No menu **Catálogo da comunidade**, **Exportar para o catálogo** baixa um `.zip` com os produtos novos ou alterados, no formato do catálogo. **Como enviar ao catálogo** explica como mandar esse arquivo pelo site do GitHub. Assim, outros mercados passam a encontrar esses produtos já com foto.
 
 ## 3. Oferta
 
@@ -198,7 +198,7 @@ Clique em **Salvar**, no topo, quando terminar. Abaixo do título, a tela diz se
 
 Com o [sistema da loja](#sistema-da-loja) configurado, **Atualizar preços**, no topo, busca o preço do dia de todos os produtos da oferta e troca os que mudaram, mesmo os digitados à mão. Um aviso diz quantos preços foram conferidos e quantos mudaram. Os produtos que o sistema não encontra mantêm o preço. A troca só vale depois de **Salvar**: se não era o que você queria, recarregue a página sem salvar.
 
-Salvou por engano, ou limpou o que não devia? **Voltar à versão anterior** desfaz o último salvamento. A janela mostra quando aquela versão foi substituída e quantas artes e produtos voltam. Voltar de novo desfaz a volta.
+Salvou por engano, ou limpou o que não devia? No menu **Mais ações**, no topo, **Voltar à versão anterior** desfaz o último salvamento. A janela mostra quando aquela versão foi substituída e quantas artes e produtos voltam. Voltar de novo desfaz a volta.
 
 ![Janela Voltar à versão anterior com o resumo do que volta](./imagens/uso/oferta-voltar-versao.png)
 
@@ -222,11 +222,11 @@ A conferência só avisa: ela não muda a oferta, não fica salva e não impede 
 
 ## 4. Gerar oferta
 
-Com a oferta salva, clique em **Gerar oferta**. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro da locução e a lista de produtos, e guarda tudo em **Ofertas** → **Geradas**. Isso pode levar alguns segundos.
+Clique em **Gerar oferta**, ou em **Salvar e gerar** quando há alterações não salvas. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro da locução e a lista de produtos, e guarda tudo em **Ofertas** → **Geradas**. Isso pode levar alguns segundos.
 
 ![Aviso Oferta 2 gerada com o link Ver ofertas geradas](./imagens/uso/gerar-oferta-aviso.png)
 
-O botão fica desativado enquanto houver alterações não salvas: o que é gerado é sempre a oferta salva.
+O que é gerado é sempre a oferta salva. Se faltar o preço de um produto, o app leva a ele. Se a validade já passou, o campo **Válida até** avisa, e o app pergunta antes de gerar.
 
 ## 5. Ofertas geradas
 
@@ -297,8 +297,8 @@ Clique em **Salvar** para guardar o roteiro e o dicionário. As ofertas geradas 
 
 Não é preciso montar tudo de novo: a oferta da semana seguinte começa da atual.
 
-- **Limpar preços de todas as artes:** mantém os produtos e apaga os preços e a validade. Bom quando os produtos se repetem.
-- **Limpar produtos de todas as artes:** esvazia todas as artes e apaga a validade. As artes, os modelos e os textos do destaque continuam.
+- **Limpar preços de todas as artes**, em **Mais ações**, mantém os produtos e apaga os preços e a validade. Bom quando os produtos se repetem.
+- **Limpar produtos de todas as artes**, em **Mais ações**, esvazia todas as artes e apaga a validade. As artes, os modelos e os textos do destaque continuam.
 - **Limpar produtos da arte**, nos botões de cada arte, esvazia só a arte aberta.
 
 A janela de confirmação diz quantas artes e produtos são afetados. Nada muda de vez até você clicar em **Salvar**, e **Voltar à versão anterior** desfaz um salvamento por engano.
@@ -330,7 +330,7 @@ Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima v
 
 A tela **Placas** monta as placas de preço para a gôndola e imprime todas de uma vez, em folhas A4. À direita, a **Prévia** mostra as folhas como vão sair no PDF.
 
-![Tela de placas com a lista à esquerda e, à direita, a prévia na folha 1 de 4, com a placa da alcatra contornada e as miniaturas das folhas](./imagens/uso/placas.png)
+![Tela de placas com a lista à esquerda e, à direita, a prévia na folha 2 de 3, com uma faixa de gôndola contornada e as miniaturas das folhas](./imagens/uso/placas.png)
 
 Antes de bipar, escolha em **Próximas placas** como elas saem: um ou mais **Tamanhos**, o **Estilo** e, se a [marca](#marca) tiver mais de um, o **Modelo** de cores. Com dois tamanhos marcados, cada produto ganha duas placas, uma de cada. Para misturar tipos na mesma lista, troque a escolha e continue bipando: cada placa guarda a sua.
 
@@ -357,15 +357,15 @@ Os tamanhos são **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa d
 
 Para mudar várias placas de uma vez, marque a caixa de cada uma, ou a caixa no título da tabela para marcar o grupo todo. Aparece embaixo da lista, sempre à vista na tela, uma barra com **Estilo**, **Tamanho**, **Modelo**, **Perfil** e **Cópias** (digite o número e clique em **Aplicar**), que mudam todas as placas marcadas; quando elas estão diferentes, o campo mostra **Vários**. **Remover** tira as placas marcadas da lista, depois de confirmar, e **Limpar seleção** desmarca todas. Para mudar o grupo inteiro sem marcar nada, use **Alterar o grupo**, ao lado do título do grupo. Uma placa que muda de tamanho vai para o grupo do tamanho novo.
 
-![Lista de placas com duas placas marcadas e a barra para mudar o estilo, a faixa, o tamanho e as cópias delas](./imagens/uso/placas-selecao.png)
+![Lista de placas com duas placas marcadas e a barra para mudar o estilo, o tamanho, o modelo, o perfil e as cópias delas](./imagens/uso/placas-selecao.png)
 
 ### Perfis e fontes
 
 Sem nada configurado, as placas saem com as fontes padrão do app. Para usar as fontes da loja (por exemplo, Arial Black ou Cooper Black), envie os arquivos em [Configurações → Fontes](#fontes) e crie um perfil.
 
-O [perfil](#perfil) diz quem está fazendo as placas e com quais fontes. Abaixo do título da tela, **Perfil** mostra o que está em uso; clique nele para abrir **Configurações** → **Perfil** e trocar ou criar um.
+O [perfil](#perfil) diz quem está fazendo as placas e com quais fontes. Abaixo do título da tela, **Perfil** mostra o que está em uso (**Escolher perfil**, quando não há um); clique nele para abrir **Configurações** → **Perfil** e trocar ou criar um.
 
-Cada placa que entra na lista, bipada ou por **Adicionar da oferta**, leva uma cópia do perfil escolhido, com o nome e as fontes, e sai com essas fontes na prévia e no PDF, em qualquer computador. O nome do perfil aparece na linha da placa, então dá para saber quem fez cada uma. Para trocar o perfil de placas que já estão na lista, marque-as e escolha outro em **Perfil**, na barra de baixo; **Sem perfil** volta às fontes padrão.
+Cada placa que entra na lista, bipada ou por **Adicionar da oferta**, leva uma cópia do perfil escolhido, com o nome e as fontes, e sai com essas fontes na prévia e no PDF, em qualquer computador. O nome do perfil, quando há um, aparece na linha da placa, então dá para saber quem fez cada uma. Para trocar o perfil de placas que já estão na lista, marque-as e escolha outro em **Perfil**, na barra de baixo; **Sem perfil** volta às fontes padrão.
 
 Editar ou excluir um perfil não muda as placas que já estão na lista. Uma placa com uma fonte que foi excluída sai com a fonte padrão.
 
@@ -373,7 +373,7 @@ A **Prévia** mostra uma folha por vez, com **Folha 2 de 5** em cima, as setas p
 
 Com **Combinar tamanhos na mesma folha** marcado (o normal), o papel não sobra quando a lista mistura tamanhos: uma placa de **Retrato, 2 por folha** que fica sozinha divide a folha com duas placas de **Paisagem, 4 por folha**, girada de lado, e duas faixas de gôndola que ficam sozinhas dividem a folha com duas placas de 4 por folha. Nenhuma placa muda de tamanho, e cada uma continua com a linha de corte em volta. Desmarcado, cada tamanho sai nas folhas dele.
 
-Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. Depois de salvar, **Imprimir placas** abre numa nova aba um PDF com as mesmas folhas da prévia, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. O botão fica desligado enquanto há alterações não salvas ou alguma placa sem preço, e a linha abaixo dele diz o porquê.
+Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. **Imprimir placas** (ou **Salvar e imprimir**, quando há alterações não salvas) abre numa nova aba um PDF com as mesmas folhas da prévia, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. Se alguma placa estiver sem preço, o botão leva ao preço que falta.
 
 ![Folhas do PDF: a placa da alcatra em paisagem, as faixas de gôndola e duas placas de promoção em retrato](./imagens/uso/placas-pdf.png)
 

@@ -34,7 +34,7 @@ import {
   type ProductPage
 } from '@/models/product/product'
 
-import { CatalogExportButton } from './catalog-export-button'
+import { CatalogExportMenu } from './catalog-export-menu'
 import { PRODUCTS_HEADING_ID } from './delete-product-button'
 import { MergeProductsDialog } from './merge-products-dialog'
 import { ProductList } from './product-list'
@@ -390,15 +390,11 @@ export const ProductEditor = ({
             Lista de produtos
           </h2>
           <p className="text-sm text-muted-foreground">
-            Clique num produto da loja para alterar os dados ou a foto, ou na
-            lixeira para excluir. Um produto do catálogo da comunidade abre já
-            preenchido, pronto para cadastrar. Para juntar produtos cadastrados
-            separados por engano, selecione-os e clique em Mesclar. Cada produto
-            da loja mostra se já está no catálogo da comunidade ou o que falta
-            para entrar.
+            Clique num produto para abrir. Para juntar repetidos, selecione-os e
+            clique em Mesclar.
           </p>
         </div>
-        <CatalogExportButton onFinished={() => codeInput.current?.focus()} />
+        <CatalogExportMenu onFinished={() => codeInput.current?.focus()} />
         <div className="max-w-full overflow-x-auto">
           <ToggleGroup
             variant="outline"

@@ -49,7 +49,8 @@ import {
   type OfferChecks
 } from '@/models/store-system/store-system'
 
-import { CLEAR_NOTE, ClearOfferButton } from './clear-offer-button'
+import { ClearOfferButton } from './clear-offer-button'
+import { CLEAR_NOTE } from './clear-offer-dialog'
 import type { MoveTarget } from './move-product-button'
 import { RemovePageButton } from './remove-page-button'
 import { SlotField, type SlotKeyboardMove } from './slot-field'

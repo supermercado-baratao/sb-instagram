@@ -115,7 +115,7 @@ const saveStoreSystem = async (page: Page, url: string, apiKey = '') => {
   await page.goto('/configuracoes/sistema-da-loja')
   await page.getByLabel('Endereço da API').fill(url)
   await page.getByLabel('Chave da API').fill(apiKey)
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(
     page.getByText(
       url ? 'Sistema da loja salvo.' : 'Sistema da loja desligado.'
@@ -157,7 +157,7 @@ test('fills a scanned product with today’s price and refreshes every price', a
   await page.getByLabel('Chave da API').fill(API_KEY)
   await page.getByRole('button', { name: 'Testar conexão' }).click()
   await expect(page.getByText('O sistema da loja respondeu.')).toBeVisible()
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Sistema da loja salvo.')).toBeVisible()
   await expect(page.getByText('Há uma chave salva')).toBeVisible()
 
@@ -262,7 +262,7 @@ test('says what is missing before the store system is set up, and hides it for a
   })
   await unused.click()
   await expect(page.getByLabel('Endereço da API')).toBeDisabled()
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(
     page.getByText('A oferta não mostra mais o sistema da loja.')
   ).toBeVisible()
@@ -272,7 +272,7 @@ test('says what is missing before the store system is set up, and hides it for a
 
   await page.goto('/configuracoes/sistema-da-loja')
   await unused.click()
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await page.goto('/')
   await expect(refresh).toBeVisible()
 })

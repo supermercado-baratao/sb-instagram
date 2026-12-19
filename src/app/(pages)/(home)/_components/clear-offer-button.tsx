@@ -3,21 +3,9 @@
 import type { LucideIcon } from 'lucide-react'
 import { type ComponentProps, useRef, useState } from 'react'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger
-} from '@/app/components/ui/shadcn/alert-dialog'
 import { Button } from '@/app/components/ui/shadcn/button'
 
-export const CLEAR_NOTE =
-  'A limpeza só vale depois de salvar a oferta, e as ofertas geradas não mudam.'
+import { ClearOfferDialog } from './clear-offer-dialog'
 
 type ClearOfferButtonProps = {
   label: string
@@ -34,58 +22,33 @@ export const ClearOfferButton = ({
   label,
   size,
   icon: Icon,
-  title,
-  description,
   disabled,
-  onConfirm,
-  getNextField
+  ...dialog
 }: ClearOfferButtonProps) => {
   const [open, setOpen] = useState(false)
-  const confirmed = useRef(false)
+  const button = useRef<HTMLButtonElement>(null)
 
   return (
-    <AlertDialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next) confirmed.current = false
-        setOpen(next)
-      }}
-    >
-      <AlertDialogTrigger
-        render={
-          <Button
-            variant="outline"
-            size={size}
-            disabled={disabled}
-            focusableWhenDisabled
-          />
-        }
+    <>
+      <Button
+        ref={button}
+        variant="outline"
+        size={size}
+        disabled={disabled}
+        focusableWhenDisabled
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
       >
         <Icon data-icon="inline-start" aria-hidden />
         {label}
-      </AlertDialogTrigger>
-      <AlertDialogContent
-        // A scanner types right after clearing, and the trigger may be disabled by then
-        finalFocus={() => (confirmed.current ? getNextField() : true)}
-      >
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            onClick={() => {
-              confirmed.current = true
-              setOpen(false)
-              onConfirm()
-            }}
-          >
-            {label}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      </Button>
+      <ClearOfferDialog
+        {...dialog}
+        label={label}
+        open={open}
+        onOpenChange={setOpen}
+        opener={button}
+      />
+    </>
   )
 }

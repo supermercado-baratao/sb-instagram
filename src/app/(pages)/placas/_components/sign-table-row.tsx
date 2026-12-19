@@ -18,7 +18,6 @@ import {
 } from '@/app/components/ui/shadcn/dropdown-menu'
 import { TableCell, TableRow } from '@/app/components/ui/shadcn/table'
 import { getSignText, type Product } from '@/models/product/product'
-import { getSignProfileName } from '@/models/sign/profile'
 import {
   getSignKind,
   getSignKindChanges,
@@ -39,6 +38,9 @@ export const getSignName = (sign: SignItem) => {
   const text = getSignText(sign.product)
   return [text.name, text.brand].filter(Boolean).join(' ')
 }
+
+export const getSignPriceId = (id: string, key: number) =>
+  `${id}-sign-${key}-price`
 
 // The group's title has the measures, which would be cut off in the column
 const sizeOptions = signSizes.map(({ id, name }) => ({
@@ -117,15 +119,22 @@ export const SignTableRow = ({
           <span className="font-mono">{product.codes[0]}</span>
           {text.unit && ` · ${text.unit}`}
         </p>
-        <p className="text-xs text-muted-foreground">
-          <span className="sr-only">Perfil: </span>
-          {getSignProfileName(sign.profile)}
-          {templateName && ` · ${templateName}`}
-        </p>
+        {(sign.profile || templateName) && (
+          <p className="text-xs text-muted-foreground">
+            {sign.profile && (
+              <>
+                <span className="sr-only">Perfil: </span>
+                {sign.profile.name}
+              </>
+            )}
+            {sign.profile && templateName && ' · '}
+            {templateName}
+          </p>
+        )}
       </TableCell>
       <TableCell className="whitespace-normal">
         <SignPriceField
-          id={`${rowId}-price`}
+          id={getSignPriceId(id, signKey)}
           productName={name}
           priceInCents={sign.priceInCents}
           source={priceSource}

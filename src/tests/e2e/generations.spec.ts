@@ -90,6 +90,6 @@ test('copies the chosen pages of a generation to the end of the offer', async ({
     .getByRole('alertdialog', { name: 'Remover a arte 2?' })
     .getByRole('button', { name: 'Remover' })
     .click()
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 })

@@ -53,7 +53,11 @@ import { SignSizesField, SignTemplateSelect } from './sign-look-fields'
 import { SignScanField } from './sign-scan-field'
 import { kindOptions, SignSelect } from './sign-select'
 import { SignSheetPreview } from './sign-sheet-preview'
-import { getSignCheckboxSelector, SignTableRow } from './sign-table-row'
+import {
+  getSignCheckboxSelector,
+  getSignPriceId,
+  SignTableRow
+} from './sign-table-row'
 
 export const SIGNS_PDF_PATH = '/placas/placas.pdf'
 
@@ -173,12 +177,14 @@ export const SignEditor = ({
   const sheets = getSignSheets(list.signs, list)
   const checkedSigns = list.signs.filter(({ key }) => checkedKeys.has(key))
   const copyCount = list.signs.reduce((total, { copies }) => total + copies, 0)
-  const missingPrice = findSignWithoutPrice(list.signs) !== -1
+  const missingPriceIndex = findSignWithoutPrice(list.signs)
   const printHint = (() => {
     if (list.signs.length === 0) return 'Adicione placas para imprimir.'
-    if (missingPrice) return 'Digite o preço de todas as placas para imprimir.'
-    if (dirty) return 'Salve as alterações para imprimir.'
+    if (missingPriceIndex !== -1) return 'Falta o preço de alguma placa.'
+    return `${copyCount === 1 ? '1 placa' : `${copyCount} placas`} em ${sheets.length === 1 ? '1 folha' : `${sheets.length} folhas`}, em PDF numa nova aba.`
   })()
+
+  const canOpenPdf = !dirty && list.signs.length > 0 && missingPriceIndex === -1
 
   const updateSign = (key: number, changes: Partial<SignItem>) =>
     setList((current) => ({
@@ -415,25 +421,61 @@ export const SignEditor = ({
     setPhotoVersion(Date.now())
   }
 
-  const save = () => {
+  // Answers whether the list was saved
+  const saveList = async () => {
     const requested = toSignList(list)
+    const result = await saveSignListAction(
+      toStoredSignList(requested),
+      version
+    )
+    if (result.status === 'conflict') {
+      showConflict(result.savedAt)
+      return false
+    }
+    if (result.status === 'error') {
+      // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
+      toast.error(result.message, { duration: Infinity })
+      return false
+    }
+    setSavedList(requested)
+    setVersion(result.version)
+    toast.success('Placas salvas.')
+    return true
+  }
+
+  const save = () => {
     startSave(async () => {
-      const result = await saveSignListAction(
-        toStoredSignList(requested),
-        version
-      )
-      if (result.status === 'conflict') {
-        showConflict(result.savedAt)
-        return
+      await saveList()
+    })
+  }
+
+  const focusMissingPrice = () => {
+    const field = document.querySelector<HTMLElement>(
+      `#${CSS.escape(getSignPriceId(id, list.signs[missingPriceIndex].key))}`
+    )
+    field?.focus()
+    field?.scrollIntoView({ block: 'center' })
+    setStatus('Digite o preço desta placa para imprimir.')
+  }
+
+  const saveAndPrint = () => {
+    // Opened by the click itself, since a browser blocks a tab opened after the save answers
+    const tab = window.open('', '_blank')
+    startSave(async () => {
+      let saved = false
+      try {
+        saved = await saveList()
+      } finally {
+        if (!saved) tab?.close()
       }
-      if (result.status === 'error') {
-        // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
-        toast.error(result.message, { duration: Infinity })
-        return
+      if (!saved) return
+      if (tab) tab.location.href = SIGNS_PDF_PATH
+      else {
+        toast.warning(
+          'O navegador bloqueou a nova aba. As placas estão salvas: clique em Imprimir placas.',
+          { duration: Infinity }
+        )
       }
-      setSavedList(requested)
-      setVersion(result.version)
-      toast.success('Placas salvas.')
     })
   }
 
@@ -455,7 +497,7 @@ export const SignEditor = ({
               <UserRound data-icon="inline-start" aria-hidden />
               {profiles.current
                 ? `Perfil: ${profiles.current.name}`
-                : 'Sem perfil'}
+                : 'Escolher perfil'}
               <span className="sr-only"> (mudar em Configurações)</span>
             </GuardedLink>
           </div>
@@ -474,17 +516,7 @@ export const SignEditor = ({
               )}
               {saving ? 'Salvando…' : 'Salvar'}
             </Button>
-            {printHint ? (
-              <Button
-                variant="outline"
-                disabled
-                focusableWhenDisabled
-                aria-describedby={`${id}-print-hint`}
-              >
-                <Printer data-icon="inline-start" aria-hidden />
-                Imprimir placas
-              </Button>
-            ) : (
+            {canOpenPdf ? (
               <a
                 href={SIGNS_PDF_PATH}
                 target="_blank"
@@ -495,11 +527,23 @@ export const SignEditor = ({
                 <Printer data-icon="inline-start" aria-hidden />
                 Imprimir placas
               </a>
+            ) : (
+              <Button
+                variant="outline"
+                disabled={saving || list.signs.length === 0}
+                focusableWhenDisabled
+                aria-describedby={`${id}-print-hint`}
+                onClick={
+                  missingPriceIndex === -1 ? saveAndPrint : focusMissingPrice
+                }
+              >
+                <Printer data-icon="inline-start" aria-hidden />
+                {dirty ? 'Salvar e imprimir' : 'Imprimir placas'}
+              </Button>
             )}
           </div>
           <p id={`${id}-print-hint`} className="text-sm text-muted-foreground">
-            {printHint ??
-              `${copyCount === 1 ? '1 placa' : `${copyCount} placas`} em ${sheets.length === 1 ? '1 folha' : `${sheets.length} folhas`}, abertas em PDF numa nova aba.`}
+            {printHint}
           </p>
         </div>
       </header>
