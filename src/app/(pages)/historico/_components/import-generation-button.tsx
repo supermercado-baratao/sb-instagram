@@ -39,7 +39,7 @@ const describePages = (pageCount: number) =>
 const getButtonLabel = (reading: boolean, importing: boolean) => {
   if (reading) return 'Lendo arquivo…'
   if (importing) return 'Importando…'
-  return 'Importar para o histórico'
+  return 'Importar oferta gerada'
 }
 
 const PreviewList = ({ preview }: { preview: Preview }) => {
@@ -166,8 +166,7 @@ export const ImportGenerationButton = () => {
       </Button>
       <p id={DESCRIPTION_ID} className="text-sm text-muted-foreground">
         Escolha o arquivo .zip baixado em &quot;Baixar tudo (ZIP)&quot;, por
-        exemplo oferta-3-completa.zip. Ele entra no histórico como uma oferta
-        nova.
+        exemplo oferta-3-completa.zip. Ele entra na lista como uma oferta nova.
       </p>
       <AlertDialog
         open={open}
@@ -182,9 +181,8 @@ export const ImportGenerationButton = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Importar esta oferta?</AlertDialogTitle>
             <AlertDialogDescription>
-              Ela entra no histórico com o próximo número e a data em que foi
-              gerada. A oferta atual e o resto do histórico continuam como
-              estão.
+              Ela entra na lista com o próximo número e a data em que foi
+              gerada. A oferta atual e as outras geradas continuam como estão.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {preview && <PreviewList preview={preview} />}

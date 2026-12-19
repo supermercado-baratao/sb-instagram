@@ -22,7 +22,7 @@ test('downloads a whole generation and imports it back as a new one', async ({
 
   const importButton = page
     .getByRole('main')
-    .getByRole('button', { name: 'Importar para o histórico' })
+    .getByRole('button', { name: 'Importar oferta gerada' })
   await page.locator('input[type="file"]').setInputFiles(await download.path())
   const dialog = page.getByRole('alertdialog', {
     name: 'Importar esta oferta?'
@@ -45,11 +45,9 @@ test('refuses a file that is not a generation', async ({ page }) => {
     mimeType: 'application/zip',
     buffer: Buffer.from('not a zip')
   })
+  await expect(page.getByText(/não é uma oferta gerada pelo app/)).toBeVisible()
   await expect(
-    page.getByText(/não é uma oferta do histórico do app/)
-  ).toBeVisible()
-  await expect(
-    page.getByRole('button', { name: 'Importar para o histórico' })
+    page.getByRole('button', { name: 'Importar oferta gerada' })
   ).toBeFocused()
 })
 

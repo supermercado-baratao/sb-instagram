@@ -35,7 +35,7 @@ const describeMissing = (count: number) =>
 // Only rendered while the dialog is open, so the time is written in the browser's zone
 const describeBackup = (backup: OfferBackupSummary) => {
   const replacedAt = new Date(backup.replacedAt)
-  return `Traz de volta a oferta como estava até ${dateFormatter.format(replacedAt)} às ${timeFormatter.format(replacedAt)}: ${describePages(backup.pageCount)} e ${describeProducts(backup.productCount)}, com os preços, a validade e os textos do destaque.${backup.missingProductCount > 0 ? describeMissing(backup.missingProductCount) : ''} A oferta atual fica guardada no lugar dela, então dá para desfazer voltando à versão anterior de novo. O histórico não muda.`
+  return `Traz de volta a oferta como estava até ${dateFormatter.format(replacedAt)} às ${timeFormatter.format(replacedAt)}: ${describePages(backup.pageCount)} e ${describeProducts(backup.productCount)}, com os preços, a validade e os textos do destaque.${backup.missingProductCount > 0 ? describeMissing(backup.missingProductCount) : ''} A oferta atual fica guardada no lugar dela, então dá para desfazer voltando à versão anterior de novo. As ofertas geradas não mudam.`
 }
 
 type RestoreOfferButtonProps = {

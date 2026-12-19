@@ -186,7 +186,7 @@ export const VoiceAudioDialog = ({
               ? 'Um áudio por arte, para ouvir e gerar de novo só o que precisar.'
               : 'Esta oferta guarda o roteiro inteiro, num áudio só. As novas têm um áudio por arte.'}
             {progress &&
-              ' Pode fechar esta janela enquanto os áudios são gerados, mas continue no Histórico.'}
+              ' Pode fechar esta janela enquanto os áudios são gerados, mas continue em Ofertas geradas.'}
           </DialogDescription>
           {!voiceSettings.hasApiKey && (
             <Alert>

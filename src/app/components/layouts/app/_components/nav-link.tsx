@@ -9,15 +9,18 @@ import { buttonVariants } from '@/app/components/ui/shadcn/button'
 
 type NavLinkProps = {
   href: string
+  // A page of the same section outside the link's path
+  sectionHref?: string
   children: ReactNode
 }
 
-export const NavLink = ({ href, children }: NavLinkProps) => {
+export const NavLink = ({ href, sectionHref, children }: NavLinkProps) => {
   const pathname = usePathname()
   // A nested page such as the backup settings still marks its section, but only the section page
   // itself is the current page (https://www.w3.org/TR/wai-aria-1.2/#aria-current)
-  const current =
-    pathname === href ? 'page' : pathname.startsWith(`${href}/`) || undefined
+  const inSection =
+    pathname === sectionHref || pathname.startsWith(`${href}/`) || undefined
+  const current = pathname === href ? 'page' : inSection
 
   return (
     <GuardedLink

@@ -39,9 +39,9 @@ export const BackupPanel = () => (
         </h2>
         <p className="text-sm text-muted-foreground">
           O arquivo leva os produtos e as fotos, a oferta, a marca e o logo, a
-          locução e todo o histórico. O app continua funcionando enquanto o
-          backup é baixado. Guarde uma cópia num pendrive, num HD externo ou na
-          nuvem.
+          locução e todas as ofertas geradas. O app continua funcionando
+          enquanto o backup é baixado. Guarde uma cópia num pendrive, num HD
+          externo ou na nuvem.
         </p>
       </div>
       <a

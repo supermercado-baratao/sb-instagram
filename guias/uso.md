@@ -14,7 +14,7 @@ No fim, cada arte sai assim, pronta para postar:
 2. [Produtos](#2-produtos)
 3. [Oferta](#3-oferta)
 4. [Gerar oferta](#4-gerar-oferta)
-5. [Histórico](#5-histórico)
+5. [Ofertas geradas](#5-ofertas-geradas)
 6. [Locução](#6-locução)
 7. [A oferta da semana seguinte](#7-a-oferta-da-semana-seguinte)
 8. [Avisos de funcionamento](#8-avisos-de-funcionamento)
@@ -26,12 +26,11 @@ No fim, cada arte sai assim, pronta para postar:
 
 O menu no topo segue a ordem do trabalho da semana:
 
-- **Oferta:** monta as artes da oferta atual.
+- **Ofertas:** a aba **Atual** monta as artes da oferta da semana, e a aba **Geradas** guarda as ofertas já geradas, com as artes, o PDF e os textos.
 - **Placas:** as placas de preço da gôndola, para imprimir em folhas A4.
 - **Locução:** o roteiro do comercial em áudio e como a voz fala cada produto.
 - **Avisos:** uma arte com os horários da loja em feriados e datas especiais.
 - **Produtos:** o cadastro dos produtos do mercado.
-- **Histórico:** as ofertas já geradas, com as artes, o PDF e os textos.
 - **Configurações**, no canto direito: a marca do mercado, o seu perfil, as fontes das placas, a voz da locução, o sistema da loja e o backup.
 
 ## 1. Primeira configuração
@@ -223,19 +222,19 @@ A conferência só avisa: ela não muda a oferta, não fica salva e não impede 
 
 ## 4. Gerar oferta
 
-Com a oferta salva, clique em **Gerar oferta**. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro da locução e a lista de produtos, e guarda tudo no **Histórico**. Isso pode levar alguns segundos.
+Com a oferta salva, clique em **Gerar oferta**. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro da locução e a lista de produtos, e guarda tudo em **Ofertas** → **Geradas**. Isso pode levar alguns segundos.
 
-![Aviso Oferta 2 gerada com o link Ver no histórico](./imagens/uso/gerar-oferta-aviso.png)
+![Aviso Oferta 2 gerada com o link Ver ofertas geradas](./imagens/uso/gerar-oferta-aviso.png)
 
 O botão fica desativado enquanto houver alterações não salvas: o que é gerado é sempre a oferta salva.
 
-## 5. Histórico
+## 5. Ofertas geradas
 
-Cada oferta gerada fica guardada no **Histórico**, numerada e com a validade, exatamente como estava ao gerar. Mudar a oferta, um produto ou a marca depois não altera o que já foi gerado.
+Cada oferta gerada fica guardada em **Ofertas**, na aba **Geradas**, numerada e com a validade, exatamente como estava ao gerar. Mudar a oferta, um produto ou a marca depois não altera o que já foi gerado.
 
 Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta ficam no botão **Ações**, no canto de cima à direita da oferta:
 
-![Histórico com o menu Ações de uma oferta aberto](./imagens/uso/historico.png)
+![Ofertas geradas com o menu Ações de uma oferta aberto](./imagens/uso/historico.png)
 
 - **Baixar artes (feed):** um `.zip` com as artes em PNG, prontas para postar no feed do Instagram.
 - **Baixar artes (Stories):** as mesmas artes no formato dos Stories. Uma oferta gerada antes desta versão do app tem só as do feed.
@@ -243,9 +242,9 @@ Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta fica
 - **Roteiro da locução** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava a locução.
 - **Áudio da locução:** gera e toca os áudios da locução pela ElevenLabs (veja [abaixo](#gerar-os-áudios-da-locução)). Sem a chave salva, o app diz o que falta e leva à configuração.
 - **Baixar dados (JSON):** os dados da oferta, para quem monta o anúncio fora do app.
-- **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para o histórico de outra instalação com **Importar para o histórico**, no topo da página.
+- **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para outra instalação com **Importar oferta gerada**, no topo da página.
 - **Copiar para a oferta atual:** traz artes desta oferta de volta para a oferta atual (veja [abaixo](#7-a-oferta-da-semana-seguinte)).
-- **Excluir:** apaga a oferta do histórico, depois de confirmar.
+- **Excluir:** apaga a oferta gerada, depois de confirmar.
 
 ![Janela Roteiro da locução com o texto pronto para copiar](./imagens/uso/historico-roteiro.png)
 
@@ -256,7 +255,7 @@ Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → L
 ![Janela Áudio da locução com um áudio por arte](./imagens/uso/historico-audio.png)
 
 1. Clique em **Gerar áudios**. O app mostra quantos caracteres serão enviados, que é o que a ElevenLabs cobra, e a voz e o modelo do seu perfil, que podem ser trocados só desta vez.
-2. Clique em **Gerar**. Cada arte vira um áudio, um de cada vez, e pode levar alguns minutos. Dá para fechar a janela, mas continue no **Histórico**: ao sair da página, o app para antes do próximo áudio.
+2. Clique em **Gerar**. Cada arte vira um áudio, um de cada vez, e pode levar alguns minutos. Dá para fechar a janela, mas continue em **Ofertas geradas**: ao sair da página, o app para antes do próximo áudio.
 3. Ouça cada um. Se um trecho não ficou bom, clique em **Gerar de novo** nele: só esse áudio é trocado, e ele é cobrado outra vez.
 4. **Baixar áudios (ZIP)** baixa todos em MP3.
 
@@ -292,7 +291,7 @@ Para ajustar um produto só, clique no lápis ao lado dele na pré-visualizaçã
 
 ![Janela Editar locução de um produto](./imagens/uso/locucao-editar.png)
 
-Clique em **Salvar** para guardar o roteiro e o dicionário. As ofertas geradas a partir daí usam o texto novo; as que já estão no histórico continuam como foram geradas.
+Clique em **Salvar** para guardar o roteiro e o dicionário. As ofertas geradas a partir daí usam o texto novo; as já geradas não mudam.
 
 ## 7. A oferta da semana seguinte
 
@@ -306,7 +305,7 @@ A janela de confirmação diz quantas artes e produtos são afetados. Nada muda 
 
 ![Janela de confirmação para limpar os preços de todas as artes](./imagens/uso/oferta-limpar-precos.png)
 
-Para reaproveitar uma arte de uma semana anterior (a do açougue, por exemplo), abra **Ações** na oferta do **Histórico** e clique em **Copiar para a oferta atual**. Marque as artes que quer e confirme: elas entram no fim da oferta atual, com os produtos e os preços. Um produto que a oferta atual já tem mantém o preço de lá.
+Para reaproveitar uma arte de uma semana anterior (a do açougue, por exemplo), vá em **Ofertas** → **Geradas**, abra **Ações** na oferta e clique em **Copiar para a oferta atual**. Marque as artes que quer e confirme: elas entram no fim da oferta atual, com os produtos e os preços. Um produto que a oferta atual já tem mantém o preço de lá.
 
 ![Janela Copiar artes com a arte 3 marcada](./imagens/uso/historico-copiar-artes.png)
 
@@ -325,7 +324,7 @@ Clique em **Baixar imagem** para baixar o PNG, pronto para postar. Para ter a ar
 
 ![Arte de aviso nos Stories, com o tema das cores da loja](./imagens/uso/avisos-stories.png)
 
-Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima vez, a tela abre com ele, pronto para mudar as datas do feriado seguinte. **Baixar imagem** não salva, e o app pergunta antes de sair quando há alterações não salvas. O mercado guarda um aviso só, que entra no backup, mas não no **Histórico**.
+Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima vez, a tela abre com ele, pronto para mudar as datas do feriado seguinte. **Baixar imagem** não salva, e o app pergunta antes de sair quando há alterações não salvas. O mercado guarda um aviso só, que entra no backup, mas não nas ofertas geradas.
 
 ## 9. Placas de preço
 
@@ -378,7 +377,7 @@ Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela,
 
 ![Folhas do PDF: a placa da alcatra em paisagem, as faixas de gôndola e duas placas de promoção em retrato](./imagens/uso/placas-pdf.png)
 
-A lista entra no backup, mas não no **Histórico**.
+A lista entra no backup, mas não nas ofertas geradas.
 
 ## Configurações
 
@@ -421,7 +420,7 @@ Em **Configurações** → **Locução**, a loja liga o app à sua conta da [Ele
 
 O modelo padrão é o Eleven v3. Cada modelo tem um limite de caracteres por áudio, que a tela mostra, e pode ler as marcações de tom de um jeito diferente.
 
-A chave salva não aparece mais na tela. Para parar de usar a ElevenLabs, marque **Remover a chave salva** e salve; os áudios já gerados continuam no histórico.
+A chave salva não aparece mais na tela. Para parar de usar a ElevenLabs, marque **Remover a chave salva** e salve; os áudios já gerados continuam nas ofertas geradas.
 
 ### Sistema da loja
 
@@ -437,7 +436,7 @@ Sem o endereço, **Atualizar preços** e **Conferir oferta** continuam na oferta
 
 ### Backup
 
-Em **Configurações** → **Backup**, **Baixar backup** baixa num único `.zip` tudo o que o mercado cadastrou: produtos e fotos, oferta, marca e logo, placas e fontes, locução e histórico. Guarde uma cópia fora do computador do app.
+Em **Configurações** → **Backup**, **Baixar backup** baixa num único `.zip` tudo o que o mercado cadastrou: produtos e fotos, oferta, marca e logo, placas e fontes, locução e ofertas geradas. Guarde uma cópia fora do computador do app.
 
 **Restaurar backup** substitui todos os dados do app pelos de um backup. Antes de aplicar, o app mostra o que muda:
 

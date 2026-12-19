@@ -17,7 +17,7 @@ import {
 import { Button } from '@/app/components/ui/shadcn/button'
 
 export const CLEAR_NOTE =
-  'A limpeza só vale depois de salvar a oferta, e o histórico não muda.'
+  'A limpeza só vale depois de salvar a oferta, e as ofertas geradas não mudam.'
 
 type ClearOfferButtonProps = {
   label: string

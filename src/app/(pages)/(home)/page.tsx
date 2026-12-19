@@ -3,9 +3,10 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 
+import { OfferTabs } from '@/app/components/blocks/offer/offer-tabs'
 import { AppLayout } from '@/app/components/layouts/app'
 import { getPosterBrand } from '@/app/helpers/brand-poster'
-import { getLegacyTabPath } from '@/app/helpers/navigation'
+import { getLegacyTabPath, OFFER_PATH } from '@/app/helpers/navigation'
 import { database } from '@/infra/database/client'
 import { brandModel } from '@/models/brand/model'
 import { catalogModel } from '@/models/catalog/model'
@@ -21,7 +22,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
   await connection()
   return {
     title: brandModel.findSettings(database)
-      ? 'Oferta'
+      ? 'Oferta atual'
       : 'Configure a sua marca'
   }
 }
@@ -49,15 +50,17 @@ const HomePage = async ({ searchParams }: PageProps<'/'>) => {
   return (
     <AppLayout brand={brand}>
       <main className={MAIN_CLASS_NAME}>
-        <OfferEditor
-          offer={offerModel.findOrCreate(database, templates[0].id)}
-          version={offerModel.findVersion(database)}
-          backup={offerModel.findBackup(database)}
-          brand={getPosterBrand(brand)}
-          templates={templates}
-          noEanImages={await catalogModel.listNoEanImages()}
-          storeSystem={storeSystemModel.findStatus(database)}
-        />
+        <OfferTabs current={OFFER_PATH}>
+          <OfferEditor
+            offer={offerModel.findOrCreate(database, templates[0].id)}
+            version={offerModel.findVersion(database)}
+            backup={offerModel.findBackup(database)}
+            brand={getPosterBrand(brand)}
+            templates={templates}
+            noEanImages={await catalogModel.listNoEanImages()}
+            storeSystem={storeSystemModel.findStatus(database)}
+          />
+        </OfferTabs>
       </main>
     </AppLayout>
   )

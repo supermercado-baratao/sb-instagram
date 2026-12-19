@@ -298,52 +298,52 @@ describe('prepareImport refuses', () => {
     [
       'a missing page',
       (files) => delete files['pagina-2.png'],
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'an extra page',
       (files) => (files['pagina-3.png'] = files['pagina-1.png']),
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'Stories arts for only some pages',
       (files) => delete files['pagina-2-stories.png'],
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'a Stories art that is not a PNG',
       (files) => (files['pagina-1-stories.png'] = strToU8('not png')),
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'a page that is not a PNG',
       (files) => (files['pagina-1.png'] = strToU8('not png')),
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'a PDF that is not a PDF',
       (files) => (files['paginas.pdf'] = strToU8('nope')),
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'a missing manifest',
       (files) => delete files['geracao.json'],
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'a broken offer export',
       (files) => (files['ofertas.json'] = strToU8('{')),
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'an unknown entry',
       (files) => (files['notas.txt'] = strToU8('oi')),
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'an entry outside the folder',
       (files) => (files['../pagina-1.png'] = files['pagina-1.png']),
-      /não é uma oferta do histórico/
+      /não é uma oferta gerada/
     ],
     [
       'a newer version',
@@ -374,7 +374,7 @@ describe('prepareImport refuses', () => {
       generationArchiveModel.prepareImport(target.database, archive, {
         directory: target.directory
       })
-    ).rejects.toThrow(/não é uma oferta do histórico/)
+    ).rejects.toThrow(/não é uma oferta gerada/)
     expect(await readdir(target.directory)).toEqual([])
   })
 })

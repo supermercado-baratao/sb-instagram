@@ -59,7 +59,9 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
   await expect(page.getByText(/Oferta \d+ gerada\./)).toBeVisible()
   // Edits made after generating must still ask before the toast's link leaves the page
   await page.getByLabel('Título do destaque').fill('Editado depois de gerar')
-  const viewGenerations = page.getByRole('link', { name: 'Ver no histórico' })
+  const viewGenerations = page.getByRole('link', {
+    name: 'Ver ofertas geradas'
+  })
   const leaveDialog = page.getByRole('alertdialog', {
     name: 'Sair sem salvar?'
   })
@@ -181,11 +183,9 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
     .getByRole('alertdialog', { name: `Excluir a oferta ${number}?` })
     .getByRole('button', { name: 'Excluir' })
     .click()
+  await expect(page.getByText(`Oferta ${number} excluída.`)).toBeVisible()
   await expect(
-    page.getByText(`Oferta ${number} excluída do histórico.`)
-  ).toBeVisible()
-  await expect(
-    page.getByRole('heading', { name: 'Histórico', level: 1 })
+    page.getByRole('heading', { name: 'Ofertas geradas', level: 1 })
   ).toBeFocused()
 })
 
