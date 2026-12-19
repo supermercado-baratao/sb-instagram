@@ -36,11 +36,17 @@ export type LegacyRadioScriptBlock =
 
 export type RadioListItem = { number: number; text: string; price: string }
 
+// One round of the script, named after the offer page it speaks
+export type RadioScriptBlock = { pageNumber: number; text: string }
+
 export type RadioScript = {
   // Version 2 was generated from the fixed blocks, which could leave pages out or ask for pages
   // the offer didn't have; version 3 always takes every page
   version: 2 | 3
   script: string
+  // The script cut by round, so each one is recorded on its own (#73); a generation recorded before
+  // it has none
+  blocks?: RadioScriptBlock[]
   list: RadioListItem[]
   // Only in version 2: offer page numbers (1-based) that no products block took
   unusedPages?: number[]
@@ -242,18 +248,17 @@ export const getEditedVoiceText = (
   suggestion: string
 ) => (saved === null && value.trim() === suggestion.trim() ? '' : value)
 
-// The script in parts, so the Locução page can show each product's line next to a way of
-// changing what it speaks (#111). The marker cycle restarts in each round
-export const getRadioScriptParts = (
+// The marker cycle restarts in each round
+const getRoundParts = (
   content: OfferContent,
   template: RadioScriptTemplate,
   pronunciations: Pronunciation[]
-): RadioScriptPart[] => {
+): { pageNumber: number; parts: RadioScriptPart[] }[] => {
   const { opening, closings, sequence, priceMarkers, speakRepeatedOnce } =
     normalizeRadioScriptTemplate(template)
   const rounds = getRadioScriptRounds(content, speakRepeatedOnce)
   const closingIds = getClosingSequence(sequence, rounds.length)
-  return rounds.flatMap(({ pageNumber, items }, roundIndex) => {
+  return rounds.map(({ pageNumber, items }, roundIndex) => {
     const lines = items.map((item, index) => {
       const voiceText = getProductVoiceText(item.product, pronunciations)
       const marker =
@@ -268,15 +273,36 @@ export const getRadioScriptParts = (
       }
     })
     const closing = closings.find(({ id }) => id === closingIds[roundIndex])
-    return [
-      ...(opening === '' ? [] : [{ type: 'text' as const, text: opening }]),
-      { type: 'products' as const, pageNumber, lines },
-      ...(closing && closing.text !== ''
-        ? [{ type: 'text' as const, text: closing.text }]
-        : [])
-    ]
+    return {
+      pageNumber,
+      parts: [
+        ...(opening === '' ? [] : [{ type: 'text' as const, text: opening }]),
+        { type: 'products' as const, pageNumber, lines },
+        ...(closing && closing.text !== ''
+          ? [{ type: 'text' as const, text: closing.text }]
+          : [])
+      ]
+    }
   })
 }
+
+// The script in parts, so the Locução page can show each product's line next to a way of
+// changing what it speaks (#111)
+export const getRadioScriptParts = (
+  content: OfferContent,
+  template: RadioScriptTemplate,
+  pronunciations: Pronunciation[]
+): RadioScriptPart[] =>
+  getRoundParts(content, template, pronunciations).flatMap(({ parts }) => parts)
+
+const joinParts = (parts: RadioScriptPart[]) =>
+  parts
+    .map((part) =>
+      part.type === 'text'
+        ? part.text
+        : part.lines.map(({ line }) => line).join('\n')
+    )
+    .join('\n\n')
 
 // The list numbers the products across the whole offer
 export const getRadioScript = (
@@ -284,19 +310,18 @@ export const getRadioScript = (
   template: RadioScriptTemplate,
   pronunciations: Pronunciation[]
 ): RadioScript => {
-  const parts = getRadioScriptParts(content, template, pronunciations)
-  const lines = parts.flatMap((part) =>
-    part.type === 'products' ? part.lines : []
-  )
+  const rounds = getRoundParts(content, template, pronunciations)
+  const lines = rounds
+    .flatMap(({ parts }) => parts)
+    .flatMap((part) => (part.type === 'products' ? part.lines : []))
+  const blocks = rounds.map(({ pageNumber, parts }) => ({
+    pageNumber,
+    text: joinParts(parts)
+  }))
   return {
     version: 3,
-    script: parts
-      .map((part) =>
-        part.type === 'text'
-          ? part.text
-          : part.lines.map(({ line }) => line).join('\n')
-      )
-      .join('\n\n'),
+    script: blocks.map(({ text }) => text).join('\n\n'),
+    blocks,
     list: lines.map(({ item, voiceText }, index) => ({
       number: index + 1,
       text: voiceText,

@@ -3,11 +3,7 @@ import { z } from 'zod'
 import { fontIdSchema } from '@/models/font/schema'
 import { productIdSchema } from '@/models/product/schema'
 
-import {
-  SIGN_PROFILE_NAME_MAX_LENGTH,
-  type SignProfile,
-  type SignProfiles
-} from './profile'
+import { SIGN_PROFILE_NAME_MAX_LENGTH, type SignProfile } from './profile'
 import { signBanners, signSizes, signStyles } from './sign'
 import {
   SIGN_LIST_MAX_LENGTH,
@@ -21,30 +17,6 @@ export const signProfileSchema = z.object({
   textFontId: fontIdSchema.nullable(),
   numberFontId: fontIdSchema.nullable()
 }) satisfies z.ZodType<SignProfile>
-
-// The browser's own (#172), read back from localStorage, which may hold anything. A profile that
-// breaks it drops alone
-export const signProfilesSchema = z
-  .object({
-    profiles: z.array(z.unknown()),
-    currentId: z.unknown()
-  })
-  .transform(({ profiles, currentId }): SignProfiles => {
-    const valid = profiles.flatMap((profile) => {
-      const parsed = signProfileSchema
-        .extend({ id: z.string().min(1) })
-        .safeParse(profile)
-      return parsed.success ? [parsed.data] : []
-    })
-    return {
-      profiles: valid,
-      currentId:
-        typeof currentId === 'string' &&
-        valid.some(({ id }) => id === currentId)
-          ? currentId
-          : null
-    }
-  })
 
 const storedSignSchema = z.object({
   productId: productIdSchema,

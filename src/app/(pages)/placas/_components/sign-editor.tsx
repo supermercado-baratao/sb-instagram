@@ -1,17 +1,19 @@
 'use client'
 
-import { Printer, Save } from 'lucide-react'
+import { Printer, Save, UserRound } from 'lucide-react'
 import { useId, useRef, useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
 import { SignFontFaces } from '@/app/components/blocks/sign/font-faces'
 import { showStoreSystemFailure } from '@/app/components/blocks/store-system/store-system-toast'
+import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
+import { PROFILE_SETTINGS_PATH } from '@/app/helpers/navigation'
 import { useSaveConflict } from '@/app/hooks/use-save-conflict'
-import { useSignProfiles } from '@/app/hooks/use-sign-profiles'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
+import { useUserProfiles } from '@/app/hooks/use-user-profiles'
 import type { StoreFont } from '@/models/font/font'
 import { formatPrice, type OfferItem } from '@/models/offer/offer'
 import { getPageTemplate, type PosterTemplate } from '@/models/poster/poster'
@@ -39,7 +41,6 @@ import {
 
 import { findSignPriceAction, saveSignListAction } from './actions'
 import { AddFromOfferDialog } from './add-from-offer-dialog'
-import { ProfileMenu } from './profile-menu'
 import { SignBatchBar } from './sign-batch-bar'
 import { SignGroup } from './sign-group'
 import { SignScanField } from './sign-scan-field'
@@ -121,7 +122,7 @@ export const SignEditor = ({
   fonts
 }: SignEditorProps) => {
   const id = useId()
-  const profiles = useSignProfiles()
+  const profiles = useUserProfiles()
   const currentProfile = profiles.current
     ? toSignProfile(profiles.current)
     : null
@@ -398,7 +399,16 @@ export const SignEditor = ({
             Placas de preço para imprimir em folhas A4.
           </p>
           <div className="-ml-2.5 flex flex-wrap gap-1">
-            <ProfileMenu profiles={profiles} fonts={fonts} disabled={saving} />
+            <GuardedLink
+              href={PROFILE_SETTINGS_PATH}
+              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            >
+              <UserRound data-icon="inline-start" aria-hidden />
+              {profiles.current
+                ? `Perfil: ${profiles.current.name}`
+                : 'Sem perfil'}
+              <span className="sr-only"> (mudar em Configurações)</span>
+            </GuardedLink>
             {templates.length > 1 && template && (
               <TemplateMenu
                 templates={templates}

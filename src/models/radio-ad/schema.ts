@@ -65,11 +65,16 @@ const listItemSchema = z.object({
 
 const pageNumberSchema = z.number().int().positive()
 
+const scriptBlocksSchema = z.array(
+  z.object({ pageNumber: pageNumberSchema, text: z.string() })
+)
+
 // Generations keep the version they were generated with, so both are read
 export const radioScriptSchema = z.discriminatedUnion('version', [
   z.object({
     version: z.literal(3),
     script: z.string(),
+    blocks: scriptBlocksSchema.optional(),
     list: z.array(listItemSchema)
   }),
   z.object({

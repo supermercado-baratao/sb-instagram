@@ -5,6 +5,8 @@ export const SIGNS_PATH = '/placas'
 export const PRODUCTS_PATH = '/produtos'
 export const BRAND_SETTINGS_PATH = '/configuracoes'
 export const BACKUP_PATH = '/configuracoes/backup'
+export const PROFILE_SETTINGS_PATH = '/configuracoes/perfil'
+export const VOICE_SETTINGS_PATH = '/configuracoes/locucao'
 export const FONTS_SETTINGS_PATH = '/configuracoes/fontes'
 export const STORE_SYSTEM_PATH = '/configuracoes/sistema-da-loja'
 

@@ -4,20 +4,13 @@ import { defaultSignFonts, type SignFontMetrics } from './fit-line'
 
 export const SIGN_PROFILE_NAME_MAX_LENGTH = 40
 
-// Who makes the signs and the fonts they like (#172). Profiles live in the browser that created
-// them, so each sign keeps a copy of its maker's, which draws it on any computer
+// Who makes the signs and the fonts they like (#172), the part of a profile (UserProfile) each sign
+// keeps a copy of, which draws it on any computer
 export type SignProfile = {
   name: string
   // null takes the default font
   textFontId: string | null
   numberFontId: string | null
-}
-
-export type SavedSignProfile = SignProfile & { id: string }
-
-export type SignProfiles = {
-  profiles: SavedSignProfile[]
-  currentId: string | null
 }
 
 export type DefaultSignFont = keyof typeof defaultSignFonts
@@ -73,10 +66,7 @@ export const toSignProfile = ({
 export const getSignProfileKey = (profile: SignProfile | null) =>
   profile ? JSON.stringify(toSignProfile(profile)) : ''
 
-export const findCurrentSignProfile = ({ profiles, currentId }: SignProfiles) =>
-  profiles.find(({ id }) => id === currentId)
-
-const getFontLabel = (fonts: StoreFont[], fontId: string | null) =>
+export const getFontLabel = (fonts: StoreFont[], fontId: string | null) =>
   fonts.find(({ id }) => id === fontId)?.name ?? 'padrão'
 
 // What the selection bar offers: this browser's profiles and those the list's signs came with,

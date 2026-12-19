@@ -4,6 +4,8 @@ import {
 } from '@/models/poster/poster'
 import type { RadioScript } from '@/models/radio-ad/radio-script'
 
+import type { VoiceAudio } from './voice-audio'
+
 export type Generation = {
   id: number
   number: number
@@ -13,6 +15,7 @@ export type Generation = {
   // Read from the stored export, so a generation keeps the validity it was generated with
   validUntil: string | null
   radioScript: RadioScript | null
+  voiceAudios: VoiceAudio[]
   createdAt: Date
 }
 

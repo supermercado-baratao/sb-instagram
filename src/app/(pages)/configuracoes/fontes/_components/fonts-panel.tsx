@@ -151,8 +151,8 @@ export const FontsPanel = ({ fonts }: FontsPanelProps) => {
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Fontes</h1>
         <p className="text-muted-foreground">
-          Fontes da loja para as placas de preço. Cada pessoa escolhe as suas
-          num perfil, em Placas.
+          Fontes da loja para as placas de preço. Cada pessoa escolhe as suas em
+          Configurações → Perfil.
         </p>
       </header>
 

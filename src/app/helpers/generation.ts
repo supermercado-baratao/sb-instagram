@@ -1,4 +1,5 @@
 import type { Generation } from '@/models/generation/generation'
+import type { VoiceAudio } from '@/models/generation/voice-audio'
 import {
   DEFAULT_POSTER_FORMAT,
   type PosterFormat
@@ -27,3 +28,9 @@ export const getGenerationPagesArchiveHref = (
   generation: Pick<Generation, 'id'>,
   format: PosterFormat
 ) => getGenerationHref(generation, `paginas.zip${getFormatQuery(format)}`)
+
+// A new recording takes the block's place under the same path, so the URL carries when it was made
+export const getVoiceAudioHref = (
+  generation: Pick<Generation, 'id'>,
+  { block, createdAt }: Pick<VoiceAudio, 'block' | 'createdAt'>
+) => getGenerationHref(generation, `locucao/${block}?v=${createdAt}`)

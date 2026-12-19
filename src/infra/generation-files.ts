@@ -53,6 +53,15 @@ export const readFolderText = (folder: string, fileName: string) =>
 export const removeFolderFile = (folder: string, fileName: string) =>
   rm(getFile(folder, fileName))
 
+export const hasFolder = async (folder: string) => {
+  try {
+    const stats = await stat(folder)
+    return stats.isDirectory()
+  } catch {
+    return false
+  }
+}
+
 export const hasFolderFile = async (folder: string, fileName: string) => {
   try {
     await stat(getFile(folder, fileName))
