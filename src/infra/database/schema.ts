@@ -15,15 +15,16 @@ export const products = sqliteTable(
   {
     // A random UUID (crypto.randomUUID), since a product has no main code to be keyed by (#55)
     id: text().notNull(),
-    // Name and brand as one text, since the poster shows them together (#99)
+    // Without the brand, which a price sign shows apart; every other place joins the two with
+    // getProductName (#181)
     description: text().notNull(),
+    brand: text(),
     unit: text(),
     // How the radio ad speaks the product; null falls back to suggestVoiceText (#72)
     voiceText: text(),
     // A price sign's text, written apart from the description and unit (e.g. "4/30m" on the poster,
     // "4 rolos de 30m" on the sign); null follows the description and unit (#159)
     signName: text(),
-    signBrand: text(),
     signUnit: text(),
     // File name inside photos/, derived by getPhotoFileName and renamed when the codes change
     photo: text()
@@ -57,7 +58,7 @@ export const catalogExports = sqliteTable(
   'catalog_exports',
   {
     productId: text().notNull(),
-    // Hash of the description, unit, codes and photo bytes, see getCatalogFingerprint
+    // Hash of the description, brand, unit, codes and photo bytes, see getCatalogFingerprint
     fingerprint: text().notNull(),
     exportedAt: integer({ mode: 'timestamp_ms' }).notNull()
   },
@@ -253,7 +254,8 @@ export const priceSigns = sqliteTable(
 )
 
 // One row per instance, like the brand: the store's management system API (#154). The key never
-// leaves the server, so only the models read it
+// leaves the server, so only the models read it. No row means the store hasn't set it up yet, and a
+// blank url that it uses none (#182)
 export const storeSystem = sqliteTable(
   'store_system',
   {

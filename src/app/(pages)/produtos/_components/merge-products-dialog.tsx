@@ -23,6 +23,7 @@ import {
   RadioGroupItem
 } from '@/app/components/ui/shadcn/radio-group'
 import type { Product } from '@/models/product/product'
+import { getProductName } from '@/models/product/product'
 
 type MergeProductsDialogProps = {
   open: boolean
@@ -109,8 +110,8 @@ export const MergeProductsDialog = ({
             Mesclar {products.length} produtos?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            O produto que fica mantém descrição, unidade e foto e recebe os
-            códigos dos outros, que serão excluídos junto com as fotos.
+            O produto que fica mantém descrição, marca, unidade e foto e recebe
+            os códigos dos outros, que serão excluídos junto com as fotos.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -133,7 +134,7 @@ export const MergeProductsDialog = ({
                 <RadioGroupItem value={product.id} className="mt-0.5" />
                 <span className="flex min-w-0 flex-1 flex-col text-sm">
                   <span className="font-medium wrap-break-word">
-                    {product.description}
+                    {getProductName(product)}
                   </span>
                   {product.unit && (
                     <span className="text-muted-foreground">

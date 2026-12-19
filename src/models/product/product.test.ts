@@ -3,11 +3,13 @@ import { describe, expect, test } from 'vitest'
 import {
   getPhotoFileName,
   getProductChanges,
+  getProductName,
   getSignText,
   isSafeCode,
   isSameCodeSet,
   isValidCode,
   normalizeCodes,
+  removeBrandFromDescription,
   toStoredSignText
 } from './product'
 
@@ -49,7 +51,7 @@ describe('getProductChanges', () => {
     unit: '5 kg',
     voiceText: null,
     signName: null,
-    signBrand: null,
+    brand: null,
     signUnit: null
   }
 
@@ -64,7 +66,7 @@ describe('getProductChanges', () => {
         unit: '5 kg',
         voiceText: 'Arroz agulhinha Camil',
         signName: 'Arroz agulhinha',
-        signBrand: null,
+        brand: null,
         signUnit: null
       })
     ).toEqual([
@@ -79,12 +81,38 @@ describe('getProductChanges', () => {
   })
 })
 
+describe('getProductName', () => {
+  test.each([
+    ['Café a vácuo', 'Pilão', 'Café a vácuo Pilão'],
+    ['Picanha', null, 'Picanha'],
+    ['Picanha', ' ', 'Picanha'],
+    ['CAFÉ BAHIA ALMOFADA', 'Bahia', 'CAFÉ BAHIA ALMOFADA'],
+    // Only whole words count as the brand
+    ['Salada', 'Sal', 'Salada Sal'],
+    ['-', 'Pilão', '-']
+  ])('%s and %s give %s', (description, brand, name) => {
+    expect(getProductName({ description, brand })).toBe(name)
+  })
+})
+
+describe('removeBrandFromDescription', () => {
+  test.each([
+    ['CAFÉ BAHIA EXTRA FORTE', 'Bahia', 'CAFÉ EXTRA FORTE'],
+    ['Arroz Tio  João', 'tio joão', 'Arroz'],
+    ['Omo Lava roupas', 'Omo', 'Lava roupas'],
+    ['Salada', 'Sal', 'Salada'],
+    ['Salada', null, 'Salada']
+  ])('%s without %s is %s', (description, brand, rest) => {
+    expect(removeBrandFromDescription({ description, brand })).toBe(rest)
+  })
+})
+
 describe('getSignText', () => {
   const product = {
     description: 'Papel higiênico Neve folha dupla',
     unit: '4/30m',
     signName: null,
-    signBrand: null,
+    brand: null,
     signUnit: null
   }
 
@@ -101,7 +129,7 @@ describe('getSignText', () => {
       getSignText({
         ...product,
         signName: 'Papel higiênico folha dupla',
-        signBrand: 'Neve',
+        brand: 'Neve',
         signUnit: '4 rolos de 30m'
       })
     ).toEqual({
@@ -119,14 +147,14 @@ describe('toStoredSignText', () => {
         description: 'Presunto',
         unit: 'Kg',
         signName: 'Presunto',
-        signBrand: 'Sadia',
+        brand: 'Sadia',
         signUnit: 'Kg'
       })
     ).toEqual({
       description: 'Presunto',
       unit: 'Kg',
       signName: null,
-      signBrand: 'Sadia',
+      brand: 'Sadia',
       signUnit: null
     })
   })
@@ -136,7 +164,7 @@ describe('toStoredSignText', () => {
       description: 'Papel higiênico Neve folha dupla',
       unit: '4/30m',
       signName: 'Papel higiênico folha dupla',
-      signBrand: 'Neve',
+      brand: 'Neve',
       signUnit: '4 rolos de 30m'
     }
 

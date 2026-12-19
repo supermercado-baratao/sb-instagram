@@ -14,6 +14,9 @@ import {
 } from './schema'
 
 // Today's price, the one at the checkout (#154). A product the store doesn't sell has none
+// `setup` still shows what depends on the system, with what is missing; `unused` hides it (#182)
+export type StoreSystemStatus = 'on' | 'setup' | 'unused'
+
 export const getStorePrice = ({ product: { store } }: StoreSystemMatch) =>
   store?.active && store.priceInCents !== null && store.priceInCents > 0
     ? store.priceInCents

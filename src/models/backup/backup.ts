@@ -104,7 +104,7 @@ export const getBackupChanges = (
         ['Produtos', 'productCount'],
         ['Artes da oferta', 'offerPageCount'],
         ['Produtos na oferta', 'offerProductCount'],
-        ['Ofertas no histórico', 'generationCount'],
+        ['Ofertas geradas', 'generationCount'],
         ['Termos do dicionário', 'pronunciationCount'],
         ['Placas', 'signCount'],
         ['Fontes', 'fontCount']

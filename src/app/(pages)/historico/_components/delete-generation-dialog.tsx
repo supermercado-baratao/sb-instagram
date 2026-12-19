@@ -48,7 +48,7 @@ export const DeleteGenerationDialog = ({
       }
       deleted.current = true
       getFinalFocus()?.focus()
-      toast.success(`Oferta ${generation.number} excluída do histórico.`)
+      toast.success(`Oferta ${generation.number} excluída.`)
     })
 
   return (
@@ -68,7 +68,7 @@ export const DeleteGenerationDialog = ({
           </AlertDialogTitle>
           <AlertDialogDescription>
             As artes, o PDF e os textos desta oferta serão apagados. A oferta
-            atual e o resto do histórico continuam como estão.
+            atual e as outras geradas continuam como estão.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

@@ -450,3 +450,44 @@ test('add-price-tag-size leaves the existing offer pages in the large size', asy
     { pageId: 7, position: 2, productId: 'a', priceInCents: 799 }
   ])
 })
+
+test('separate-product-brand takes the sign’s brand out of the end of the description', async () => {
+  const sqlite = new Database(':memory:')
+  sqlite.pragma('foreign_keys = ON')
+  const database = drizzle({ client: sqlite })
+  migrate(database, {
+    migrationsFolder: await copyMigrationsBefore('_separate-product-brand')
+  })
+
+  sqlite.exec(`
+    INSERT INTO products (id, description, signName, signBrand) VALUES
+      ('a', 'AÇÚCAR REFINADO VIDA', 'AÇÚCAR REFINADO', 'VIDA'),
+      ('b', 'CAFÉ BAHIA EXTRA FORTE', 'CAFÉ EXTRA FORTE', 'BAHIA'),
+      ('c', 'Sabão', NULL, 'Ypê'),
+      ('d', 'Omo', NULL, 'Omo'),
+      ('e', 'CAFÉ PILÃO', NULL, NULL),
+      ('f', 'Salada Vida', NULL, 'ida');
+  `)
+
+  migrate(database, { migrationsFolder })
+
+  expect(
+    sqlite
+      .prepare(
+        'SELECT id, description, brand, signName FROM products ORDER BY id'
+      )
+      .all()
+  ).toEqual([
+    { id: 'a', description: 'AÇÚCAR REFINADO', brand: 'VIDA', signName: null },
+    {
+      id: 'b',
+      description: 'CAFÉ BAHIA EXTRA FORTE',
+      brand: 'BAHIA',
+      signName: 'CAFÉ EXTRA FORTE'
+    },
+    { id: 'c', description: 'Sabão', brand: 'Ypê', signName: null },
+    { id: 'd', description: 'Omo', brand: 'Omo', signName: null },
+    { id: 'e', description: 'CAFÉ PILÃO', brand: null, signName: null },
+    { id: 'f', description: 'Salada Vida', brand: 'ida', signName: null }
+  ])
+})

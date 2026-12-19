@@ -28,7 +28,7 @@ import { registerSearchText } from '@/infra/database/search-text'
 import { AppError } from '@/infra/errors'
 
 import { productModel } from './model'
-import { type Product, PRODUCTS_PAGE_SIZE } from './product'
+import { getProductName, type Product, PRODUCTS_PAGE_SIZE } from './product'
 
 const EAN = '7891000100103'
 const catalogProduct = {
@@ -68,7 +68,7 @@ const setup = async () => {
       unit: null,
       voiceText: null,
       signName: null,
-      signBrand: null,
+      brand: null,
       signUnit: null,
       photo: null,
       ...details
@@ -81,7 +81,7 @@ const setup = async () => {
         unit: product.unit,
         voiceText: product.voiceText,
         signName: product.signName,
-        signBrand: product.signBrand,
+        brand: product.brand,
         signUnit: product.signUnit,
         photo: product.photo
       })
@@ -177,7 +177,7 @@ describe('findByCode', () => {
       await productModel.findByCode(database, ` ${EAN}\n`, { catalog })
     ).toEqual({
       source: 'catalog',
-      product: { ean: EAN, codes: [EAN], ...catalogProduct }
+      product: { ean: EAN, codes: [EAN], brand: null, ...catalogProduct }
     })
   })
 
@@ -195,6 +195,7 @@ describe('findByCode', () => {
       product: {
         ean: EAN,
         codes: [EAN, '7891000100110'],
+        brand: null,
         ...catalogProduct
       }
     })
@@ -272,7 +273,7 @@ describe('save', () => {
     const product = addProduct(['2001'], 'Arroz branco Tio Manoel', {
       voiceText: 'arroz branco',
       signName: 'Arroz branco',
-      signBrand: 'Tio Manoel',
+      brand: 'Tio Manoel',
       signUnit: '5 quilos'
     })
 
@@ -290,7 +291,7 @@ describe('save', () => {
     expect(saved).toMatchObject({
       voiceText: 'arroz branco',
       signName: 'Arroz branco',
-      signBrand: 'Tio Manoel',
+      brand: 'Tio Manoel',
       signUnit: '5 quilos'
     })
     expect(productModel.findById(database, product.id)).toEqual(saved)
@@ -300,7 +301,7 @@ describe('save', () => {
     const { database, catalog, photos, addProduct } = await setup()
     const product = addProduct(['2001'], 'Arroz branco Tio Manoel', {
       signName: 'Arroz branco',
-      signBrand: 'Tio Manoel',
+      brand: 'Tio Manoel',
       signUnit: '5 quilos'
     })
 
@@ -312,7 +313,7 @@ describe('save', () => {
         description: product.description,
         unit: null,
         signName: null,
-        signBrand: null,
+        brand: null,
         signUnit: null
       },
       { catalog, photos }
@@ -320,7 +321,7 @@ describe('save', () => {
 
     expect(saved).toMatchObject({
       signName: null,
-      signBrand: null,
+      brand: null,
       signUnit: null
     })
   })
@@ -684,6 +685,7 @@ describe('list with the catalog', () => {
         ean: OTHER_EAN,
         codes: [OTHER_EAN, EXTRA_EAN],
         description: 'Creme de Leite',
+        brand: null,
         unit: catalogProduct.unit
       }
     })
@@ -756,12 +758,15 @@ describe('search', () => {
   test('matches every word in the description, unit or codes ignoring accents', async () => {
     const { database, addProduct } = await setup()
     addProduct(['7891', '7893'], 'Sabonete Erva-Doce Albany', { unit: '85 g' })
-    addProduct(['7892'], 'Sabonete Aveia Lux', { unit: '85 g' })
+    addProduct(['7892'], 'Sabonete Aveia', { brand: 'Lux', unit: '85 g' })
     addProduct(['ab-1'], 'Pão Francês')
 
     const names = (query: string) =>
-      productModel.search(database, query).map(({ description }) => description)
+      productModel
+        .search(database, query)
+        .map((product) => getProductName(product))
 
+    expect(await names('aveia lux')).toEqual(['Sabonete Aveia Lux'])
     expect(await names('sabonete')).toEqual([
       'Sabonete Aveia Lux',
       'Sabonete Erva-Doce Albany'

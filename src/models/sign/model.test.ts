@@ -38,6 +38,7 @@ const sign = (productId: string): StoredSign => ({
   style: 'regular',
   banner: 'PROMOÇÃO',
   size: 'paisagem-4',
+  templateId: 'principal',
   copies: 1,
   profile: null
 })
@@ -94,7 +95,6 @@ describe('findCurrent', () => {
     signModel.save(
       database,
       {
-        templateId: 'principal',
         combineSizes: true,
         signs: [sign(kept), sign(deleted), { ...sign(kept), copies: 3 }]
       },
@@ -112,7 +112,7 @@ describe('findCurrent', () => {
     ])
   })
 
-  test('reads a sign saved before profiles (#172) with none', () => {
+  test('reads a sign saved before profiles (#172) and its own template (#180)', () => {
     const { database, addProduct } = setup()
     const before = {
       productId: addProduct('Arroz', '1'),
@@ -131,7 +131,10 @@ describe('findCurrent', () => {
       })
       .run()
 
-    expect(signModel.findCurrent(database)?.signs[0]?.profile).toBeNull()
+    expect(signModel.findCurrent(database)?.signs[0]).toMatchObject({
+      profile: null,
+      templateId: 'principal'
+    })
   })
 })
 
@@ -139,11 +142,11 @@ describe('save', () => {
   test('refuses a save made from a list another save replaced (#169)', () => {
     const { database, addProduct } = setup()
     const product = addProduct('Arroz', '1')
-    const empty = { templateId: 'principal', combineSizes: true, signs: [] }
+    const empty = { combineSizes: true, signs: [] }
     const { version: opened } = signModel.save(database, empty, null)
     const { version: savedAt } = signModel.save(
       database,
-      { templateId: 'principal', combineSizes: true, signs: [sign(product)] },
+      { combineSizes: true, signs: [sign(product)] },
       opened
     )
 

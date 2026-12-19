@@ -8,7 +8,7 @@ import {
   DialogTitle
 } from '@/app/components/ui/shadcn/dialog'
 import { getPhotoUrl } from '@/app/helpers/product-photo'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 
 import { ProductThumbnail } from './product-thumbnail'
 
@@ -70,7 +70,7 @@ export const ProductChoiceDialog = ({
                     />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-medium wrap-break-word">
-                        {product.description}
+                        {getProductName(product)}
                       </span>
                       <span className="text-sm text-muted-foreground">
                         {[product.unit, getCodeSummary(product)]

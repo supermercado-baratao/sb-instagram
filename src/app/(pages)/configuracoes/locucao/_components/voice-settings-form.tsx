@@ -86,9 +86,9 @@ export const VoiceSettingsForm = ({
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Locução</h1>
         <p className="text-muted-foreground">
-          Com uma chave da ElevenLabs, o Histórico gera os áudios da locução de
-          cada oferta. O texto do roteiro é enviado à ElevenLabs só quando
-          alguém gera um áudio. Sem chave, nada é enviado.
+          Com uma chave da ElevenLabs, o app gera os áudios da locução de cada
+          oferta. O texto do roteiro é enviado à ElevenLabs só quando alguém
+          gera um áudio. Sem chave, nada é enviado.
         </p>
       </header>
 

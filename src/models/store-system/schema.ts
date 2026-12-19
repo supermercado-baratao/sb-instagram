@@ -90,7 +90,9 @@ export const storeSystemSettingsSchema = z.object({
     }),
   // Blank keeps the saved key, which the form never shows
   apiKey: z.string().trim().max(500),
-  removeApiKey: z.boolean().default(false)
+  removeApiKey: z.boolean().default(false),
+  // The store has no such system, so nothing about it is offered (#182)
+  unused: z.boolean().default(false)
 })
 
 export const productIdsSchema = z.array(z.uuid()).max(500)

@@ -17,18 +17,22 @@ import {
 } from '@/app/components/ui/shadcn/dialog'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import type { OfferItem } from '@/models/offer/offer'
+import type { PosterTemplate } from '@/models/poster/poster'
 import type { OfferSignLook } from '@/models/sign/sign-list'
 
 import { listOfferSignItemsAction } from './actions'
-import { bannerOptions, SignSelect, sizeOptions } from './sign-select'
+import { SignSizesField, SignTemplateSelect } from './sign-look-fields'
+import { bannerOptions, SignSelect } from './sign-select'
 
 type AddFromOfferDialogProps = {
+  templates: PosterTemplate[]
   initialLook: OfferSignLook
   disabled: boolean
   onAdd: (items: OfferItem[], look: OfferSignLook) => void
 }
 
 export const AddFromOfferDialog = ({
+  templates,
   initialLook,
   disabled,
   onAdd
@@ -39,7 +43,7 @@ export const AddFromOfferDialog = ({
 
   const changeOpen = (next: boolean) => {
     if (adding) return
-    // Each opening starts from the list's last sign, like a scan
+    // Each opening starts from what the next scan would add
     if (next) setLook(initialLook)
     setOpen(next)
   }
@@ -66,24 +70,29 @@ export const AddFromOfferDialog = ({
         <DialogHeader>
           <DialogTitle>Adicionar da oferta</DialogTitle>
           <DialogDescription>
-            Cada produto das artes da oferta salva ganha uma placa de promoção,
-            com o preço da oferta. Os produtos que já estão na lista e os que
-            ficam fora da arte não entram.
+            Cada produto das artes da oferta salva ganha uma placa de promoção
+            por tamanho, com o preço da oferta. As placas que já estão na lista
+            e os produtos fora da arte não entram.
           </DialogDescription>
         </DialogHeader>
+        <SignSizesField
+          value={look.sizes}
+          onChange={(sizes) => setLook((current) => ({ ...current, sizes }))}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
-          <SignSelect
-            label="Tamanho"
-            value={look.size}
-            options={sizeOptions}
-            onChange={(size) => setLook((current) => ({ ...current, size }))}
-          />
           <SignSelect
             label="Faixa"
             value={look.banner}
             options={bannerOptions}
             onChange={(banner) =>
               setLook((current) => ({ ...current, banner }))
+            }
+          />
+          <SignTemplateSelect
+            templates={templates}
+            value={look.templateId}
+            onChange={(templateId) =>
+              setLook((current) => ({ ...current, templateId }))
             }
           />
         </div>

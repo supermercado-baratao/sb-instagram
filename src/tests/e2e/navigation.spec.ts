@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('marks the current section in the header', async ({ page }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Principal' })
-  await expect(nav.getByRole('link', { name: 'Oferta' })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: 'Ofertas' })).toHaveAttribute(
     'aria-current',
     'page'
   )
@@ -15,9 +15,27 @@ test('marks the current section in the header', async ({ page }) => {
     'aria-current',
     'page'
   )
-  await expect(nav.getByRole('link', { name: 'Oferta' })).not.toHaveAttribute(
+  await expect(nav.getByRole('link', { name: 'Ofertas' })).not.toHaveAttribute(
     'aria-current'
   )
+})
+
+test('keeps the current and the generated offers in tabs of one section', async ({
+  page
+}) => {
+  await page.goto('/')
+  const tabs = page.getByRole('tablist', { name: 'Ofertas' })
+  await tabs.getByRole('tab', { name: 'Geradas' }).click()
+  await expect(page).toHaveURL('/historico')
+  await expect(page).toHaveTitle('Ofertas geradas · SB Instagram')
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Principal' })
+      .getByRole('link', { name: 'Ofertas' })
+  ).toHaveAttribute('aria-current', 'true')
+
+  await tabs.getByRole('tab', { name: 'Atual' }).click()
+  await expect(page).toHaveURL('/')
 })
 
 test('redirects the old routes and tabs to their pages', async ({ page }) => {

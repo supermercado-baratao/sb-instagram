@@ -3,7 +3,9 @@ import type { Product } from '@/models/product/product'
 
 import { getSignProfileKey, type SignProfile } from './profile'
 import {
+  getSignKind,
   type SignBanner,
+  type SignKind,
   type SignSizeId,
   signSizes,
   type SignStyle
@@ -20,13 +22,14 @@ export type SignItem = {
   style: SignStyle
   banner: SignBanner
   size: SignSizeId
+  // Whose colors it prints in, so one PDF mixes them (#180)
+  templateId: string
   copies: number
   // A copy of the profile of who added it, null for none or a sign saved before #172
   profile: SignProfile | null
 }
 
 export type SignList = {
-  templateId: string
   // Off, each size takes its own sheets, as before #171
   combineSizes: boolean
   signs: SignItem[]
@@ -35,7 +38,6 @@ export type SignList = {
 export type StoredSign = Omit<SignItem, 'product'> & { productId: string }
 
 export type StoredSignList = {
-  templateId: string
   combineSizes: boolean
   signs: StoredSign[]
 }
@@ -48,21 +50,34 @@ export const DEFAULT_SIGN = {
   size: 'paisagem-4'
 } as const satisfies Partial<SignItem>
 
-// A new sign repeats the last one's look, since a store usually prints a batch of the same kind,
-// and takes the profile of who adds it
-export const createSign = (
-  product: Product,
-  previous: SignItem | undefined,
-  profile: SignProfile | null
-): SignItem => ({
-  product,
-  priceInCents: 0,
-  style: previous?.style ?? DEFAULT_SIGN.style,
-  banner: previous?.banner ?? DEFAULT_SIGN.banner,
-  size: previous?.size ?? DEFAULT_SIGN.size,
-  copies: 1,
-  profile
+// What the next signs come in with, picked before scanning: a product gets one sign per size (#180)
+export type NewSignLook = Pick<SignItem, 'style' | 'banner' | 'templateId'> & {
+  sizes: SignSizeId[]
+}
+
+export const getInitialLook = (
+  last: SignItem | undefined,
+  templateId: string
+): NewSignLook => ({
+  style: last?.style ?? DEFAULT_SIGN.style,
+  banner: last?.banner ?? DEFAULT_SIGN.banner,
+  sizes: [last?.size ?? DEFAULT_SIGN.size],
+  templateId: last?.templateId ?? templateId
 })
+
+export const createSigns = (
+  product: Product,
+  { sizes, ...look }: NewSignLook,
+  profile: SignProfile | null
+): SignItem[] =>
+  sizes.map((size) => ({
+    product,
+    priceInCents: 0,
+    ...look,
+    size,
+    copies: 1,
+    profile
+  }))
 
 // The products the posters show (#117 leaves out the ones past the layout, like the generation's
 // JSON), each once with the first price shown, like findProductPrice
@@ -76,36 +91,34 @@ export const getOfferSignItems = (pages: OfferPage[]): OfferItem[] => {
   return items.values().toArray()
 }
 
-export type OfferSignLook = Pick<SignItem, 'size' | 'banner'>
+export type OfferSignLook = Omit<NewSignLook, 'style'>
 
-// A product already in the list keeps its sign, so adding the offer twice never repeats one (#161)
+// A product that already has a sign of the size keeps it, so adding the offer twice never repeats
+// one (#161), while another size still comes in (#180)
 export const createOfferSigns = (
   items: OfferItem[],
   signs: SignItem[],
-  { size, banner }: OfferSignLook,
+  look: OfferSignLook,
   profile: SignProfile | null
 ) => {
-  const listed = new Set(signs.map(({ product }) => product.id))
-  const added = items
-    .filter(({ product }) => !listed.has(product.id))
-    .map(({ product, priceInCents }): SignItem => ({
-      product,
-      priceInCents,
-      style: 'promotion',
-      banner,
-      size,
-      copies: 1,
-      profile
-    }))
-  return { signs: added, skipped: items.length - added.length }
+  const toKey = ({ product, size }: Pick<SignItem, 'product' | 'size'>) =>
+    `${product.id} ${size}`
+  const listed = new Set(signs.map((sign) => toKey(sign)))
+  const added = items.flatMap(({ product, priceInCents }) =>
+    createSigns(product, { ...look, style: 'promotion' }, profile)
+      .filter((sign) => !listed.has(toKey(sign)))
+      .map((sign) => ({ ...sign, priceInCents }))
+  )
+  return {
+    signs: added,
+    skipped: items.length * look.sizes.length - added.length
+  }
 }
 
 export const toStoredSignList = ({
-  templateId,
   combineSizes,
   signs
 }: SignList): StoredSignList => ({
-  templateId,
   combineSizes,
   signs: signs.map(({ product, ...sign }) => ({
     productId: product.id,
@@ -137,7 +150,10 @@ export const groupSignsBySize = <T extends SignItem>(
     .filter((group) => group.signs.length > 0)
 
 export type SignChanges = Partial<
-  Pick<SignItem, 'style' | 'banner' | 'size' | 'copies' | 'profile'>
+  Pick<
+    SignItem,
+    'style' | 'banner' | 'size' | 'templateId' | 'copies' | 'profile'
+  >
 >
 
 // A banner also goes to a regular sign, which keeps it for when it turns into a promotion
@@ -157,6 +173,11 @@ export const getCommonValue = <K extends Exclude<keyof SignChanges, 'profile'>>(
 ) => {
   const values = new Set(signs.map((sign) => sign[key]))
   return values.size === 1 ? (values.values().next().value ?? null) : null
+}
+
+export const getCommonKind = (signs: SignItem[]): SignKind | null => {
+  const kinds = new Set(signs.map((sign) => getSignKind(sign)))
+  return kinds.size === 1 ? (kinds.values().next().value ?? null) : null
 }
 
 // The profile every sign shares, compared by what they keep, or undefined when they differ

@@ -20,9 +20,14 @@ const describePages = (pageCount: number) =>
 type GenerationCardProps = {
   generation: Generation
   voiceSettings: VoiceSettings
+  openVoice: boolean
 }
 
-const GenerationCard = ({ generation, voiceSettings }: GenerationCardProps) => {
+const GenerationCard = ({
+  generation,
+  voiceSettings,
+  openVoice
+}: GenerationCardProps) => {
   const validUntil = formatValidUntil(generation.validUntil)
   const pageNumbers = Array.from(
     { length: generation.pageCount },
@@ -45,6 +50,7 @@ const GenerationCard = ({ generation, voiceSettings }: GenerationCardProps) => {
           <GenerationActionsMenu
             generation={generation}
             voiceSettings={voiceSettings}
+            openVoice={openVoice}
           />
         </CardAction>
       </CardHeader>
@@ -79,10 +85,13 @@ const GenerationCard = ({ generation, voiceSettings }: GenerationCardProps) => {
 
 export const GenerationList = ({
   generations,
-  voiceSettings
+  voiceSettings,
+  voiceGenerationId
 }: {
   generations: Generation[]
   voiceSettings: VoiceSettings
+  // The one whose audio dialog starts open
+  voiceGenerationId: number | undefined
 }) =>
   generations.length === 0 ? (
     <p className="text-sm text-muted-foreground">
@@ -96,6 +105,7 @@ export const GenerationList = ({
           <GenerationCard
             generation={generation}
             voiceSettings={voiceSettings}
+            openVoice={generation.id === voiceGenerationId}
           />
         </li>
       ))}

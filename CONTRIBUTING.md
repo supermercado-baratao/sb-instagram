@@ -26,19 +26,21 @@ São os produtos com código de barras, que é o mesmo em qualquer mercado. Cada
 
 O EAN é o número impresso embaixo do código de barras, só com os dígitos. São aceitos códigos de 8 dígitos (EAN-8), 13 dígitos (EAN-13) e 12 dígitos (UPC-A, comum em importados). O último dígito é o verificador, então um número digitado errado é recusado pela validação.
 
-O JSON tem exatamente dois campos, os dois texto e nenhum vazio:
+O JSON tem a descrição e a unidade, obrigatórias, e a marca, quando o produto tem uma, todas em texto e nenhuma vazia:
 
 ```json
 {
-  "description": "Leite Integral Marca",
+  "description": "Leite Integral",
+  "brand": "Marca",
   "unit": "1 L"
 }
 ```
 
-| Campo         | O que é                                                            | Exemplos                                         |
-| ------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
-| `description` | Nome do produto com a marca, como aparece no pôster, sem a unidade | `Leite Integral Nestlé`, `Arroz Tipo 1 Tio João` |
-| `unit`        | Quantidade e unidade da embalagem                                  | `1 L`, `5 kg`, `500 g`, `12 un`                  |
+| Campo         | O que é                                    | Exemplos                         |
+| ------------- | ------------------------------------------ | -------------------------------- |
+| `description` | Nome do produto, sem a marca nem a unidade | `Leite Integral`, `Arroz Tipo 1` |
+| `brand`       | Marca do produto, opcional                 | `Nestlé`, `Tio João`             |
+| `unit`        | Quantidade e unidade da embalagem          | `1 L`, `5 kg`, `500 g`, `12 un`  |
 
 Os dois arquivos andam juntos: uma foto sem JSON (ou um JSON sem foto) é recusada.
 
@@ -48,7 +50,8 @@ Quando uma foto mostra variações vendidas com códigos de barras diferentes (a
 
 ```json
 {
-  "description": "Sabonete Marca",
+  "description": "Sabonete",
+  "brand": "Marca",
   "unit": "85 g",
   "codes": ["7891000100110", "7891000100127"]
 }
@@ -97,7 +100,7 @@ Se você fizer o commit pelo seu computador, nem precisa rodar o comando: o hook
 Se o seu mercado usa o app, os produtos que vocês já cadastraram e fotografaram podem ir para o catálogo sem copiar arquivo por arquivo e sem instalar nada:
 
 1. Em **Produtos** (`/produtos`), cada produto da loja mostra a situação dele no catálogo: "No catálogo", "Pronto para o catálogo", "Exportado para o catálogo" (enviado, esperando entrar numa versão nova do app) ou o que falta para entrar (sem foto, sem unidade, foto com fundo ou foto pequena demais). O filtro **Enviar ao catálogo** mostra só os que ainda dependem do mercado: os que têm pendência e os prontos que ainda não foram exportados. Corrija no app o que quiser incluir. Se o mesmo produto foi cadastrado mais de uma vez, um cadastro para cada EAN com a mesma foto, junte os cadastros com **Mesclar** antes de exportar.
-2. Clique em **Exportar para o catálogo**. O app baixa o `catalogo.zip`, com as pastas `ean/` e `no-ean/` já no formato do catálogo e com as fotos otimizadas. Entram só os produtos novos ou alterados desde a última exportação; **Exportar todos de novo** inclui também os já exportados, caso o ZIP anterior tenha se perdido.
+2. Abra o menu **Catálogo da comunidade** e clique em **Exportar para o catálogo**. O app baixa o `catalogo.zip`, com as pastas `ean/` e `no-ean/` já no formato do catálogo e com as fotos otimizadas. Entram só os produtos novos ou alterados desde a última exportação; **Exportar todos de novo** inclui também os já exportados, caso o ZIP anterior tenha se perdido.
 3. O `relatorio.txt` do ZIP lista os produtos que ficaram de fora e o motivo: os que têm pendências, os já exportados sem mudanças e os que já estão no catálogo.
 4. Confira as descrições e as unidades nos arquivos `.json`, veja se cada foto segue as [regras de imagem](#regras-de-imagem), principalmente a de direitos, e procure [imagens repetidas](#imagens-repetidas). O app não junta fotos iguais: produtos sem EAN que usam a mesma foto saem com uma imagem cada, com o nome da descrição de cada um.
 

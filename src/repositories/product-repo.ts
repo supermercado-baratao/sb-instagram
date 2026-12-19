@@ -17,6 +17,8 @@ type ProductRow = typeof products.$inferSelect
 
 type Product = ProductRow & { codes: string[] }
 
+const productName = sql`${products.description} || ' ' || coalesce(${products.brand}, '')`
+
 // Breaks ties between products with the same description the same way on every query
 const firstProductCode = sql`(SELECT min(${productCodes.code}) FROM ${productCodes} WHERE ${productCodes.productId} = ${products.id})`
 
@@ -60,7 +62,7 @@ const listByCode = (database: Connection, code: string): Product[] => {
       .select()
       .from(products)
       .where(exists(withCode))
-      .orderBy(searchText(products.description), firstProductCode)
+      .orderBy(searchText(productName), firstProductCode)
       .all()
   )
 }
@@ -72,7 +74,7 @@ const listAll = (database: Connection): Product[] =>
     database
       .select()
       .from(products)
-      .orderBy(searchText(products.description), firstProductCode)
+      .orderBy(searchText(productName), firstProductCode)
       .all()
   )
 
@@ -103,9 +105,9 @@ const contains = (column: SQL | SQLiteColumn, text: string): SQL =>
 const productCodeList = sql`(SELECT group_concat(${productCodes.code}, ' ') FROM ${productCodes} WHERE ${productCodes.productId} = ${products.id})`
 
 // Joining the fields lets a query mix them, e.g. a description and a unit ("sabonete 85")
-const productSearchFields = sql`search_text(${products.description} || ' ' || coalesce(${products.unit}, '') || ' ' || coalesce(${productCodeList}, ''))`
+const productSearchFields = sql`search_text(${productName} || ' ' || coalesce(${products.unit}, '') || ' ' || coalesce(${productCodeList}, ''))`
 
-// Every word in the description, unit or codes, ignoring case and accents
+// Every word in the description, brand, unit or codes, ignoring case and accents
 const matchesWords = (words: string[]) =>
   and(...words.map((word) => contains(productSearchFields, word)))
 
@@ -131,7 +133,7 @@ const searchMatching = (
       .select()
       .from(products)
       .where(matchesWords(words))
-      .orderBy(searchText(products.description), firstProductCode)
+      .orderBy(searchText(productName), firstProductCode)
       .limit(limit)
       .all()
   )

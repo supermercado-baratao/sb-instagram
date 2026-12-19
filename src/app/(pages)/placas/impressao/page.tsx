@@ -7,8 +7,8 @@ import { SignSheet } from '@/app/components/blocks/sign/sign-sheet'
 import { database } from '@/infra/database/client'
 import { brandModel } from '@/models/brand/model'
 import { fontModel } from '@/models/font/model'
-import { getPageTemplate } from '@/models/poster/poster'
 import { getSignText } from '@/models/product/product'
+import { getSignTemplateColors } from '@/models/sign/colors'
 import { signModel } from '@/models/sign/model'
 import { getSignFaces } from '@/models/sign/profile'
 import { getSignSheets } from '@/models/sign/sheets'
@@ -25,9 +25,7 @@ const SignPrint = async () => {
   await connection()
   const settings = brandModel.findSettings(database)
   const list = signModel.findCurrent(database)
-  const template =
-    settings && getPageTemplate(settings.templates, list?.templateId ?? '')
-  if (!template || !list) notFound()
+  if (!settings || !list) notFound()
   const fonts = fontModel.list(database)
   const sheets = getSignSheets(list.signs, list).map((sheet) => ({
     ...sheet,
@@ -39,7 +37,7 @@ const SignPrint = async () => {
         style: sign.style,
         banner: sign.banner,
         size: getSignSize(sign.size),
-        colors: template.colors,
+        colors: getSignTemplateColors(settings.templates, sign.templateId),
         faces: getSignFaces(sign.profile, fonts)
       }
     }))

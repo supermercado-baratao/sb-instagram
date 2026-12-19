@@ -12,7 +12,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from '@/app/components/ui/shadcn/alert-dialog'
-import type { Product, ProductChange } from '@/models/product/product'
+import {
+  getProductName,
+  type Product,
+  type ProductChange
+} from '@/models/product/product'
 
 import type { PhotoChange } from './actions'
 
@@ -32,10 +36,10 @@ type ReplaceProductDialogProps = {
 
 const FIELD_LABELS: Record<ProductChange['field'], string> = {
   description: 'Descrição',
+  brand: 'Marca',
   unit: 'Unidade',
   voiceText: 'Texto da locução',
   signName: 'Descrição na placa',
-  signBrand: 'Marca na placa',
   signUnit: 'Unidade na placa'
 }
 
@@ -70,8 +74,8 @@ export const ReplaceProductDialog = ({
             <AlertDialogTitle>Substituir os dados do produto?</AlertDialogTitle>
             <AlertDialogDescription>
               {request.current.codes.length === 1
-                ? `O código ${request.current.codes[0]} já está cadastrado como ${request.current.description}.`
-                : `Os códigos ${request.current.codes.join(', ')} já estão cadastrados como ${request.current.description}.`}{' '}
+                ? `O código ${request.current.codes[0]} já está cadastrado como ${getProductName(request.current)}.`
+                : `Os códigos ${request.current.codes.join(', ')} já estão cadastrados como ${getProductName(request.current)}.`}{' '}
               Salvar troca estes dados:
             </AlertDialogDescription>
           </AlertDialogHeader>

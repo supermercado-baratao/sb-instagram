@@ -23,7 +23,7 @@ import {
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import { Textarea } from '@/app/components/ui/shadcn/textarea'
 import { useGuardedDialog } from '@/app/hooks/use-guarded-dialog'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 import type { Pronunciation } from '@/models/radio-ad/pronunciation'
 import { getEditedVoiceText } from '@/models/radio-ad/radio-script'
 import { suggestVoiceText } from '@/models/radio-ad/spoken-text'
@@ -77,7 +77,7 @@ export const VoiceTextDialog = ({
       }
       onSaved(result.product)
       setOpen(false)
-      toast.success(`Locução de ${result.product.description} salva.`)
+      toast.success(`Locução de ${getProductName(result.product)} salva.`)
     })
   }
 
@@ -90,7 +90,7 @@ export const VoiceTextDialog = ({
             size="icon-sm"
             // The preview's surface is already `bg-muted`, the ghost hover color
             className="hover:bg-background dark:hover:bg-background"
-            aria-label={`Editar locução de ${product.description}`}
+            aria-label={`Editar locução de ${getProductName(product)}`}
           />
         }
       >
@@ -99,7 +99,9 @@ export const VoiceTextDialog = ({
       <DialogContent className="sm:max-w-lg">
         <form noValidate onSubmit={save} className="flex flex-col gap-6">
           <DialogHeader>
-            <DialogTitle>Editar locução de {product.description}</DialogTitle>
+            <DialogTitle>
+              Editar locução de {getProductName(product)}
+            </DialogTitle>
             <DialogDescription>
               Como a locução fala o produto. Fica salvo no cadastro do produto e
               vale para as próximas ofertas geradas.

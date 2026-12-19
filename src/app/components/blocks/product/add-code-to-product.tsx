@@ -10,7 +10,7 @@ import {
 import { Button } from '@/app/components/ui/shadcn/button'
 import { Field, FieldLabel } from '@/app/components/ui/shadcn/field'
 import { useProductSuggestions } from '@/app/hooks/use-product-suggestions'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 
 import { addCodeToProduct } from './actions'
 import { ProductSuggestions } from './product-suggestions'
@@ -50,7 +50,7 @@ export const AddCodeToProduct = ({ code, onAdded }: AddCodeToProductProps) => {
 
   const add = (product: Product) => {
     suggestions.close()
-    suggestions.setQuery(product.description)
+    suggestions.setQuery(getProductName(product))
     startAdd(async () => {
       const result = await addCodeToProduct(product.id, code)
       if (result.status === 'error') {

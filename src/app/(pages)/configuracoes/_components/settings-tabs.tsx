@@ -1,14 +1,6 @@
-'use client'
-
 import type { ReactNode } from 'react'
 
-import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger
-} from '@/app/components/ui/shadcn/tabs'
+import { LinkTabs } from '@/app/components/ui/custom/link-tabs'
 import {
   BACKUP_PATH,
   BRAND_SETTINGS_PATH,
@@ -34,32 +26,8 @@ type SettingsTabsProps = {
   children: ReactNode
 }
 
-// The server renders only the current tab, so each tab is a link that goes through the
-// unsaved-changes guard (node_modules/@base-ui/react/docs/react/components/tabs.md, "Links")
 export const SettingsTabs = ({ current, children }: SettingsTabsProps) => (
-  <Tabs value={current} className="flex-1 gap-8">
-    {/* Six tabs don't fit on a phone, so they go on as many lines as they need */}
-    <TabsList
-      variant="line"
-      aria-label="Configurações"
-      className="flex-wrap justify-start gap-y-3 group-data-horizontal/tabs:h-auto"
-    >
-      {SETTINGS_TABS.map(({ href, label }) => (
-        <TabsTrigger
-          key={href}
-          value={href}
-          className="h-6 flex-none"
-          nativeButton={false}
-          render={<GuardedLink href={href} />}
-        >
-          {label}
-        </TabsTrigger>
-      ))}
-    </TabsList>
-    {/* Its content starts with controls, so the panel needs no tab stop of its own
-        (https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) */}
-    <TabsContent value={current} tabIndex={-1} className="text-base">
-      {children}
-    </TabsContent>
-  </Tabs>
+  <LinkTabs label="Configurações" tabs={SETTINGS_TABS} current={current}>
+    {children}
+  </LinkTabs>
 )

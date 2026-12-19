@@ -13,6 +13,7 @@ import { listCatalogBaseNames, readCatalogFile } from '@/infra/catalog/files'
 import { getPhotoVersion, readPhoto } from '@/infra/photo'
 import { photosDirectory } from '@/infra/photos-directory'
 import { catalogModel } from '@/models/catalog/model'
+import { getProductName } from '@/models/product/product'
 import { getCodeType, type Product } from '@/models/product/product'
 import { catalogExportRepo } from '@/repositories/catalog-export-repo'
 import { productRepo } from '@/repositories/product-repo'
@@ -104,11 +105,23 @@ const getCatalogIndex = (ean: string, noEan: string) => {
 
 // Every field the catalog files take, so editing any of them makes the product new to the catalog
 const getFingerprint = (
-  { description, unit, codes }: Pick<Product, 'description' | 'unit' | 'codes'>,
+  {
+    description,
+    brand,
+    unit,
+    codes
+  }: Pick<Product, 'description' | 'brand' | 'unit' | 'codes'>,
   photoHash: string
 ) =>
   hash(
-    JSON.stringify([description.trim(), unit?.trim() ?? '', codes, photoHash])
+    JSON.stringify([
+      description.trim(),
+      unit?.trim() ?? '',
+      codes,
+      photoHash,
+      // Left out without one, so a product exported before #181 keeps its fingerprint
+      ...(brand?.trim() ? [brand.trim()] : [])
+    ])
   )
 
 const isInternalOnly = (product: Product) =>
@@ -347,15 +360,16 @@ const build = async (
   const exported: { productId: string; fingerprint: string }[] = []
 
   for (const { product, status, target, fingerprint, image } of evaluations) {
-    const { codes, description } = product
+    const { codes } = product
+    const name = getProductName(product)
     if (status.kind === 'pending' || status.kind === 'in-catalog') {
-      skipped.push({ codes, description, ...status })
+      skipped.push({ codes, name, ...status })
       continue
     }
     if (!target || !fingerprint || !image) {
       skipped.push({
         codes,
-        description,
+        name,
         kind: 'exported',
         reason: EXPORTED_UNCHANGED_REASON
       })

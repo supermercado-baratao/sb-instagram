@@ -33,7 +33,7 @@ describe('productFormSchema', () => {
     unit: ' ',
     voiceText: null,
     signName: ' Arroz branco ',
-    signBrand: '',
+    brand: '',
     signUnit: ' ',
     catalogImage: null,
     catalogEan: null,
@@ -47,7 +47,7 @@ describe('productFormSchema', () => {
       unit: null,
       voiceText: null,
       signName: 'Arroz branco',
-      signBrand: null,
+      brand: null,
       signUnit: null,
       catalogImage: '',
       replace: undefined

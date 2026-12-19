@@ -7,7 +7,11 @@ import { POSTER_SIZE } from '@/constants/poster'
 import { getPosterFormatSize } from '@/models/poster/poster'
 
 import { getTestCode } from './codes'
-import { chooseGenerationAction, openEmptyOffer } from './offer-helpers'
+import {
+  chooseGenerationAction,
+  chooseOfferAction,
+  openEmptyOffer
+} from './offer-helpers'
 
 // The IHDR chunk holds the width and height right after the 8-byte signature and its header
 const getPngSize = (data: Uint8Array) => {
@@ -42,24 +46,26 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
   const price = page.getByLabel('Preço de Feijão carioca (R$)')
   await expect(price).toBeFocused()
   // Only now: a product placed proves the page is hydrated, or the filled date would be lost
-  await page.getByLabel('Válida até').fill('2026-11-12')
+  await page.getByLabel('Válida até').fill('2099-11-12')
 
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Falta o preço')).toBeVisible()
 
   await price.fill('7,89')
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 
   await page.reload()
   await expect(price).toHaveValue('7,89')
-  await expect(page.getByLabel('Válida até')).toHaveValue('2026-11-12')
+  await expect(page.getByLabel('Válida até')).toHaveValue('2099-11-12')
 
   await page.getByRole('button', { name: 'Gerar oferta' }).click()
   await expect(page.getByText(/Oferta \d+ gerada\./)).toBeVisible()
   // Edits made after generating must still ask before the toast's link leaves the page
   await page.getByLabel('Título do destaque').fill('Editado depois de gerar')
-  const viewGenerations = page.getByRole('link', { name: 'Ver no histórico' })
+  const viewGenerations = page.getByRole('link', {
+    name: 'Ver ofertas geradas'
+  })
   const leaveDialog = page.getByRole('alertdialog', {
     name: 'Sair sem salvar?'
   })
@@ -82,7 +88,7 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
     .getByRole('listitem')
     .filter({
       has: page.getByRole('heading', {
-        name: /Oferta \d+ · válida até 12\/11\/2026/
+        name: /Oferta \d+ · válida até 12\/11\/2099/
       })
     })
     .first()
@@ -181,11 +187,9 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
     .getByRole('alertdialog', { name: `Excluir a oferta ${number}?` })
     .getByRole('button', { name: 'Excluir' })
     .click()
+  await expect(page.getByText(`Oferta ${number} excluída.`)).toBeVisible()
   await expect(
-    page.getByText(`Oferta ${number} excluída do histórico.`)
-  ).toBeVisible()
-  await expect(
-    page.getByRole('heading', { name: 'Histórico', level: 1 })
+    page.getByRole('heading', { name: 'Ofertas geradas', level: 1 })
   ).toBeFocused()
 })
 
@@ -339,7 +343,7 @@ test('moves products between the pages of the offer', async ({ page }) => {
   await expect(page.getByRole('tab', { name: 'Arte 3' })).toBeVisible()
   await expect(page.getByLabel('Produto 2', { exact: true })).toBeFocused()
 
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 
   await page.reload()
@@ -465,7 +469,7 @@ test('edits a product placed in an offer slot', async ({ page }) => {
   await page.getByLabel('Produto 1', { exact: true }).fill(code)
   await page.getByLabel('Produto 1', { exact: true }).press('Enter')
   await page.getByLabel('Preço de Café torrado (R$)').fill('15,90')
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 
   await page.getByRole('button', { name: 'Editar Café torrado' }).click()
@@ -506,11 +510,9 @@ test('clears the prices or the products of the offer or of one page', async ({
   await page.getByLabel('Produto 1', { exact: true }).press('Enter')
   const price = page.getByLabel(`Preço de ${productName} (R$)`)
   await price.fill('8,49')
-  await page.getByLabel('Válida até').fill('2026-11-12')
+  await page.getByLabel('Válida até').fill('2099-11-12')
 
-  await page
-    .getByRole('button', { name: 'Limpar preços de todas as artes' })
-    .click()
+  await chooseOfferAction(page, 'Limpar preços de todas as artes')
   const pricesDialog = page.getByRole('alertdialog', {
     name: 'Limpar os preços de todas as artes?'
   })
@@ -522,9 +524,7 @@ test('clears the prices or the products of the offer or of one page', async ({
   await expect(price).toBeFocused()
   await expect(page.getByLabel('Válida até')).toHaveValue('')
 
-  await page
-    .getByRole('button', { name: 'Limpar produtos de todas as artes' })
-    .click()
+  await chooseOfferAction(page, 'Limpar produtos de todas as artes')
   const productsDialog = page.getByRole('alertdialog', {
     name: 'Limpar os produtos de todas as artes?'
   })
@@ -538,7 +538,7 @@ test('clears the prices or the products of the offer or of one page', async ({
 
   await page.getByLabel('Produto 1', { exact: true }).fill(code)
   await page.getByLabel('Produto 1', { exact: true }).press('Enter')
-  await page.getByLabel('Válida até').fill('2026-11-12')
+  await page.getByLabel('Válida até').fill('2099-11-12')
   await page.getByRole('button', { name: 'Limpar produtos da arte' }).click()
   const pageDialog = page.getByRole('alertdialog', {
     name: 'Limpar os produtos da arte 1?'
@@ -549,7 +549,7 @@ test('clears the prices or the products of the offer or of one page', async ({
     .click()
   await expect(price).toBeHidden()
   await expect(page.getByLabel('Produto 1', { exact: true })).toBeFocused()
-  await expect(page.getByLabel('Válida até')).toHaveValue('2026-11-12')
+  await expect(page.getByLabel('Válida até')).toHaveValue('2099-11-12')
 })
 
 test('restores the offer saved before a mistaken save, and restoring again undoes it', async ({
@@ -573,16 +573,13 @@ test('restores the offer saved before a mistaken save, and restoring again undoe
   await page.getByLabel('Produto 1', { exact: true }).press('Enter')
   const price = page.getByLabel(`Preço de ${productName} (R$)`)
   await price.fill('5,99')
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 
   await openEmptyOffer(page)
   await expect(price).toBeHidden()
 
-  const restore = page.getByRole('button', {
-    name: 'Voltar à versão anterior'
-  })
-  await restore.click()
+  await chooseOfferAction(page, 'Voltar à versão anterior')
   const restoreDialog = page.getByRole('alertdialog', {
     name: 'Voltar à versão anterior?'
   })
@@ -597,7 +594,7 @@ test('restores the offer saved before a mistaken save, and restoring again undoe
   await page.reload()
   await expect(price).toHaveValue('5,99')
 
-  await restore.click()
+  await chooseOfferAction(page, 'Voltar à versão anterior')
   await expect(restoreDialog).toContainText(' e 0 produtos, com os preços')
   await restoreDialog
     .getByRole('button', { name: 'Voltar à versão anterior' })
@@ -737,7 +734,7 @@ test('switches the offer to the Black Friday theme and back, keeping each page t
   await expect(template).toHaveAccessibleDescription(
     'O tema Black Friday usa cores próprias. O modelo volta ao escolher Cores da loja.'
   )
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 
   await page.reload()
@@ -747,7 +744,7 @@ test('switches the offer to the Black Friday theme and back, keeping each page t
   await theme.click()
   await page.getByRole('option', { name: 'Cores da loja' }).click()
   await expect(template).not.toHaveAccessibleDescription(/Black Friday/)
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 })
 
@@ -766,13 +763,13 @@ test('refuses a save made from an offer another tab saved meanwhile, keeping the
       timeout: 1000
     })
   }).toPass()
-  await other.getByRole('button', { name: 'Salvar' }).click()
+  await other.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(other.getByText('Oferta salva.')).toBeVisible()
   await other.close()
 
   const validity = page.getByLabel('Válida até')
   await validity.fill('2027-02-20')
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   const conflict = page.getByRole('alertdialog', {
     name: 'Esta página está desatualizada'
   })
@@ -783,12 +780,38 @@ test('refuses a save made from an offer another tab saved meanwhile, keeping the
   await expect(validity).toHaveValue('2027-02-20')
   await expect(page.getByText('Alterações não salvas')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await conflict.getByRole('button', { name: 'Recarregar a página' }).click()
   await expect(validity).toHaveValue('2027-01-15')
   await expect(page.getByText('Tudo salvo')).toBeVisible()
 
   await validity.fill('2027-02-20')
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
+})
+
+test('saves and generates at once, asking first when the validity has passed', async ({
+  page
+}) => {
+  test.slow()
+  await openEmptyOffer(page)
+  const validUntil = page.getByLabel('Válida até')
+  await validUntil.fill('2020-01-31')
+  await expect(page.getByText('Esta data já passou.')).toBeVisible()
+
+  const generate = page.getByRole('button', { name: 'Salvar e gerar' })
+  await generate.click()
+  const dialog = page.getByRole('alertdialog', { name: 'A validade já passou' })
+  await expect(dialog).toContainText('válida até 31/01/2020')
+  await dialog.getByRole('button', { name: 'Corrigir a validade' }).click()
+  await expect(validUntil).toBeFocused()
+  await expect(page.getByText('Alterações não salvas')).toBeVisible()
+
+  await validUntil.fill('2099-12-31')
+  await expect(page.getByText('Esta data já passou.')).toBeHidden()
+  await generate.click()
+  await expect(page.getByText(/^Oferta \d+ gerada\.$/)).toBeVisible({
+    timeout: 60_000
+  })
+  await expect(page.getByText('Tudo salvo')).toBeVisible()
 })

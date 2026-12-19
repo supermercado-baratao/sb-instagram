@@ -43,13 +43,14 @@ import {
   type PosterTemplate,
   priceTagSizes
 } from '@/models/poster/poster'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 import {
   findOfferCheck,
   type OfferChecks
 } from '@/models/store-system/store-system'
 
-import { CLEAR_NOTE, ClearOfferButton } from './clear-offer-button'
+import { ClearOfferButton } from './clear-offer-button'
+import { CLEAR_NOTE } from './clear-offer-dialog'
 import type { MoveTarget } from './move-product-button'
 import { RemovePageButton } from './remove-page-button'
 import { SlotField, type SlotKeyboardMove } from './slot-field'
@@ -187,14 +188,15 @@ export const PagePanel = ({
     control: 'drag' | 'move-menu'
   ) => {
     const moved = moveSlot(page, from, to)
-    if (moved === page) return
+    const product = page.slots[from]?.product
+    if (moved === page || !product) return
     // React moves the slot's node, or remounts it across the poster's edge, which drops the focus,
     // so it goes back to the same control
     flushSync(() => {
       onChange(moved)
       setSlotKeys(slotKeys.with(from, slotKeys[to]).with(to, slotKeys[from]))
       setMoveNotice(
-        `${page.slots[from]?.product.description}: posição ${to + 1}${to < page.layout ? ` de ${page.layout}` : ', fora da arte'}.`
+        `${getProductName(product)}: posição ${to + 1}${to < page.layout ? ` de ${page.layout}` : ', fora da arte'}.`
       )
     })
     document.querySelector<HTMLElement>(`#${id}-slot-${to}-${control}`)?.focus()
@@ -428,7 +430,7 @@ export const PagePanel = ({
                       }
                     />
                     <p className="min-w-0 font-medium wrap-break-word">
-                      {product.description}
+                      {getProductName(product)}
                     </p>
                   </div>
                 </div>

@@ -173,7 +173,7 @@ const generate = async (
   )?.text
   if (text === undefined) {
     throw new AppError(
-      'Este trecho da locução não está mais no histórico. Recarregue a página.'
+      'Este trecho da locução não existe mais. Recarregue a página.'
     )
   }
 

@@ -14,7 +14,7 @@ No fim, cada arte sai assim, pronta para postar:
 2. [Produtos](#2-produtos)
 3. [Oferta](#3-oferta)
 4. [Gerar oferta](#4-gerar-oferta)
-5. [Histórico](#5-histórico)
+5. [Ofertas geradas](#5-ofertas-geradas)
 6. [Locução](#6-locução)
 7. [A oferta da semana seguinte](#7-a-oferta-da-semana-seguinte)
 8. [Avisos de funcionamento](#8-avisos-de-funcionamento)
@@ -26,12 +26,11 @@ No fim, cada arte sai assim, pronta para postar:
 
 O menu no topo segue a ordem do trabalho da semana:
 
-- **Oferta:** monta as artes da oferta atual.
+- **Ofertas:** a aba **Atual** monta as artes da oferta da semana, e a aba **Geradas** guarda as ofertas já geradas, com as artes, o PDF e os textos.
 - **Placas:** as placas de preço da gôndola, para imprimir em folhas A4.
 - **Locução:** o roteiro do comercial em áudio e como a voz fala cada produto.
 - **Avisos:** uma arte com os horários da loja em feriados e datas especiais.
 - **Produtos:** o cadastro dos produtos do mercado.
-- **Histórico:** as ofertas já geradas, com as artes, o PDF e os textos.
 - **Configurações**, no canto direito: a marca do mercado, o seu perfil, as fontes das placas, a voz da locução, o sistema da loja e o backup.
 
 ## 1. Primeira configuração
@@ -70,7 +69,8 @@ Depois de salvar, o cursor volta para o campo de busca com o aviso "Bipe o próx
 Clique em **Cadastrar produto**, ou bipe um código novo, e preencha:
 
 - **Código de barras ou código interno:** só números, até 14 dígitos.
-- **Descrição:** o nome e a marca, como devem aparecer na arte (por exemplo, "CAFÉ PILÃO").
+- **Descrição:** o nome do produto, sem a marca (por exemplo, "CAFÉ A VÁCUO").
+- **Marca**, opcional: por exemplo, "PILÃO". A arte mostra a descrição e a marca juntas ("CAFÉ A VÁCUO PILÃO"); a placa comum, em linhas separadas. Se a descrição já tiver a marca, o app não a repete e oferece **Tirar da descrição**.
 - **Unidade:** como o produto é vendido, por exemplo "1kg", "395g" ou "2L". Ela aparece junto do preço.
 - **Foto:** em **Enviar foto**, escolha uma foto do produto (JPG, PNG ou WebP de até 10 MB). Para produtos sem código de barras, como carnes e frios, a janela também oferece **Ou escolha uma imagem do catálogo**.
 - **Outros códigos:** quando uma foto vale para várias variações, como as fragrâncias de um sabonete, bipe aqui o código de cada uma. Bipar qualquer um deles encontra o mesmo produto.
@@ -78,17 +78,17 @@ Clique em **Cadastrar produto**, ou bipe um código novo, e preencha:
 Esses campos bastam para a maioria dos produtos. Abaixo deles, **Textos opcionais** tem duas abas, para quando a locução ou a placa precisam de outro texto. A aba mostra "· personalizada" quando o produto tem um texto próprio ali:
 
 - **Locução:** o **Texto da locução**, como a voz fala o produto. Clique em **Sugerir** para o app escrever por você, com números e medidas por extenso. Deixe vazio para usar sempre a sugestão (veja [Locução](#6-locução)).
-- **Placa:** como o produto aparece na placa de preço. **Descrição na placa** e **Unidade na placa** começam iguais à **Descrição** e à **Unidade** e acompanham as duas até você mudá-las, para quando a placa pede outro texto (por exemplo, "Papel higiênico folha dupla" e "4 rolos de 30m", quando a oferta usa "4/30m"). Em **Marca na placa**, escreva a marca ("Neve"): na placa comum ela vai na linha de baixo; na de promoção, ao lado da descrição.
+- **Placa:** como o produto aparece na placa de preço. **Descrição na placa** e **Unidade na placa** começam iguais à **Descrição** e à **Unidade** e acompanham as duas até você mudá-las, para quando a placa pede outro texto (por exemplo, "Papel higiênico folha dupla" e "4 rolos de 30m", quando a oferta usa "4/30m"). A marca vem do campo **Marca**: na placa comum ela vai na linha de baixo; na de promoção, ao lado da descrição.
 
-![Animação: cadastro de um produto com código interno, descrição, unidade, texto sugerido e foto](./imagens/uso/produto-cadastrar.gif)
+![Animação: cadastro de um produto com código interno, descrição, marca, unidade, texto sugerido e foto](./imagens/uso/produto-cadastrar.gif)
 
-Se o código for de um produto que você já cadastrou, a janela avisa e oferece **Abrir produto cadastrado**. Para um código novo de um produto que já existe, use **Adicionar a um produto existente**, que procura o produto pela descrição e junta o código a ele.
+Se o código for de um produto que você já cadastrou, a janela avisa e oferece **Abrir produto cadastrado**. Para um código novo de um produto que já existe, use **Adicionar a um produto existente**, que procura o produto pela descrição ou pela marca e junta o código a ele.
 
 ### Editar um produto
 
 Bipe o código, ou clique no produto na lista, para abrir **Editar produto**. Mude o que precisar e clique em **Salvar produto**. A oferta atual já mostra a mudança.
 
-![Janela Editar produto com os códigos, a descrição, a unidade, a foto e as abas Locução e Placa](./imagens/uso/produto-editar.png)
+![Janela Editar produto com os códigos, a descrição, a marca, a unidade, a foto e as abas Locução e Placa](./imagens/uso/produto-editar.png)
 
 ### A lista de produtos
 
@@ -102,7 +102,7 @@ Se o mesmo produto foi cadastrado duas vezes (por exemplo, uma pelo código de b
 
 ![Dois produtos marcados na lista e o botão Mesclar](./imagens/uso/produtos-selecionados.png)
 
-Escolha o **Produto que fica**: ele mantém a descrição, a unidade e a foto e recebe os códigos do outro, que é excluído. A janela mostra quais códigos passam para ele e se a oferta atual muda.
+Escolha o **Produto que fica**: ele mantém a descrição, a marca, a unidade e a foto e recebe os códigos do outro, que é excluído. A janela mostra quais códigos passam para ele e se a oferta atual muda.
 
 ![Janela Mesclar 2 produtos com a escolha do produto que fica](./imagens/uso/produtos-mesclar.png)
 
@@ -114,7 +114,7 @@ Clique na lixeira ao lado do produto e confirme. Um produto que está na oferta 
 
 ### Enviar fotos ao catálogo da comunidade
 
-Cada produto da loja mostra se já está no catálogo da comunidade (**No catálogo**), se pode ir para ele (**Pronto para o catálogo**) ou o que falta, como **Sem foto** ou **Falta a unidade**. **Exportar para o catálogo** baixa um `.zip` com os produtos novos ou alterados, no formato do catálogo. **Como enviar ao catálogo** explica como mandar esse arquivo pelo site do GitHub. Assim, outros mercados passam a encontrar esses produtos já com foto.
+Cada produto da loja mostra se já está no catálogo da comunidade (**No catálogo**), se pode ir para ele (**Pronto para o catálogo**) ou o que falta, como **Sem foto** ou **Falta a unidade**. No menu **Catálogo da comunidade**, **Exportar para o catálogo** baixa um `.zip` com os produtos novos ou alterados, no formato do catálogo. **Como enviar ao catálogo** explica como mandar esse arquivo pelo site do GitHub. Assim, outros mercados passam a encontrar esses produtos já com foto.
 
 ## 3. Oferta
 
@@ -198,7 +198,7 @@ Clique em **Salvar**, no topo, quando terminar. Abaixo do título, a tela diz se
 
 Com o [sistema da loja](#sistema-da-loja) configurado, **Atualizar preços**, no topo, busca o preço do dia de todos os produtos da oferta e troca os que mudaram, mesmo os digitados à mão. Um aviso diz quantos preços foram conferidos e quantos mudaram. Os produtos que o sistema não encontra mantêm o preço. A troca só vale depois de **Salvar**: se não era o que você queria, recarregue a página sem salvar.
 
-Salvou por engano, ou limpou o que não devia? **Voltar à versão anterior** desfaz o último salvamento. A janela mostra quando aquela versão foi substituída e quantas artes e produtos voltam. Voltar de novo desfaz a volta.
+Salvou por engano, ou limpou o que não devia? No menu **Mais ações**, no topo, **Voltar à versão anterior** desfaz o último salvamento. A janela mostra quando aquela versão foi substituída e quantas artes e produtos voltam. Voltar de novo desfaz a volta.
 
 ![Janela Voltar à versão anterior com o resumo do que volta](./imagens/uso/oferta-voltar-versao.png)
 
@@ -222,40 +222,40 @@ A conferência só avisa: ela não muda a oferta, não fica salva e não impede 
 
 ## 4. Gerar oferta
 
-Com a oferta salva, clique em **Gerar oferta**. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro da locução e a lista de produtos, e guarda tudo no **Histórico**. Isso pode levar alguns segundos.
+Clique em **Gerar oferta**, ou em **Salvar e gerar** quando há alterações não salvas. O app cria as artes em PNG, para o feed e para os Stories, o PDF para imprimir, o roteiro da locução e a lista de produtos, e guarda tudo em **Ofertas** → **Geradas**. Isso pode levar alguns segundos.
 
-![Aviso Oferta 2 gerada com o link Ver no histórico](./imagens/uso/gerar-oferta-aviso.png)
+![Aviso Oferta 2 gerada com o link Ver ofertas geradas](./imagens/uso/gerar-oferta-aviso.png)
 
-O botão fica desativado enquanto houver alterações não salvas: o que é gerado é sempre a oferta salva.
+O que é gerado é sempre a oferta salva. Se faltar o preço de um produto, o app leva a ele. Se a validade já passou, o campo **Válida até** avisa, e o app pergunta antes de gerar.
 
-## 5. Histórico
+## 5. Ofertas geradas
 
-Cada oferta gerada fica guardada no **Histórico**, numerada e com a validade, exatamente como estava ao gerar. Mudar a oferta, um produto ou a marca depois não altera o que já foi gerado.
+Cada oferta gerada fica guardada em **Ofertas**, na aba **Geradas**, numerada e com a validade, exatamente como estava ao gerar. Mudar a oferta, um produto ou a marca depois não altera o que já foi gerado.
 
 Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta ficam no botão **Ações**, no canto de cima à direita da oferta:
 
-![Histórico com o menu Ações de uma oferta aberto](./imagens/uso/historico.png)
+![Ofertas geradas com o menu Ações de uma oferta aberto](./imagens/uso/historico.png)
 
 - **Baixar artes (feed):** um `.zip` com as artes em PNG, prontas para postar no feed do Instagram.
 - **Baixar artes (Stories):** as mesmas artes no formato dos Stories. Uma oferta gerada antes desta versão do app tem só as do feed.
 - **Imprimir artes:** abre o PDF, com uma arte por folha A4, para imprimir pelo navegador.
 - **Roteiro da locução** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava a locução.
-- **Áudio da locução:** gera e toca os áudios da locução, quando a loja usa a ElevenLabs (veja [abaixo](#gerar-os-áudios-da-locução)).
+- **Áudio da locução:** gera e toca os áudios da locução pela ElevenLabs (veja [abaixo](#gerar-os-áudios-da-locução)). Sem a chave salva, o app diz o que falta e leva à configuração.
 - **Baixar dados (JSON):** os dados da oferta, para quem monta o anúncio fora do app.
-- **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para o histórico de outra instalação com **Importar para o histórico**, no topo da página.
+- **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para outra instalação com **Importar oferta gerada**, no topo da página.
 - **Copiar para a oferta atual:** traz artes desta oferta de volta para a oferta atual (veja [abaixo](#7-a-oferta-da-semana-seguinte)).
-- **Excluir:** apaga a oferta do histórico, depois de confirmar.
+- **Excluir:** apaga a oferta gerada, depois de confirmar.
 
 ![Janela Roteiro da locução com o texto pronto para copiar](./imagens/uso/historico-roteiro.png)
 
 ### Gerar os áudios da locução
 
-Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → Locução](#voz-da-locução), o app gera os áudios sem precisar colar o roteiro no site. Em **Ações**, clique em **Áudio da locução**:
+Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → Locução](#voz-da-locução), o app gera os áudios sem precisar colar o roteiro no site. Em **Ações**, clique em **Áudio da locução**. O botão **Áudio da oferta**, no topo da página **Locução**, abre a mesma janela para a última oferta gerada:
 
 ![Janela Áudio da locução com um áudio por arte](./imagens/uso/historico-audio.png)
 
 1. Clique em **Gerar áudios**. O app mostra quantos caracteres serão enviados, que é o que a ElevenLabs cobra, e a voz e o modelo do seu perfil, que podem ser trocados só desta vez.
-2. Clique em **Gerar**. Cada arte vira um áudio, um de cada vez, e pode levar alguns minutos. Dá para fechar a janela, mas continue no **Histórico**: ao sair da página, o app para antes do próximo áudio.
+2. Clique em **Gerar**. Cada arte vira um áudio, um de cada vez, e pode levar alguns minutos. Dá para fechar a janela, mas continue em **Ofertas geradas**: ao sair da página, o app para antes do próximo áudio.
 3. Ouça cada um. Se um trecho não ficou bom, clique em **Gerar de novo** nele: só esse áudio é trocado, e ele é cobrado outra vez.
 4. **Baixar áudios (ZIP)** baixa todos em MP3.
 
@@ -281,7 +281,7 @@ Cada arte com produtos vira uma **rodada** da locução, na ordem das artes: a *
 
 ### Como a voz fala os produtos
 
-Cada produto é falado pelo **Texto da locução** do seu cadastro ou, quando ele está vazio, por uma sugestão: a descrição e a unidade em minúsculas, com números e medidas por extenso ("café pilão, duzentos e cinquenta gramas").
+Cada produto é falado pelo **Texto da locução** do seu cadastro ou, quando ele está vazio, por uma sugestão: a descrição, a marca e a unidade em minúsculas, separadas por vírgulas, com números e medidas por extenso ("café a vácuo, pilão, duzentos e cinquenta gramas").
 
 Se a voz lê alguma palavra errado, ensine a pronúncia no **Dicionário de pronúncia**: o **Termo** como está escrito e **Como falar**. Ele vale para a sugestão de todos os produtos.
 
@@ -291,21 +291,21 @@ Para ajustar um produto só, clique no lápis ao lado dele na pré-visualizaçã
 
 ![Janela Editar locução de um produto](./imagens/uso/locucao-editar.png)
 
-Clique em **Salvar** para guardar o roteiro e o dicionário. As ofertas geradas a partir daí usam o texto novo; as que já estão no histórico continuam como foram geradas.
+Clique em **Salvar** para guardar o roteiro e o dicionário. As ofertas geradas a partir daí usam o texto novo; as já geradas não mudam.
 
 ## 7. A oferta da semana seguinte
 
 Não é preciso montar tudo de novo: a oferta da semana seguinte começa da atual.
 
-- **Limpar preços de todas as artes:** mantém os produtos e apaga os preços e a validade. Bom quando os produtos se repetem.
-- **Limpar produtos de todas as artes:** esvazia todas as artes e apaga a validade. As artes, os modelos e os textos do destaque continuam.
+- **Limpar preços de todas as artes**, em **Mais ações**, mantém os produtos e apaga os preços e a validade. Bom quando os produtos se repetem.
+- **Limpar produtos de todas as artes**, em **Mais ações**, esvazia todas as artes e apaga a validade. As artes, os modelos e os textos do destaque continuam.
 - **Limpar produtos da arte**, nos botões de cada arte, esvazia só a arte aberta.
 
 A janela de confirmação diz quantas artes e produtos são afetados. Nada muda de vez até você clicar em **Salvar**, e **Voltar à versão anterior** desfaz um salvamento por engano.
 
 ![Janela de confirmação para limpar os preços de todas as artes](./imagens/uso/oferta-limpar-precos.png)
 
-Para reaproveitar uma arte de uma semana anterior (a do açougue, por exemplo), abra **Ações** na oferta do **Histórico** e clique em **Copiar para a oferta atual**. Marque as artes que quer e confirme: elas entram no fim da oferta atual, com os produtos e os preços. Um produto que a oferta atual já tem mantém o preço de lá.
+Para reaproveitar uma arte de uma semana anterior (a do açougue, por exemplo), vá em **Ofertas** → **Geradas**, abra **Ações** na oferta e clique em **Copiar para a oferta atual**. Marque as artes que quer e confirme: elas entram no fim da oferta atual, com os produtos e os preços. Um produto que a oferta atual já tem mantém o preço de lá.
 
 ![Janela Copiar artes com a arte 3 marcada](./imagens/uso/historico-copiar-artes.png)
 
@@ -324,13 +324,15 @@ Clique em **Baixar imagem** para baixar o PNG, pronto para postar. Para ter a ar
 
 ![Arte de aviso nos Stories, com o tema das cores da loja](./imagens/uso/avisos-stories.png)
 
-Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima vez, a tela abre com ele, pronto para mudar as datas do feriado seguinte. **Baixar imagem** não salva, e o app pergunta antes de sair quando há alterações não salvas. O mercado guarda um aviso só, que entra no backup, mas não no **Histórico**.
+Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima vez, a tela abre com ele, pronto para mudar as datas do feriado seguinte. **Baixar imagem** não salva, e o app pergunta antes de sair quando há alterações não salvas. O mercado guarda um aviso só, que entra no backup, mas não nas ofertas geradas.
 
 ## 9. Placas de preço
 
 A tela **Placas** monta as placas de preço para a gôndola e imprime todas de uma vez, em folhas A4. À direita, a **Prévia** mostra as folhas como vão sair no PDF.
 
-![Tela de placas com a lista à esquerda e, à direita, a prévia na folha 1 de 4, com a placa da alcatra contornada e as miniaturas das folhas](./imagens/uso/placas.png)
+![Tela de placas com a lista à esquerda e, à direita, a prévia na folha 2 de 3, com uma faixa de gôndola contornada e as miniaturas das folhas](./imagens/uso/placas.png)
+
+Antes de bipar, escolha em **Próximas placas** como elas saem: um ou mais **Tamanhos**, o **Estilo** e, se a [marca](#marca) tiver mais de um, o **Modelo** de cores. Com dois tamanhos marcados, cada produto ganha duas placas, uma de cada. Para misturar tipos na mesma lista, troque a escolha e continue bipando: cada placa guarda a sua.
 
 Bipe o código do produto em **Bipe ou digite o código** (ou digite e aperte Enter): a placa entra no fim da lista e o campo fica pronto para o próximo código, então dá para passar pela gôndola bipando um produto atrás do outro. Ao digitar, o app sugere os produtos cadastrados. Um código que ainda não foi cadastrado pode ser cadastrado ali mesmo, em **Cadastrar produto**.
 
@@ -342,30 +344,28 @@ O preço vem sozinho:
 
 O campo diz de onde veio o preço. Um produto tem o mesmo preço em todas as placas dele: mudar o preço de uma placa muda nas outras do mesmo produto.
 
-Quando a oferta da semana muda, **Adicionar da oferta** (ao lado de **Lista de placas**) monta de uma vez as placas de promoção dos produtos que aparecem nas artes da oferta salva, com o preço da oferta. Escolha o **Tamanho** e a **Faixa** e clique em **Adicionar placas**. Cada produto entra uma vez só, mesmo que esteja em mais de uma arte; os que já estão na lista e os que ficaram **Fora da arte** não entram. Um produto ainda sem preço na oferta entra sem preço, para digitar.
+Quando a oferta da semana muda, **Adicionar da oferta** (ao lado de **Lista de placas**) monta de uma vez as placas de promoção dos produtos que aparecem nas artes da oferta salva, com o preço da oferta. Escolha os **Tamanhos**, a **Faixa** e o **Modelo** e clique em **Adicionar placas**. Cada produto entra uma vez só em cada tamanho, mesmo que esteja em mais de uma arte; as placas que já estão na lista nesse tamanho e os produtos que ficaram **Fora da arte** não entram. Um produto ainda sem preço na oferta entra sem preço, para digitar.
 
 A lista fica separada por tamanho, na mesma ordem do PDF, e cada grupo diz quantas placas tem. Cada placa é uma linha, com o produto (descrição, código e unidade), o [perfil](#perfis-e-fontes) de quem a fez e:
 
 - **Preço**.
-- **Estilo:** **Comum**, com a descrição na cor principal do modelo e a marca embaixo, na cor de destaque, ou **Promoção**, com a faixa na cor de destaque em cima e a descrição e a marca juntas numa linha.
-- **Faixa** (só na promoção): **PROMOÇÃO** ou **OFERTA**.
+- **Tamanho** da placa na folha.
+- **Estilo:** **Comum**, com a descrição na cor principal do modelo e a marca embaixo, na cor de destaque, ou **Promoção** e **Oferta**, com essa palavra numa faixa na cor de destaque em cima e a descrição e a marca juntas numa linha.
 - **Cópias:** quantas placas iguais imprimir.
 
-Os tamanhos são **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa de gôndola, 28 x 5 cm** (4 por folha), **Retrato, 1 por folha** e **Retrato, 2 por folha**. Uma placa nova repete o estilo e o tamanho da anterior. O texto da placa vem da aba **Placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): o lápis abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista.
+Os tamanhos são **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa de gôndola, 28 x 5 cm** (4 por folha), **Retrato, 1 por folha** e **Retrato, 2 por folha**. Para ter o mesmo produto em dois tamanhos, abra as ações da placa (**⋯**) e use **Duplicar em outro tamanho**. O texto da placa vem da aba **Placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): **Editar produto**, nas mesmas ações, abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista.
 
-Para mudar várias placas de uma vez, marque a caixa de cada uma, ou a caixa no título da tabela para marcar o grupo todo. Aparece embaixo da lista, sempre à vista na tela, uma barra com **Estilo**, **Faixa**, **Tamanho**, **Perfil** e **Cópias** (digite o número e clique em **Aplicar**), que mudam todas as placas marcadas; quando elas estão diferentes, o campo mostra **Vários**. **Remover** tira as placas marcadas da lista, depois de confirmar, e **Limpar seleção** desmarca todas. Para mudar o grupo inteiro sem marcar nada, use **Alterar o grupo**, ao lado do título do grupo. Uma placa que muda de tamanho vai para o grupo do tamanho novo.
+Para mudar várias placas de uma vez, marque a caixa de cada uma, ou a caixa no título da tabela para marcar o grupo todo. Aparece embaixo da lista, sempre à vista na tela, uma barra com **Estilo**, **Tamanho**, **Modelo**, **Perfil** e **Cópias** (digite o número e clique em **Aplicar**), que mudam todas as placas marcadas; quando elas estão diferentes, o campo mostra **Vários**. **Remover** tira as placas marcadas da lista, depois de confirmar, e **Limpar seleção** desmarca todas. Para mudar o grupo inteiro sem marcar nada, use **Alterar o grupo**, ao lado do título do grupo. Uma placa que muda de tamanho vai para o grupo do tamanho novo.
 
-![Lista de placas com duas placas marcadas e a barra para mudar o estilo, a faixa, o tamanho e as cópias delas](./imagens/uso/placas-selecao.png)
-
-Com mais de um modelo de cores na [marca](#marca), o botão **Modelo**, abaixo do título da tela, escolhe as cores das placas.
+![Lista de placas com duas placas marcadas e a barra para mudar o estilo, o tamanho, o modelo, o perfil e as cópias delas](./imagens/uso/placas-selecao.png)
 
 ### Perfis e fontes
 
 Sem nada configurado, as placas saem com as fontes padrão do app. Para usar as fontes da loja (por exemplo, Arial Black ou Cooper Black), envie os arquivos em [Configurações → Fontes](#fontes) e crie um perfil.
 
-O [perfil](#perfil) diz quem está fazendo as placas e com quais fontes. Abaixo do título da tela, **Perfil** mostra o que está em uso; clique nele para abrir **Configurações** → **Perfil** e trocar ou criar um.
+O [perfil](#perfil) diz quem está fazendo as placas e com quais fontes. Abaixo do título da tela, **Perfil** mostra o que está em uso (**Escolher perfil**, quando não há um); clique nele para abrir **Configurações** → **Perfil** e trocar ou criar um.
 
-Cada placa que entra na lista, bipada ou por **Adicionar da oferta**, leva uma cópia do perfil escolhido, com o nome e as fontes, e sai com essas fontes na prévia e no PDF, em qualquer computador. O nome do perfil aparece na linha da placa, então dá para saber quem fez cada uma. Para trocar o perfil de placas que já estão na lista, marque-as e escolha outro em **Perfil**, na barra de baixo; **Sem perfil** volta às fontes padrão.
+Cada placa que entra na lista, bipada ou por **Adicionar da oferta**, leva uma cópia do perfil escolhido, com o nome e as fontes, e sai com essas fontes na prévia e no PDF, em qualquer computador. O nome do perfil, quando há um, aparece na linha da placa, então dá para saber quem fez cada uma. Para trocar o perfil de placas que já estão na lista, marque-as e escolha outro em **Perfil**, na barra de baixo; **Sem perfil** volta às fontes padrão.
 
 Editar ou excluir um perfil não muda as placas que já estão na lista. Uma placa com uma fonte que foi excluída sai com a fonte padrão.
 
@@ -373,11 +373,11 @@ A **Prévia** mostra uma folha por vez, com **Folha 2 de 5** em cima, as setas p
 
 Com **Combinar tamanhos na mesma folha** marcado (o normal), o papel não sobra quando a lista mistura tamanhos: uma placa de **Retrato, 2 por folha** que fica sozinha divide a folha com duas placas de **Paisagem, 4 por folha**, girada de lado, e duas faixas de gôndola que ficam sozinhas dividem a folha com duas placas de 4 por folha. Nenhuma placa muda de tamanho, e cada uma continua com a linha de corte em volta. Desmarcado, cada tamanho sai nas folhas dele.
 
-Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. Depois de salvar, **Imprimir placas** abre numa nova aba um PDF com as mesmas folhas da prévia, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. O botão fica desligado enquanto há alterações não salvas ou alguma placa sem preço, e a linha abaixo dele diz o porquê.
+Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. **Imprimir placas** (ou **Salvar e imprimir**, quando há alterações não salvas) abre numa nova aba um PDF com as mesmas folhas da prévia, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. Se alguma placa estiver sem preço, o botão leva ao preço que falta.
 
 ![Folhas do PDF: a placa da alcatra em paisagem, as faixas de gôndola e duas placas de promoção em retrato](./imagens/uso/placas-pdf.png)
 
-A lista entra no backup, mas não no **Histórico**.
+A lista entra no backup, mas não nas ofertas geradas.
 
 ## Configurações
 
@@ -420,7 +420,7 @@ Em **Configurações** → **Locução**, a loja liga o app à sua conta da [Ele
 
 O modelo padrão é o Eleven v3. Cada modelo tem um limite de caracteres por áudio, que a tela mostra, e pode ler as marcações de tom de um jeito diferente.
 
-A chave salva não aparece mais na tela. Para parar de usar a ElevenLabs, marque **Remover a chave salva** e salve; os áudios já gerados continuam no histórico.
+A chave salva não aparece mais na tela. Para parar de usar a ElevenLabs, marque **Remover a chave salva** e salve; os áudios já gerados continuam nas ofertas geradas.
 
 ### Sistema da loja
 
@@ -428,13 +428,15 @@ Se o sistema de gestão da loja tem uma API de produtos, o app pode buscar nela 
 
 ![Aba Sistema da loja com o endereço e a chave da API](./imagens/uso/configuracoes-sistema-da-loja.png)
 
-Do sistema, o app usa só o preço: descrição, unidade, códigos e foto continuam sendo cadastrados no app. Veja como o preço entra em [Colocar produtos](#colocar-produtos) e em [Salvar](#salvar).
+Do sistema, o app usa só o preço: descrição, marca, unidade, códigos e foto continuam sendo cadastrados no app. Veja como o preço entra em [Colocar produtos](#colocar-produtos) e em [Salvar](#salvar).
 
 A chave salva não aparece mais na tela; deixe o campo em branco para mantê-la. Para parar de usar o sistema da loja, apague o endereço e salve.
 
+Sem o endereço, **Atualizar preços** e **Conferir oferta** continuam na oferta e dizem o que falta configurar. Se o mercado não usa um sistema com API, marque **Não uso um sistema com API de produtos** e salve, e os dois botões somem.
+
 ### Backup
 
-Em **Configurações** → **Backup**, **Baixar backup** baixa num único `.zip` tudo o que o mercado cadastrou: produtos e fotos, oferta, marca e logo, placas e fontes, locução e histórico. Guarde uma cópia fora do computador do app.
+Em **Configurações** → **Backup**, **Baixar backup** baixa num único `.zip` tudo o que o mercado cadastrou: produtos e fotos, oferta, marca e logo, placas e fontes, locução e ofertas geradas. Guarde uma cópia fora do computador do app.
 
 **Restaurar backup** substitui todos os dados do app pelos de um backup. Antes de aplicar, o app mostra o que muda:
 

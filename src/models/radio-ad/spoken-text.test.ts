@@ -89,19 +89,43 @@ describe('spellNumbers', () => {
 
 describe('suggestVoiceText', () => {
   test('leaves out a description with no letters or digits', () => {
-    expect(suggestVoiceText({ description: '-', unit: 'Kg' }, [])).toBe('kg')
+    expect(
+      suggestVoiceText({ description: '-', brand: null, unit: 'Kg' }, [])
+    ).toBe('kg')
   })
 
   test('joins description and unit, with numbers spelled out', () => {
     expect(
-      suggestVoiceText({ description: 'Arroz Tio João', unit: '5 kg' }, [])
+      suggestVoiceText(
+        { description: 'Arroz Tio João', brand: null, unit: '5 kg' },
+        []
+      )
     ).toBe('arroz tio joão, cinco quilos')
+  })
+
+  test('separates the brand with a comma, unless the description already names it', () => {
+    expect(
+      suggestVoiceText(
+        { description: 'CAFÉ ALMOFADA', brand: 'BAHIA', unit: '250g' },
+        []
+      )
+    ).toBe('café almofada, bahia, duzentos e cinquenta gramas')
+    expect(
+      suggestVoiceText(
+        { description: 'Café Bahia almofada', brand: 'Bahia', unit: null },
+        []
+      )
+    ).toBe('café bahia almofada')
   })
 
   test('applies the dictionary after spelling, so it can change a unit', () => {
     expect(
       suggestVoiceText(
-        { description: 'Biscoito Cream Cracker Vitarella', unit: '900ml' },
+        {
+          description: 'Biscoito Cream Cracker Vitarella',
+          brand: null,
+          unit: '900ml'
+        },
         [
           { term: 'cream cracker', spoken: 'kreme cráquer' },
           { term: 'mililitros', spoken: 'eme éli' }
@@ -112,21 +136,22 @@ describe('suggestVoiceText', () => {
 
   test('writes the description in lowercase, keeping the dictionary’s own case', () => {
     expect(
-      suggestVoiceText({ description: 'LEITE EM PÓ UHT ÇÃO', unit: '1 L' }, [
-        { term: 'uht', spoken: 'U agá tê' }
-      ])
+      suggestVoiceText(
+        { description: 'LEITE EM PÓ UHT ÇÃO', brand: null, unit: '1 L' },
+        [{ term: 'uht', spoken: 'U agá tê' }]
+      )
     ).toBe('leite em pó U agá tê ção, um litro')
   })
 
   test('separates the unit with a comma that is never read as a decimal separator', () => {
     expect(
       suggestVoiceText(
-        { description: 'Refrigerante Cola 2', unit: '1,5 L' },
+        { description: 'Refrigerante Cola 2', brand: null, unit: '1,5 L' },
         []
       )
     ).toBe('refrigerante cola dois, um litro e meio')
-    expect(suggestVoiceText({ description: 'Arroz', unit: ' ' }, [])).toBe(
-      'arroz'
-    )
+    expect(
+      suggestVoiceText({ description: 'Arroz', brand: null, unit: ' ' }, [])
+    ).toBe('arroz')
   })
 })

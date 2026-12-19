@@ -22,15 +22,21 @@ import {
   TableHeader,
   TableRow
 } from '@/app/components/ui/shadcn/table'
-import { getSignSize, type SignSizeId } from '@/models/sign/sign'
+import type { PosterTemplate } from '@/models/poster/poster'
+import {
+  getSignKindChanges,
+  getSignSize,
+  type SignSizeId
+} from '@/models/sign/sign'
 import {
   describeSignCount,
+  getCommonKind,
   getCommonValue,
   type SignChanges,
   type SignItem
 } from '@/models/sign/sign-list'
 
-import { bannerOptions, sizeOptions, styleOptions } from './sign-select'
+import { kindOptions, sizeOptions } from './sign-select'
 
 type GroupMenuOption<T extends string> = {
   label: string
@@ -73,6 +79,7 @@ type SignGroupProps = {
   id: string
   size: SignSizeId
   signs: SignItem[]
+  templates: PosterTemplate[]
   checkedCount: number
   disabled: boolean
   onCheckAll: (checked: boolean) => void
@@ -84,6 +91,7 @@ export const SignGroup = ({
   id,
   size,
   signs,
+  templates,
   checkedCount,
   disabled,
   onCheckAll,
@@ -116,15 +124,9 @@ export const SignGroup = ({
           <DropdownMenuContent align="end" className="w-auto">
             <GroupMenuSub
               label="Estilo"
-              value={getCommonValue(signs, 'style')}
-              options={styleOptions}
-              onChange={(style) => onChange({ style })}
-            />
-            <GroupMenuSub
-              label="Faixa"
-              value={getCommonValue(signs, 'banner')}
-              options={bannerOptions}
-              onChange={(banner) => onChange({ banner })}
+              value={getCommonKind(signs)}
+              options={kindOptions}
+              onChange={(kind) => onChange(getSignKindChanges(kind))}
             />
             <GroupMenuSub
               label="Tamanho"
@@ -134,12 +136,23 @@ export const SignGroup = ({
                 if (next !== size) onChange({ size: next })
               }}
             />
+            {templates.length > 1 && (
+              <GroupMenuSub
+                label="Modelo"
+                value={getCommonValue(signs, 'templateId')}
+                options={templates.map((template) => ({
+                  value: template.id,
+                  label: template.name
+                }))}
+                onChange={(templateId) => onChange({ templateId })}
+              />
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
       <div className="overflow-hidden rounded-lg border border-border">
         {/* Fixed columns line the groups up with each other */}
-        <Table aria-labelledby={titleId} className="min-w-176 table-fixed">
+        <Table aria-labelledby={titleId} className="min-w-184 table-fixed">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-10">
@@ -152,8 +165,8 @@ export const SignGroup = ({
               </TableHead>
               <TableHead>Produto</TableHead>
               <TableHead className="w-28">Preço (R$)</TableHead>
+              <TableHead className="w-52">Tamanho</TableHead>
               <TableHead className="w-32">Estilo</TableHead>
-              <TableHead className="w-36">Faixa</TableHead>
               <TableHead className="w-20">Cópias</TableHead>
               <TableHead className="w-20">
                 <span className="sr-only">Ações</span>

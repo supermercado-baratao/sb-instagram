@@ -42,6 +42,7 @@ import { saveRadioAdAction } from './actions'
 import { ClosingSequenceField } from './closing-sequence-field'
 import { ClosingsField, getClosingInputId } from './closings-field'
 import { RadioScriptPreview } from './radio-script-preview'
+import { type VoiceGeneration, VoiceShortcut } from './voice-shortcut'
 
 type RadioAdFormProps = {
   // The saved offer, `undefined` until the store saves one
@@ -50,6 +51,8 @@ type RadioAdFormProps = {
   initialRadioScript: RadioScriptTemplate
   // What the form opened, sent with each save so it never undoes another one (#169)
   version: SaveVersion
+  generation: VoiceGeneration | undefined
+  hasVoiceKey: boolean
 }
 
 type StatusError =
@@ -82,7 +85,9 @@ export const RadioAdForm = ({
   offer: initialOffer,
   initialPronunciations,
   initialRadioScript,
-  version: initialVersion
+  version: initialVersion,
+  generation,
+  hasVoiceKey
 }: RadioAdFormProps) => {
   const [pronunciations, setPronunciations] = useState(initialPronunciations)
   const [saved, setSaved] = useState(initialPronunciations)
@@ -247,11 +252,15 @@ export const RadioAdForm = ({
   return (
     <div className="flex w-full max-w-7xl flex-col gap-8">
       {conflictDialog}
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Locução</h1>
-        <p className="text-muted-foreground">
-          O roteiro da locução e como ela fala os produtos.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Locução</h1>
+          <p className="text-muted-foreground">
+            O roteiro da locução e como ela fala os produtos. O áudio é gravado
+            a partir de cada oferta gerada.
+          </p>
+        </div>
+        <VoiceShortcut generation={generation} hasApiKey={hasVoiceKey} />
       </header>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">

@@ -1,3 +1,5 @@
+import { getProductName } from '@/models/product/product'
+
 import { formatPrice, type OfferContent } from './offer'
 
 export type OfferExportProduct = {
@@ -27,7 +29,7 @@ export const getOfferExport = (content: OfferContent): OfferExport => ({
       .slice(0, page.layout)
       .filter((slot) => slot !== null)
       .map(({ product, priceInCents }) => ({
-        description: product.description,
+        description: getProductName(product),
         unit: product.unit,
         codes: product.codes,
         price: formatPrice(priceInCents)

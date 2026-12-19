@@ -113,7 +113,6 @@ describe('backup', () => {
     }
     noticeModel.save(source.database, notice, null)
     const signs = {
-      templateId: 'principal',
       combineSizes: true,
       signs: [
         {
@@ -122,6 +121,7 @@ describe('backup', () => {
           style: 'regular',
           banner: 'PROMOÇÃO',
           size: 'faixa',
+          templateId: 'principal',
           copies: 2
         }
       ]

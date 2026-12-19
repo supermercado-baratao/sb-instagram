@@ -2,16 +2,24 @@
 
 import { cn } from 'cn'
 import {
+  ChevronDown,
   CircleAlert,
   Download,
   ExternalLink,
-  type LucideIcon,
   RefreshCw
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
-import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
+import { DropdownMenuLinkItem } from '@/app/components/ui/custom/dropdown-menu-link-item'
+import { Button } from '@/app/components/ui/shadcn/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/app/components/ui/shadcn/dropdown-menu'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import { CATALOG_EXPORT_REPORT_FILE } from '@/models/catalog-export/catalog-export'
 
@@ -66,48 +74,14 @@ const download = (zip: Blob) => {
 const getExportedMessage = (count: number) =>
   `Exportação baixada com ${count === 1 ? '1 produto' : `${count} produtos`}. Veja em ${CATALOG_EXPORT_REPORT_FILE} os que ficaram de fora.`
 
-type ExportButtonContentProps = {
-  busy: boolean
-  icon: LucideIcon
-  label: string
-}
-
-// Both labels share one grid cell, so the button keeps the longest one's width and the link
-// next to it never moves under the pointer while exporting; the hidden label is also hidden
-// from screen readers
-const ExportButtonContent = ({
-  busy,
-  icon: Icon,
-  label
-}: ExportButtonContentProps) => (
-  <>
-    {busy ? (
-      <Spinner data-icon="inline-start" aria-hidden />
-    ) : (
-      <Icon data-icon="inline-start" aria-hidden />
-    )}
-    <span className="grid">
-      <span className={cn('col-start-1 row-start-1', busy && 'invisible')}>
-        {label}
-      </span>
-      <span className={cn('col-start-1 row-start-1', !busy && 'invisible')}>
-        Exportando…
-      </span>
-    </span>
-  </>
-)
-
-type CatalogExportButtonProps = {
+type CatalogExportMenuProps = {
   onFinished: () => void
 }
 
-export const CatalogExportButton = ({
-  onFinished
-}: CatalogExportButtonProps) => {
+export const CatalogExportMenu = ({ onFinished }: CatalogExportMenuProps) => {
   const router = useRouter()
   const [status, setStatus] = useState<Status>()
   const [exporting, startExport] = useTransition()
-  const [exportingAll, setExportingAll] = useState(false)
 
   const show = (status: Omit<Status, 'id'>) =>
     setStatus({ ...status, id: Date.now() })
@@ -116,7 +90,6 @@ export const CatalogExportButton = ({
   // give no sign of progress
   const exportCatalog = (all: boolean) => {
     show({ kind: 'info', message: 'Preparando as fotos dos produtos…' })
-    setExportingAll(all)
     startExport(async () => {
       const result = await fetchExport(all)
       if (result.status === 'error') {
@@ -144,43 +117,43 @@ export const CatalogExportButton = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
+      <DropdownMenu>
+        <DropdownMenuTrigger
           disabled={exporting}
-          focusableWhenDisabled
-          onClick={() => exportCatalog(false)}
+          render={
+            <Button
+              variant="outline"
+              focusableWhenDisabled
+              className="self-start"
+            />
+          }
         >
-          <ExportButtonContent
-            busy={exporting && !exportingAll}
-            icon={Download}
-            label="Exportar para o catálogo"
-          />
-        </Button>
-        <Button
-          variant="ghost"
-          disabled={exporting}
-          focusableWhenDisabled
-          onClick={() => exportCatalog(true)}
-        >
-          <ExportButtonContent
-            busy={exporting && exportingAll}
-            icon={RefreshCw}
-            label="Exportar todos de novo"
-          />
-        </Button>
-        <a
-          href={SENDING_GUIDE_URL}
-          target="_blank"
-          rel="noreferrer"
-          className={buttonVariants({ variant: 'link' })}
-        >
-          Como enviar ao catálogo
-          <ExternalLink data-icon="inline-end" aria-hidden />
-          <span className="sr-only"> (abre em nova aba)</span>
-        </a>
-      </div>
-      <div aria-live="polite" className="min-h-5">
+          {exporting && <Spinner data-icon="inline-start" aria-hidden />}
+          {exporting ? 'Exportando…' : 'Catálogo da comunidade'}
+          {!exporting && <ChevronDown data-icon="inline-end" aria-hidden />}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-auto">
+          <DropdownMenuItem onClick={() => exportCatalog(false)}>
+            <Download aria-hidden />
+            Exportar para o catálogo
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => exportCatalog(true)}>
+            <RefreshCw aria-hidden />
+            Exportar todos de novo
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuLinkItem
+            href={SENDING_GUIDE_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <ExternalLink aria-hidden />
+            Como enviar ao catálogo
+            <span className="sr-only"> (abre em nova aba)</span>
+          </DropdownMenuLinkItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <div aria-live="polite">
         {status && (
           <p
             key={status.id}
