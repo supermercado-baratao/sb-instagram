@@ -13,8 +13,9 @@ import { ImportGenerationButton } from './_components/import-generation-button'
 
 export const metadata: Metadata = { title: 'Histórico' }
 
-const GenerationsPage = async () => {
+const GenerationsPage = async ({ searchParams }: PageProps<'/historico'>) => {
   await connection()
+  const { audio } = await searchParams
   const { brand } = requireBrandSettings()
 
   return (
@@ -40,6 +41,9 @@ const GenerationsPage = async () => {
         <GenerationList
           generations={generationModel.list(database)}
           voiceSettings={voiceModel.findSettings(database)}
+          voiceGenerationId={
+            generationModel.findById(database, Number(audio))?.id
+          }
         />
       </main>
     </AppLayout>

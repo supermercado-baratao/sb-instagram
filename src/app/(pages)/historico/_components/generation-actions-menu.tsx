@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useRef, useState } from 'react'
 
+import { showVoiceSetup } from '@/app/components/blocks/voice/voice-setup-toast'
 import { DropdownMenuLinkItem } from '@/app/components/ui/custom/dropdown-menu-link-item'
 import { Button } from '@/app/components/ui/shadcn/button'
 import {
@@ -26,6 +27,7 @@ import {
   DropdownMenuTrigger
 } from '@/app/components/ui/shadcn/dropdown-menu'
 import {
+  GENERATIONS_PATH,
   getGenerationHref,
   getGenerationPagesArchiveHref
 } from '@/app/helpers/generation'
@@ -47,12 +49,17 @@ type GenerationDialog = 'copy' | 'script' | 'list' | 'voice' | 'delete'
 
 export const GenerationActionsMenu = ({
   generation,
-  voiceSettings
+  voiceSettings,
+  openVoice
 }: {
   generation: Generation
   voiceSettings: VoiceSettings
+  // Comes from the shortcut of the Locução page (#182)
+  openVoice: boolean
 }) => {
-  const [dialog, setDialog] = useState<GenerationDialog>()
+  const [dialog, setDialog] = useState<GenerationDialog | undefined>(
+    openVoice ? 'voice' : undefined
+  )
   const trigger = useRef<HTMLButtonElement>(null)
 
   const changeDialog = (name: GenerationDialog) => (open: boolean) =>
@@ -63,10 +70,21 @@ export const GenerationActionsMenu = ({
     ? getRadioScriptWarning(radioScript)
     : undefined
 
-  // Without a key nothing can be recorded, but what already was stays available
   const hasVoice =
-    generation.voiceAudios.length > 0 ||
-    (voiceSettings.hasApiKey && listVoiceBlocks(radioScript).length > 0)
+    generation.voiceAudios.length > 0 || listVoiceBlocks(radioScript).length > 0
+
+  // Without a key nothing can be recorded, but what already was stays available
+  const openVoiceDialog = () => {
+    if (voiceSettings.hasApiKey || generation.voiceAudios.length > 0) {
+      setDialog('voice')
+    } else showVoiceSetup()
+  }
+
+  const changeVoiceDialog = (open: boolean) => {
+    // Otherwise a reload would open the dialog of the shortcut again
+    if (!open) history.replaceState(null, '', GENERATIONS_PATH)
+    changeDialog('voice')(open)
+  }
 
   return (
     <>
@@ -136,7 +154,7 @@ export const GenerationActionsMenu = ({
                   Lista de produtos…
                 </DropdownMenuItem>
                 {hasVoice && (
-                  <DropdownMenuItem onClick={() => setDialog('voice')}>
+                  <DropdownMenuItem onClick={openVoiceDialog}>
                     <Mic aria-hidden />
                     Áudio da locução…
                   </DropdownMenuItem>
@@ -212,7 +230,7 @@ export const GenerationActionsMenu = ({
           generation={generation}
           voiceSettings={voiceSettings}
           open={dialog === 'voice'}
-          onOpenChange={changeDialog('voice')}
+          onOpenChange={changeVoiceDialog}
           finalFocus={trigger}
         />
       )}

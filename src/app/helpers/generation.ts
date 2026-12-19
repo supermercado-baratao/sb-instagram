@@ -14,6 +14,9 @@ export const getGenerationHref = (
   file: string
 ) => `${GENERATIONS_PATH}/${generation.id}/${file}`
 
+export const getGenerationVoiceHref = ({ id }: Pick<Generation, 'id'>) =>
+  `${GENERATIONS_PATH}?audio=${id}`
+
 const getFormatQuery = (format: PosterFormat) =>
   format === DEFAULT_POSTER_FORMAT ? '' : `?formato=${format}`
 

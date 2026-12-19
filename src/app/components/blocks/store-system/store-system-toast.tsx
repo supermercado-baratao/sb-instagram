@@ -1,32 +1,19 @@
 'use client'
 
-import { toast } from 'sonner'
-
-import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
-import { buttonVariants } from '@/app/components/ui/shadcn/button'
+import { showSettingsToast } from '@/app/components/blocks/settings-toast'
 import { STORE_SYSTEM_PATH } from '@/app/helpers/navigation'
 
-const lastToast: { id?: string | number } = {}
-
-// The store has to act on it, so it stays until closed and links to the settings. Each failure
-// replaces the last one instead of updating it, so the text is announced again
 export const showStoreSystemFailure = (
   message: string,
   kind: 'error' | 'warning'
-) => {
-  if (lastToast.id !== undefined) toast.dismiss(lastToast.id)
-  lastToast.id = toast[kind](message, {
-    duration: Infinity,
-    action: (
-      <div className="ml-auto shrink-0">
-        <GuardedLink
-          href={STORE_SYSTEM_PATH}
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          onLeave={() => toast.dismiss()}
-        >
-          Abrir configurações
-        </GuardedLink>
-      </div>
-    )
+) => showSettingsToast({ kind, message, href: STORE_SYSTEM_PATH })
+
+// What depends on the store system stays on screen before it is set up, so the store learns it
+// exists (#182)
+export const showStoreSystemSetup = () =>
+  showSettingsToast({
+    kind: 'warning',
+    message:
+      'Falta configurar o sistema da loja. Se o mercado não usa um, dá para esconder este botão lá.',
+    href: STORE_SYSTEM_PATH
   })
-}

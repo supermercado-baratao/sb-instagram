@@ -11,7 +11,7 @@ import {
 } from '@/models/store-system/model'
 
 export type SaveStoreSystemResult =
-  ActionError | { status: 'saved'; settings: StoreSystemSettings | undefined }
+  ActionError | { status: 'saved'; settings: StoreSystemSettings }
 
 export const saveStoreSystemAction = async (
   input: unknown
@@ -19,7 +19,7 @@ export const saveStoreSystemAction = async (
   runAction({ fallback: 'Não foi possível salvar. Tente de novo.' }, () => {
     const settings = storeSystemModel.save(database, input)
     revalidatePath(STORE_SYSTEM_PATH)
-    // The offer editor shows "Atualizar preços" only with the store system on
+    // The offer editor offers the prices and the check by the status of the store system
     revalidatePath(OFFER_PATH)
     return { status: 'saved' as const, settings }
   })

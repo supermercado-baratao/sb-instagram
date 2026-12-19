@@ -16,7 +16,10 @@ import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
 import { PosterFormatToggle } from '@/app/components/blocks/poster/poster-format-toggle'
-import { showStoreSystemFailure } from '@/app/components/blocks/store-system/store-system-toast'
+import {
+  showStoreSystemFailure,
+  showStoreSystemSetup
+} from '@/app/components/blocks/store-system/store-system-toast'
 import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
 import { Field, FieldGroup, FieldLabel } from '@/app/components/ui/shadcn/field'
@@ -74,7 +77,8 @@ import { getProductName, type Product } from '@/models/product/product'
 import type { SaveVersion } from '@/models/save-version/save-version'
 import {
   describeOfferCheck,
-  describePriceRefresh
+  describePriceRefresh,
+  type StoreSystemStatus
 } from '@/models/store-system/store-system'
 
 import {
@@ -102,7 +106,7 @@ type OfferEditorProps = {
   templates: PosterTemplate[]
   noEanImages: string[]
   // Prices come from the store's management system (#154)
-  storeSystem: boolean
+  storeSystem: StoreSystemStatus
 }
 
 type Status = {
@@ -207,6 +211,10 @@ export const OfferEditor = ({
     (page) => countProducts([page]) > 0
   ).length
 
+  // Before the system is set up, the buttons say what is missing instead (#182)
+  const lacksProducts = storeSystem === 'on' && productCount === 0
+  const lacksCheckItems = storeSystem === 'on' && checkItems.length === 0
+
   let restoreHint: string | undefined
   if (!backup) restoreHint = 'restore-hint'
   else if (dirty) restoreHint = 'restore-dirty-hint'
@@ -236,6 +244,10 @@ export const OfferEditor = ({
 
   // The forms are inert meanwhile, so only a price from a scan made before can come in
   const refreshPrices = () => {
+    if (storeSystem === 'setup') {
+      showStoreSystemSetup()
+      return
+    }
     startRefresh(async () => {
       const result = await refreshStorePricesAction(
         listOfferProductIds(content.pages)
@@ -270,6 +282,10 @@ export const OfferEditor = ({
 
   // Checks what is on screen, unsaved changes included, like "Atualizar preços"
   const checkOffer = () => {
+    if (storeSystem === 'setup') {
+      showStoreSystemSetup()
+      return
+    }
     // Cleared outside the transition, so the same outcome twice is announced again
     flushSync(() => setCheckNotice(''))
     startCheck(async () => {
@@ -532,13 +548,13 @@ export const OfferEditor = ({
               describedBy={restoreHint}
               onConfirm={restore}
             />
-            {storeSystem && (
+            {storeSystem !== 'unused' && (
               <Button
                 variant="outline"
-                disabled={productCount === 0 || busy}
+                disabled={lacksProducts || busy}
                 focusableWhenDisabled
                 aria-describedby={
-                  productCount === 0 ? 'refresh-prices-hint' : undefined
+                  lacksProducts ? 'refresh-prices-hint' : undefined
                 }
                 onClick={refreshPrices}
               >
@@ -550,14 +566,14 @@ export const OfferEditor = ({
                 {refreshing ? 'Atualizando preços…' : 'Atualizar preços'}
               </Button>
             )}
-            {storeSystem && (
+            {storeSystem !== 'unused' && (
               <Button
                 id="check-offer"
                 variant="outline"
-                disabled={checkItems.length === 0 || busy}
+                disabled={lacksCheckItems || busy}
                 focusableWhenDisabled
                 aria-describedby={
-                  checkItems.length === 0 ? 'check-offer-hint' : undefined
+                  lacksCheckItems ? 'check-offer-hint' : undefined
                 }
                 onClick={checkOffer}
               >
@@ -615,13 +631,13 @@ export const OfferEditor = ({
             )}
           </p>
         )}
-        {storeSystem && productCount === 0 && (
+        {lacksProducts && (
           <p id="refresh-prices-hint" className="text-sm text-muted-foreground">
             Coloque produtos na oferta para atualizar os preços pelo sistema da
             loja.
           </p>
         )}
-        {storeSystem && checkItems.length === 0 && (
+        {lacksCheckItems && (
           <p id="check-offer-hint" className="text-sm text-muted-foreground">
             Coloque produtos com preço nas artes para conferir a oferta no
             sistema da loja.
@@ -834,7 +850,9 @@ export const OfferEditor = ({
                   checks={check?.kind === 'checked' ? check.checks : undefined}
                   onChange={(page) => updatePage(selectedIndex, page)}
                   onPriceChange={updatePrice}
-                  onStorePrice={storeSystem ? fillStorePrice : undefined}
+                  onStorePrice={
+                    storeSystem === 'on' ? fillStorePrice : undefined
+                  }
                   onProductSaved={updateProduct}
                   onNotice={(message) => show({ kind: 'info', message })}
                   onMove={moveSelectedPage}

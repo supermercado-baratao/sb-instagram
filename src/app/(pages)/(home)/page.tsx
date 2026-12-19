@@ -56,7 +56,7 @@ const HomePage = async ({ searchParams }: PageProps<'/'>) => {
           brand={getPosterBrand(brand)}
           templates={templates}
           noEanImages={await catalogModel.listNoEanImages()}
-          storeSystem={storeSystemModel.isConfigured(database)}
+          storeSystem={storeSystemModel.findStatus(database)}
         />
       </main>
     </AppLayout>

@@ -254,7 +254,8 @@ export const priceSigns = sqliteTable(
 )
 
 // One row per instance, like the brand: the store's management system API (#154). The key never
-// leaves the server, so only the models read it
+// leaves the server, so only the models read it. No row means the store hasn't set it up yet, and a
+// blank url that it uses none (#182)
 export const storeSystem = sqliteTable(
   'store_system',
   {

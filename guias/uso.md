@@ -241,7 +241,7 @@ Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta fica
 - **Baixar artes (Stories):** as mesmas artes no formato dos Stories. Uma oferta gerada antes desta versão do app tem só as do feed.
 - **Imprimir artes:** abre o PDF, com uma arte por folha A4, para imprimir pelo navegador.
 - **Roteiro da locução** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava a locução.
-- **Áudio da locução:** gera e toca os áudios da locução, quando a loja usa a ElevenLabs (veja [abaixo](#gerar-os-áudios-da-locução)).
+- **Áudio da locução:** gera e toca os áudios da locução pela ElevenLabs (veja [abaixo](#gerar-os-áudios-da-locução)). Sem a chave salva, o app diz o que falta e leva à configuração.
 - **Baixar dados (JSON):** os dados da oferta, para quem monta o anúncio fora do app.
 - **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para o histórico de outra instalação com **Importar para o histórico**, no topo da página.
 - **Copiar para a oferta atual:** traz artes desta oferta de volta para a oferta atual (veja [abaixo](#7-a-oferta-da-semana-seguinte)).
@@ -251,7 +251,7 @@ Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta fica
 
 ### Gerar os áudios da locução
 
-Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → Locução](#voz-da-locução), o app gera os áudios sem precisar colar o roteiro no site. Em **Ações**, clique em **Áudio da locução**:
+Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → Locução](#voz-da-locução), o app gera os áudios sem precisar colar o roteiro no site. Em **Ações**, clique em **Áudio da locução**. O botão **Áudio da oferta**, no topo da página **Locução**, abre a mesma janela para a última oferta gerada:
 
 ![Janela Áudio da locução com um áudio por arte](./imagens/uso/historico-audio.png)
 
@@ -432,6 +432,8 @@ Se o sistema de gestão da loja tem uma API de produtos, o app pode buscar nela 
 Do sistema, o app usa só o preço: descrição, marca, unidade, códigos e foto continuam sendo cadastrados no app. Veja como o preço entra em [Colocar produtos](#colocar-produtos) e em [Salvar](#salvar).
 
 A chave salva não aparece mais na tela; deixe o campo em branco para mantê-la. Para parar de usar o sistema da loja, apague o endereço e salve.
+
+Sem o endereço, **Atualizar preços** e **Conferir oferta** continuam na oferta e dizem o que falta configurar. Se o mercado não usa um sistema com API, marque **Não uso um sistema com API de produtos** e salve, e os dois botões somem.
 
 ### Backup
 
