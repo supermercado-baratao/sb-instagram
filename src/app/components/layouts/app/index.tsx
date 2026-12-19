@@ -60,7 +60,9 @@ export const AppLayout = ({ brand, children }: AppLayoutProps) => {
             {/* Ordered as the week's work goes (#168); settings sit apart, since they are rarely used (#113) */}
             <ul className="flex flex-1 flex-wrap gap-1">
               <li>
-                <NavLink href={OFFER_PATH}>Oferta</NavLink>
+                <NavLink href={OFFER_PATH} sectionHref={GENERATIONS_PATH}>
+                  Ofertas
+                </NavLink>
               </li>
               <li>
                 <NavLink href={SIGNS_PATH}>Placas</NavLink>
@@ -73,9 +75,6 @@ export const AppLayout = ({ brand, children }: AppLayoutProps) => {
               </li>
               <li>
                 <NavLink href={PRODUCTS_PATH}>Produtos</NavLink>
-              </li>
-              <li>
-                <NavLink href={GENERATIONS_PATH}>Histórico</NavLink>
               </li>
               <li className="ml-auto">
                 <NavLink href={BRAND_SETTINGS_PATH}>

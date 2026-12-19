@@ -9,23 +9,60 @@ export type CodeType = 'ean' | 'internal'
 export type Product = {
   id: string
   codes: string[]
-  // Name and brand as one text, since the poster shows them together (#99)
+  // Without the brand (#181); getProductName joins the two
   description: string
+  brand: string | null
   unit: string | null
   // How the radio ad speaks it; null falls back to suggestVoiceText (#72)
   voiceText: string | null
   // A price sign's text, written apart from the poster's (#159); null follows the description
   signName: string | null
-  signBrand: string | null
   // Null follows the unit, which the poster may abbreviate ("4/30m" for "4 rolos de 30m")
   signUnit: string | null
   photo: string | null
 }
 
-export type ProductDetails = Pick<Product, 'description' | 'unit'>
+export type ProductDetails = Pick<Product, 'description' | 'brand' | 'unit'>
+
+type NamedProduct = Pick<Product, 'description' | 'brand'>
+
+const isFilled = (text: string | null): text is string => Boolean(text?.trim())
+
+const toWords = (text: string) =>
+  ` ${text.trim().replaceAll(/\s+/g, ' ').toLocaleLowerCase('pt-BR')} `
+
+export const hasBrandInDescription = ({ description, brand }: NamedProduct) => {
+  if (!isFilled(brand)) return false
+  return toWords(description).includes(toWords(brand))
+}
+
+// The product everywhere but on a price sign. A description that already names the brand, as every
+// one did before #181, doesn't repeat it, and one hidden on the poster ("-") stays hidden
+export const getProductName = (product: NamedProduct) => {
+  const description = product.description.trim()
+  const { brand } = product
+  if (description === '-' || !isFilled(brand)) return description
+  return hasBrandInDescription(product)
+    ? description
+    : `${description} ${brand.trim()}`
+}
+
+export const removeBrandFromDescription = ({
+  description,
+  brand
+}: NamedProduct) => {
+  const text = description.trim().replaceAll(/\s+/g, ' ')
+  const start = toWords(text).indexOf(toWords(brand ?? ''))
+  if (start === -1 || !isFilled(brand)) return text
+  // The padding of both makes the start in the words the start in the text
+  const end = start + toWords(brand).length - 2
+  return `${text.slice(0, start)}${text.slice(end)}`
+    .trim()
+    .replaceAll(/\s+/g, ' ')
+}
 
 export type ProductFields = ProductDetails &
-  Pick<Product, 'voiceText' | 'signName' | 'signBrand' | 'signUnit'>
+  Pick<Product, 'voiceText' | 'signName' | 'signUnit'>
 
 export type ProductChange = {
   field: keyof ProductFields
@@ -35,10 +72,10 @@ export type ProductChange = {
 
 const DETAIL_FIELDS = [
   'description',
+  'brand',
   'unit',
   'voiceText',
   'signName',
-  'signBrand',
   'signUnit'
 ] as const
 
@@ -52,7 +89,7 @@ export const getProductChanges = (
 
 type SignSource = Pick<
   Product,
-  'description' | 'unit' | 'signName' | 'signBrand' | 'signUnit'
+  'description' | 'brand' | 'unit' | 'signName' | 'signUnit'
 >
 
 export type SignText = {
@@ -64,7 +101,7 @@ export type SignText = {
 
 export const getSignText = (product: SignSource): SignText => ({
   name: product.signName ?? product.description,
-  brand: product.signBrand,
+  brand: product.brand?.trim() || null,
   unit: product.signUnit ?? product.unit
 })
 

@@ -12,5 +12,5 @@ export const registerSearchText = (sqlite: BetterSqlite3.Database) =>
     typeof text === 'string' ? normalizeSearchText(text) : text
   )
 
-export const searchText = (column: SQLiteColumn): SQL =>
-  sql`search_text(${column})`
+export const searchText = (text: SQL | SQLiteColumn): SQL =>
+  sql`search_text(${text})`

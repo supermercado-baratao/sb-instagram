@@ -11,7 +11,9 @@ import {
 import { Button } from '@/app/components/ui/shadcn/button'
 import { Checkbox } from '@/app/components/ui/shadcn/checkbox'
 import type { StoreFont } from '@/models/font/font'
+import type { PosterTemplate } from '@/models/poster/poster'
 import { getSignText } from '@/models/product/product'
+import { getSignTemplateColors } from '@/models/sign/colors'
 import { getSignFaces } from '@/models/sign/profile'
 import type { SignSheetPlan } from '@/models/sign/sheets'
 import { getSignSize, signSizes } from '@/models/sign/sign'
@@ -25,7 +27,7 @@ type SignSheetPreviewProps = {
   selectedKey: number | undefined
   // Changes each time a sign is picked in the list, even the same one again
   selection: number
-  colors: { primary: string; accent: string }
+  templates: PosterTemplate[]
   fonts: StoreFont[]
   combineSizes: boolean
   disabled: boolean
@@ -34,7 +36,7 @@ type SignSheetPreviewProps = {
 
 const toSheet = (
   { orientation, signs }: SignSheetPlan<PreviewSign>,
-  colors: SignSheetPreviewProps['colors'],
+  templates: PosterTemplate[],
   fonts: StoreFont[],
   selectedKey?: number
 ): SignSheetPlan<SheetSign> => ({
@@ -47,7 +49,7 @@ const toSheet = (
       style: sign.style,
       banner: sign.banner,
       size: getSignSize(sign.size),
-      colors,
+      colors: getSignTemplateColors(templates, sign.templateId),
       faces: getSignFaces(sign.profile, fonts),
       highlighted: sign.key === selectedKey
     }
@@ -73,7 +75,7 @@ export const SignSheetPreview = ({
   sheets,
   selectedKey,
   selection,
-  colors,
+  templates,
   fonts,
   combineSizes,
   disabled,
@@ -157,7 +159,7 @@ export const SignSheetPreview = ({
           </div>
           <div className="rounded-lg bg-muted p-4">
             <SignSheet
-              sheet={toSheet(sheet, colors, fonts, selectedKey)}
+              sheet={toSheet(sheet, templates, fonts, selectedKey)}
               className={
                 sheet.orientation === 'portrait'
                   ? 'mx-auto w-2/3 shadow-sm'
@@ -180,7 +182,7 @@ export const SignSheetPreview = ({
                   )}
                 >
                   <SignSheet
-                    sheet={toSheet(thumbnail, colors, fonts)}
+                    sheet={toSheet(thumbnail, templates, fonts)}
                     className="h-full shadow-sm"
                   />
                   {/* Over the sheet rather than around it, since a button takes no block content */}

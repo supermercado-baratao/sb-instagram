@@ -30,6 +30,7 @@ import {
   type SlotMoveDirection
 } from '@/models/offer/offer'
 import type { Product } from '@/models/product/product'
+import { getProductName } from '@/models/product/product'
 
 export type MoveTarget =
   { kind: 'new-page' } | { kind: 'slot'; to: SlotLocation }
@@ -95,7 +96,7 @@ export const MoveProductButton = ({
               id={id}
               variant="outline"
               size="sm"
-              aria-label={`Mover ou copiar ${product.description}`}
+              aria-label={`Mover ou copiar ${getProductName(product)}`}
             />
           }
         >
@@ -210,9 +211,9 @@ export const MoveProductButton = ({
               A arte {(opened?.page ?? 0) + 1} está cheia
             </DialogTitle>
             <DialogDescription>
-              Crie uma arte nova com {opened?.product.description} ou troque por
-              um produto da arte {(opened?.page ?? 0) + 1}. A mudança só vale
-              depois de salvar a oferta.
+              Crie uma arte nova com {opened && getProductName(opened.product)}{' '}
+              ou troque por um produto da arte {(opened?.page ?? 0) + 1}. A
+              mudança só vale depois de salvar a oferta.
             </DialogDescription>
           </DialogHeader>
           <Button
@@ -247,7 +248,7 @@ export const MoveProductButton = ({
                         <span className="flex min-w-0 flex-col wrap-break-word">
                           <span>
                             <span className="sr-only">Trocar por </span>
-                            {slot.product.description}
+                            {getProductName(slot.product)}
                             {!canSwap && ` (já está na arte ${from.page + 1})`}
                           </span>
                           {slot.product.unit && (

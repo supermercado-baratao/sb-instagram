@@ -1,4 +1,7 @@
-import { type ProductDetails } from '@/models/product/product'
+import {
+  hasBrandInDescription,
+  type ProductDetails
+} from '@/models/product/product'
 
 import { applyPronunciations, type Pronunciation } from './pronunciation'
 
@@ -206,10 +209,16 @@ export const spellNumbers = (text: string) =>
 const hasSpokenText = (text: string) => /[\p{L}\p{N}]/u.test(text)
 
 export const suggestVoiceText = (
-  { description, unit }: ProductDetails,
+  product: ProductDetails,
   pronunciations: Pronunciation[]
 ) => {
-  const parts = [hasSpokenText(description) ? description : '', unit ?? '']
+  const { description, unit } = product
+  // A description that already names the brand would have the voice say it twice
+  const brand = hasBrandInDescription(product) ? '' : (product.brand ?? '')
+  const parts = [
+    ...[description, brand].filter((text) => hasSpokenText(text)),
+    unit ?? ''
+  ]
     .map((part) => part.trim())
     .filter((part) => part !== '')
   // Stores often write descriptions in capitals, which the voice may read as emphasis or spell out

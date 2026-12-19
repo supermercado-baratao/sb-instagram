@@ -34,10 +34,13 @@ import {
 } from '@/app/components/ui/shadcn/tabs'
 import {
   getCodeType,
+  getProductName,
+  hasBrandInDescription,
   isSameCodeSet,
   PHOTO_MAX_MEGABYTES,
   type Product,
-  type ProductDetails
+  type ProductDetails,
+  removeBrandFromDescription
 } from '@/models/product/product'
 
 import { saveProductForm, suggestProductVoiceText } from './actions'
@@ -61,7 +64,7 @@ type ProductFormProps = {
   savedCodes?: string[]
   // A catalog product has no voice or sign text yet
   product?: ProductDetails &
-    Partial<Pick<Product, 'voiceText' | 'signName' | 'signBrand' | 'signUnit'>>
+    Partial<Pick<Product, 'voiceText' | 'signName' | 'signUnit'>>
   photoUrl?: string
   // The catalog image photoUrl shows, copied when a new product is saved
   catalogEan?: string
@@ -101,19 +104,18 @@ export const ProductForm = ({
   const [photoError, setPhotoError] = useState<string>()
   const [saving, startSave] = useTransition()
   const [voiceText, setVoiceText] = useState(product?.voiceText ?? '')
-  // The inputs stay uncontrolled, so these copies only tell whether something changed
   const [description, setDescription] = useState(product?.description ?? '')
+  const [brand, setBrand] = useState(product?.brand ?? '')
   const [unit, setUnit] = useState(product?.unit ?? '')
   // Null follows the description or unit as they are typed, until the field is edited
   const [signName, setSignName] = useState(product?.signName ?? null)
-  const [signBrand, setSignBrand] = useState(product?.signBrand ?? '')
   const [signUnit, setSignUnit] = useState(product?.signUnit ?? null)
   const [initialValues] = useState(() => ({
     description: product?.description ?? '',
+    brand: product?.brand ?? '',
     unit: product?.unit ?? '',
     voiceText: product?.voiceText ?? '',
     signName: product?.signName ?? '',
-    signBrand: product?.signBrand ?? '',
     signUnit: product?.signUnit ?? '',
     codes: savedCodes,
     newPhoto: false
@@ -164,13 +166,17 @@ export const ProductForm = ({
   const preview = uploadPreview ?? catalogPreview ?? photoUrl
   const savedSignText = {
     signName: getSavedSignText(signName, description),
-    signBrand,
     signUnit: getSavedSignText(signUnit, unit)
   }
+  // Both empty or the same word leave nothing to take out
+  const brandInDescription =
+    hasBrandInDescription({ description, brand }) &&
+    removeBrandFromDescription({ description, brand }) !== ''
   const customVoiceText = voiceText.trim() !== ''
   const customSignText = hasCustomSignText(savedSignText)
   const dirty = hasProductFormChanges(initialValues, {
     description,
+    brand,
     unit,
     voiceText,
     ...savedSignText,
@@ -215,6 +221,7 @@ export const ProductForm = ({
         setVoiceText(
           await suggestProductVoiceText({
             description: read('description'),
+            brand: read('brand'),
             unit: read('unit')
           })
         )
@@ -299,8 +306,8 @@ export const ProductForm = ({
                 <img
                   src={preview}
                   alt={
-                    product?.description
-                      ? `Foto do produto ${product.description}`
+                    product
+                      ? `Foto do produto ${getProductName(product)}`
                       : 'Foto do produto'
                   }
                   className="size-full object-contain"
@@ -337,18 +344,53 @@ export const ProductForm = ({
 
           <FieldGroup>
             {codeField ?? codesField}
+            <Field>
+              <FieldLabel htmlFor={`${id}-description`}>Descrição</FieldLabel>
+              <Input
+                ref={descriptionInput}
+                id={`${id}-description`}
+                name="description"
+                required
+                autoComplete="off"
+                placeholder="Ex.: Café a vácuo, Picanha bovina"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+              {brandInDescription && (
+                <FieldDescription>
+                  A descrição já tem a marca.{' '}
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto p-0"
+                    onClick={() => {
+                      setDescription(
+                        removeBrandFromDescription({ description, brand })
+                      )
+                      // The button goes away with the repeated brand
+                      descriptionInput.current?.focus()
+                    }}
+                  >
+                    Tirar da descrição
+                  </Button>
+                </FieldDescription>
+              )}
+            </Field>
             <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_10rem]">
               <Field>
-                <FieldLabel htmlFor={`${id}-description`}>Descrição</FieldLabel>
+                <FieldLabel htmlFor={`${id}-brand`}>
+                  Marca{' '}
+                  <span className="font-normal text-muted-foreground">
+                    (opcional)
+                  </span>
+                </FieldLabel>
                 <Input
-                  ref={descriptionInput}
-                  id={`${id}-description`}
-                  name="description"
-                  required
+                  id={`${id}-brand`}
+                  name="brand"
                   autoComplete="off"
-                  placeholder="Ex.: Café Pilão, Picanha bovina"
-                  defaultValue={product?.description}
-                  onChange={(event) => setDescription(event.target.value)}
+                  placeholder="Ex.: Pilão, Tio João"
+                  defaultValue={product?.brand ?? ''}
+                  onChange={(event) => setBrand(event.target.value)}
                 />
               </Field>
               <Field>
@@ -437,8 +479,8 @@ export const ProductForm = ({
                   <FieldDescription id={`${id}-sign-description`}>
                     Como o produto aparece na placa de preço, quando difere da
                     descrição e da unidade (por exemplo, “4 rolos de 30m” em vez
-                    de “4/30m”). Na placa comum, a marca vai na linha de baixo;
-                    na de promoção, ao lado da descrição.
+                    de “4/30m”). A marca vem do campo Marca: na placa comum, na
+                    linha de baixo; na de promoção, ao lado da descrição.
                   </FieldDescription>
                   <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_10rem]">
                     <Field>
@@ -468,20 +510,6 @@ export const ProductForm = ({
                       />
                     </Field>
                   </div>
-                  <Field>
-                    <FieldLabel htmlFor={`${id}-sign-brand`}>
-                      Marca na placa
-                    </FieldLabel>
-                    <Input
-                      id={`${id}-sign-brand`}
-                      name="signBrand"
-                      autoComplete="off"
-                      placeholder="Ex.: Tio Manoel"
-                      aria-describedby={`${id}-sign-description`}
-                      defaultValue={product?.signBrand ?? ''}
-                      onChange={(event) => setSignBrand(event.target.value)}
-                    />
-                  </Field>
                 </FieldSet>
               </TabsContent>
             </Tabs>

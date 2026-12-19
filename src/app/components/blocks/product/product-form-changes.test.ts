@@ -12,7 +12,7 @@ const initial: ProductFormValues = {
   unit: '500 g',
   voiceText: '',
   signName: '',
-  signBrand: '',
+  brand: '',
   signUnit: '',
   codes: ['7896089012453', '123'],
   newPhoto: false
@@ -47,7 +47,7 @@ describe('hasProductFormChanges', () => {
     ['unit', { unit: '250 g' }],
     ['voice text', { voiceText: 'café pilão' }],
     ['sign name', { signName: 'Café' }],
-    ['sign brand', { signBrand: 'Pilão' }],
+    ['brand', { brand: 'Pilão' }],
     ['sign unit', { signUnit: '500 gramas' }],
     ['codes', { codes: ['7896089012453'] }],
     ['photo', { newPhoto: true }]
@@ -69,17 +69,10 @@ describe('getSavedSignText', () => {
 
 describe('hasCustomSignText', () => {
   it('is false while every sign text follows the product', () => {
-    expect(
-      hasCustomSignText({ signName: '', signBrand: ' ', signUnit: '' })
-    ).toBe(false)
+    expect(hasCustomSignText({ signName: ' ', signUnit: '' })).toBe(false)
   })
 
-  it('is true for a brand or a text of its own', () => {
-    expect(
-      hasCustomSignText({ signName: '', signBrand: 'Pilão', signUnit: '' })
-    ).toBe(true)
-    expect(
-      hasCustomSignText({ signName: '', signBrand: '', signUnit: '4 rolos' })
-    ).toBe(true)
+  it('is true for a text of its own', () => {
+    expect(hasCustomSignText({ signName: '', signUnit: '4 rolos' })).toBe(true)
   })
 })

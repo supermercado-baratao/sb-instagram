@@ -4,22 +4,30 @@ import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { cn } from 'cn'
 import {
   CircleAlert,
-  Eraser,
   Images,
   ListChecks,
   Plus,
   RefreshCw,
-  Save
+  Save,
+  TriangleAlert
 } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
 import { PosterFormatToggle } from '@/app/components/blocks/poster/poster-format-toggle'
-import { showStoreSystemFailure } from '@/app/components/blocks/store-system/store-system-toast'
+import {
+  showStoreSystemFailure,
+  showStoreSystemSetup
+} from '@/app/components/blocks/store-system/store-system-toast'
 import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
-import { Field, FieldGroup, FieldLabel } from '@/app/components/ui/shadcn/field'
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel
+} from '@/app/components/ui/shadcn/field'
 import { Input } from '@/app/components/ui/shadcn/input'
 import {
   Select,
@@ -37,6 +45,7 @@ import {
 } from '@/app/components/ui/shadcn/tabs'
 import { GENERATIONS_PATH } from '@/app/helpers/generation'
 import { useSaveConflict } from '@/app/hooks/use-save-conflict'
+import { useToday } from '@/app/hooks/use-today'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import {
   addPage,
@@ -47,8 +56,10 @@ import {
   copySlotToPage,
   countProducts,
   findPageWithoutPrice,
+  formatValidUntil,
   getOfferCheckItems,
   getPageConflict,
+  isValidityExpired,
   listOfferProductIds,
   movePage,
   moveSlotToNewPage,
@@ -70,11 +81,12 @@ import {
   type PosterFormat,
   type PosterTemplate
 } from '@/models/poster/poster'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 import type { SaveVersion } from '@/models/save-version/save-version'
 import {
   describeOfferCheck,
-  describePriceRefresh
+  describePriceRefresh,
+  type StoreSystemStatus
 } from '@/models/store-system/store-system'
 
 import {
@@ -84,14 +96,14 @@ import {
   restoreOfferAction,
   saveOfferAction
 } from './actions'
-import { CLEAR_NOTE, ClearOfferButton } from './clear-offer-button'
+import { ExpiredOfferDialog } from './expired-offer-dialog'
 import type { MoveTarget } from './move-product-button'
+import { OfferActionsMenu } from './offer-actions-menu'
 import { type OfferCheckState, OfferCheckSummary } from './offer-check-summary'
 import { PagePanel } from './page-panel'
 import { PosterFullView } from './poster-full-view'
 import { PosterStage } from './poster-stage'
 import { PRICE_MISSING_ATTRIBUTE } from './price-field'
-import { RestoreOfferButton } from './restore-offer-button'
 
 type OfferEditorProps = {
   offer: OfferContent
@@ -102,7 +114,7 @@ type OfferEditorProps = {
   templates: PosterTemplate[]
   noEanImages: string[]
   // Prices come from the store's management system (#154)
-  storeSystem: boolean
+  storeSystem: StoreSystemStatus
 }
 
 type Status = {
@@ -118,7 +130,7 @@ const viewGenerations = (
     className={buttonVariants({ variant: 'outline', size: 'sm' })}
     onLeave={() => toast.dismiss()}
   >
-    Ver no histórico
+    Ver ofertas geradas
   </GuardedLink>
 )
 
@@ -127,17 +139,6 @@ const generationActions = (
 )
 
 const getTabId = (key: number) => `page-tab-${key}`
-
-const describeKept = (count: number) =>
-  count === 1 ? 'O produto continua' : `Os ${count} produtos continuam`
-
-const describeRemoved = (count: number) =>
-  count === 1 ? 'O produto sai' : `Os ${count} produtos saem`
-
-const describeScope = (count: number) =>
-  count === 1
-    ? 'Vale para a única arte da oferta.'
-    : `Vale para todas as ${count} artes da oferta.`
 
 const describeLeftOut = (count: number) =>
   count === 1
@@ -187,6 +188,7 @@ export const OfferEditor = ({
   const [photoVersion, setPhotoVersion] = useState<number>()
   // The price fields keep what was typed, so clearing the offer remounts them with the new content
   const [clearCount, setClearCount] = useState(0)
+  const [confirmingExpired, setConfirmingExpired] = useState(false)
   const [saving, startSave] = useTransition()
   const [generating, startGenerate] = useTransition()
   const [backup, setBackup] = useState(initialBackup)
@@ -198,18 +200,17 @@ export const OfferEditor = ({
   const [checking, startCheck] = useTransition()
   const busy = saving || generating || restoring || refreshing || checking
   const dirty = content !== saved
+  const today = useToday()
+  const expired = today !== null && isValidityExpired(content.validUntil, today)
 
   const selectedIndex = Math.max(pageKeys.indexOf(selectedKey), 0)
   const selectedPage = content.pages[selectedIndex]
   const productCount = countProducts(content.pages)
   const checkItems = getOfferCheckItems(content.pages)
-  const filledPageCount = content.pages.filter(
-    (page) => countProducts([page]) > 0
-  ).length
 
-  let restoreHint: string | undefined
-  if (!backup) restoreHint = 'restore-hint'
-  else if (dirty) restoreHint = 'restore-dirty-hint'
+  // Before the system is set up, the buttons say what is missing instead (#182)
+  const lacksProducts = storeSystem === 'on' && productCount === 0
+  const lacksCheckItems = storeSystem === 'on' && checkItems.length === 0
 
   useUnsavedChangesWarning(dirty && !reloading)
 
@@ -236,6 +237,10 @@ export const OfferEditor = ({
 
   // The forms are inert meanwhile, so only a price from a scan made before can come in
   const refreshPrices = () => {
+    if (storeSystem === 'setup') {
+      showStoreSystemSetup()
+      return
+    }
     startRefresh(async () => {
       const result = await refreshStorePricesAction(
         listOfferProductIds(content.pages)
@@ -270,6 +275,10 @@ export const OfferEditor = ({
 
   // Checks what is on screen, unsaved changes included, like "Atualizar preços"
   const checkOffer = () => {
+    if (storeSystem === 'setup') {
+      showStoreSystemSetup()
+      return
+    }
     // Cleared outside the transition, so the same outcome twice is announced again
     flushSync(() => setCheckNotice(''))
     startCheck(async () => {
@@ -318,7 +327,7 @@ export const OfferEditor = ({
         : { ...saved, pages: replaceProduct(saved.pages, product) }
     )
     setPhotoVersion(Date.now())
-    toast.success(`${product.description} atualizado.`)
+    toast.success(`${getProductName(product)} atualizado.`)
   }
 
   const addNewPage = () => {
@@ -339,7 +348,7 @@ export const OfferEditor = ({
     const from = { page: selectedIndex, position }
     const copied = selectedPage.slots[position]
     if (!copied) return
-    const { description } = copied.product
+    const description = getProductName(copied.product)
 
     if (target.kind === 'new-page') {
       update({
@@ -366,7 +375,7 @@ export const OfferEditor = ({
     const from = { page: selectedIndex, position }
     const moved = selectedPage.slots[position]
     if (!moved) return
-    const { description } = moved.product
+    const description = getProductName(moved.product)
 
     if (target.kind === 'new-page') {
       update({
@@ -399,7 +408,7 @@ export const OfferEditor = ({
       getPageConflict(withoutOther, other.product) === 'shared-code'
     const warnedPage = warnsSource ? from.page : to.page
     notify(
-      `${description} movido para a arte ${to.page + 1}, e ${other.product.description} veio para esta arte.`,
+      `${description} movido para a arte ${to.page + 1}, e ${getProductName(other.product)} veio para esta arte.`,
       warnsTarget || warnsSource ? warnedPage : undefined
     )
   }
@@ -423,41 +432,47 @@ export const OfferEditor = ({
     show({ kind: 'info', message })
   }
 
-  const save = () => {
+  // Says which page lacks a price and takes the focus to it
+  const showMissingPrice = () => {
     const pageWithoutPrice = findPageWithoutPrice(content.pages)
-    if (pageWithoutPrice !== -1) {
-      flushSync(() => {
-        setSelectedKey(pageKeys[pageWithoutPrice])
-        show({
-          kind: 'error',
-          message: `Falta o preço de algum produto da arte ${pageWithoutPrice + 1}.`
-        })
+    if (pageWithoutPrice === -1) return false
+    flushSync(() => {
+      setSelectedKey(pageKeys[pageWithoutPrice])
+      show({
+        kind: 'error',
+        message: `Falta o preço de algum produto da arte ${pageWithoutPrice + 1}.`
       })
-      document
-        .querySelector<HTMLElement>(`[${CSS.escape(PRICE_MISSING_ATTRIBUTE)}]`)
-        ?.focus()
-      return
-    }
+    })
+    document
+      .querySelector<HTMLElement>(`[${CSS.escape(PRICE_MISSING_ATTRIBUTE)}]`)
+      ?.focus()
+    return true
+  }
 
+  // Answers whether the offer was saved
+  const saveContent = async () => {
     const snapshot = content
+    const result = await saveOfferAction(snapshot, version)
+    setStatus(undefined)
+    if (result.status === 'conflict') {
+      showConflict(result.savedAt)
+      return false
+    }
+    if (result.status === 'error') {
+      // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
+      toast.error(result.message, { duration: Infinity })
+      return false
+    }
+    setSaved(snapshot)
+    setVersion(result.version)
+    setBackup(result.backup)
+    return true
+  }
+
+  const save = () => {
+    if (showMissingPrice()) return
     startSave(async () => {
-      const result = await saveOfferAction(snapshot, version)
-      if (result.status === 'conflict') {
-        setStatus(undefined)
-        showConflict(result.savedAt)
-        return
-      }
-      if (result.status === 'error') {
-        setStatus(undefined)
-        // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
-        toast.error(result.message, { duration: Infinity })
-        return
-      }
-      setSaved(snapshot)
-      setVersion(result.version)
-      setBackup(result.backup)
-      setStatus(undefined)
-      toast.success('Oferta salva.')
+      if (await saveContent()) toast.success('Oferta salva.')
     })
   }
 
@@ -496,6 +511,11 @@ export const OfferEditor = ({
   const generate = () => {
     show({ kind: 'info', message: 'Gerando a oferta…' })
     startGenerate(async () => {
+      // A generation copies the saved offer
+      if (dirty) {
+        if (!(await saveContent())) return
+        show({ kind: 'info', message: 'Oferta salva. Gerando…' })
+      }
       const result = await generateOfferAction()
       setStatus(undefined)
       toast.dismiss()
@@ -511,9 +531,26 @@ export const OfferEditor = ({
     })
   }
 
+  const requestGenerate = () => {
+    if (showMissingPrice()) return
+    if (expired) setConfirmingExpired(true)
+    else generate()
+  }
+
+  const generateLabel = dirty ? 'Salvar e gerar' : 'Gerar oferta'
+
   return (
     <div className="flex flex-col gap-8">
       {conflictDialog}
+      <ExpiredOfferDialog
+        validUntil={formatValidUntil(content.validUntil)}
+        open={confirmingExpired}
+        onOpenChange={setConfirmingExpired}
+        getValidityField={() =>
+          document.querySelector<HTMLElement>('#offer-valid-until')
+        }
+        onConfirm={generate}
+      />
       <header className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
@@ -525,20 +562,34 @@ export const OfferEditor = ({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <RestoreOfferButton
+            <OfferActionsMenu
+              pages={content.pages}
+              selectedIndex={selectedIndex}
               backup={backup}
-              disabled={dirty || busy}
+              dirty={dirty}
+              busy={busy}
               restoring={restoring}
-              describedBy={restoreHint}
-              onConfirm={restore}
+              onRestore={restore}
+              onClearPrices={() =>
+                clear(
+                  clearOfferPrices(content),
+                  'Preços e validade limpos. Digite os novos preços e salve.'
+                )
+              }
+              onClearProducts={() =>
+                clear(
+                  clearOfferProducts(content),
+                  'Produtos, preços e validade limpos. Coloque os novos produtos e salve.'
+                )
+              }
             />
-            {storeSystem && (
+            {storeSystem !== 'unused' && (
               <Button
                 variant="outline"
-                disabled={productCount === 0 || busy}
+                disabled={lacksProducts || busy}
                 focusableWhenDisabled
                 aria-describedby={
-                  productCount === 0 ? 'refresh-prices-hint' : undefined
+                  lacksProducts ? 'refresh-prices-hint' : undefined
                 }
                 onClick={refreshPrices}
               >
@@ -550,14 +601,14 @@ export const OfferEditor = ({
                 {refreshing ? 'Atualizando preços…' : 'Atualizar preços'}
               </Button>
             )}
-            {storeSystem && (
+            {storeSystem !== 'unused' && (
               <Button
                 id="check-offer"
                 variant="outline"
-                disabled={checkItems.length === 0 || busy}
+                disabled={lacksCheckItems || busy}
                 focusableWhenDisabled
                 aria-describedby={
-                  checkItems.length === 0 ? 'check-offer-hint' : undefined
+                  lacksCheckItems ? 'check-offer-hint' : undefined
                 }
                 onClick={checkOffer}
               >
@@ -571,21 +622,17 @@ export const OfferEditor = ({
             )}
             <Button
               variant="outline"
-              disabled={dirty || busy}
+              disabled={busy}
               focusableWhenDisabled
-              aria-describedby={
-                dirty
-                  ? 'generate-description generate-hint'
-                  : 'generate-description'
-              }
-              onClick={generate}
+              aria-describedby="generate-description"
+              onClick={requestGenerate}
             >
               {generating ? (
                 <Spinner data-icon="inline-start" aria-hidden />
               ) : (
                 <Images data-icon="inline-start" aria-hidden />
               )}
-              {generating ? 'Gerando oferta…' : 'Gerar oferta'}
+              {generating ? 'Gerando oferta…' : generateLabel}
             </Button>
             <Button disabled={busy} focusableWhenDisabled onClick={save}>
               {saving ? (
@@ -599,29 +646,16 @@ export const OfferEditor = ({
         </div>
         <p id="generate-description" className="text-sm text-muted-foreground">
           Gerar oferta cria as artes para o feed e para os Stories, o PDF para
-          imprimir, o roteiro da locução e a lista de produtos, e guarda tudo no
-          histórico.
+          imprimir, o roteiro da locução e a lista de produtos, e guarda tudo em
+          Ofertas, na aba Geradas.
         </p>
-        {dirty && (
-          <p className="text-sm text-muted-foreground">
-            <span id="generate-hint">Salve a oferta antes de gerar.</span>
-            {/* Saving would replace the stored version, which is what the store wants back */}
-            {backup && (
-              <span id="restore-dirty-hint">
-                {' '}
-                Para voltar à versão anterior sem salvar o que mudou, recarregue
-                a página e descarte as alterações.
-              </span>
-            )}
-          </p>
-        )}
-        {storeSystem && productCount === 0 && (
+        {lacksProducts && (
           <p id="refresh-prices-hint" className="text-sm text-muted-foreground">
             Coloque produtos na oferta para atualizar os preços pelo sistema da
             loja.
           </p>
         )}
-        {storeSystem && checkItems.length === 0 && (
+        {lacksCheckItems && (
           <p id="check-offer-hint" className="text-sm text-muted-foreground">
             Coloque produtos com preço nas artes para conferir a oferta no
             sistema da loja.
@@ -630,12 +664,6 @@ export const OfferEditor = ({
         <p aria-live="polite" className="sr-only">
           {checkNotice}
         </p>
-        {!backup && (
-          <p id="restore-hint" className="text-sm text-muted-foreground">
-            Ainda não há versão anterior para voltar. Ela fica guardada quando
-            você salva uma alteração.
-          </p>
-        )}
         <div aria-live="polite" className="min-h-5">
           {status && (
             <p
@@ -714,10 +742,22 @@ export const OfferEditor = ({
                   id="offer-valid-until"
                   type="date"
                   value={content.validUntil ?? ''}
+                  aria-describedby={
+                    expired ? 'offer-valid-until-expired' : undefined
+                  }
                   onChange={(event) =>
                     update({ validUntil: event.target.value || null })
                   }
                 />
+                {expired && (
+                  <FieldDescription
+                    id="offer-valid-until-expired"
+                    className="flex items-center gap-2 text-amber-700 dark:text-amber-400"
+                  >
+                    <TriangleAlert className="size-4 shrink-0" aria-hidden />
+                    Esta data já passou.
+                  </FieldDescription>
+                )}
               </Field>
               <Field>
                 <FieldLabel htmlFor="offer-highlight-title">
@@ -760,42 +800,6 @@ export const OfferEditor = ({
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <ClearOfferButton
-                  label="Limpar preços de todas as artes"
-                  icon={Eraser}
-                  title="Limpar os preços de todas as artes?"
-                  description={`${describeScope(content.pages.length)} ${describeKept(productCount)} ${filledPageCount === 1 ? 'na arte' : 'nas artes'}, sem preço, e a validade da oferta é apagada. Será preciso digitar os preços de novo para salvar. ${CLEAR_NOTE}`}
-                  disabled={productCount === 0}
-                  getNextField={() =>
-                    document.querySelector<HTMLElement>(
-                      `[${CSS.escape(PRICE_MISSING_ATTRIBUTE)}]`
-                    )
-                  }
-                  onConfirm={() =>
-                    clear(
-                      clearOfferPrices(content),
-                      'Preços e validade limpos. Digite os novos preços e salve.'
-                    )
-                  }
-                />
-                <ClearOfferButton
-                  label="Limpar produtos de todas as artes"
-                  icon={Eraser}
-                  title="Limpar os produtos de todas as artes?"
-                  description={`${describeScope(content.pages.length)} ${describeRemoved(productCount)} ${filledPageCount === 1 ? 'da arte' : 'das artes'}, com os preços, e a validade da oferta é apagada. As artes, os modelos e os textos do destaque continuam. ${CLEAR_NOTE}`}
-                  disabled={productCount === 0}
-                  getNextField={() =>
-                    document.querySelector<HTMLElement>(
-                      `#page-${selectedIndex}-slot-0-code`
-                    )
-                  }
-                  onConfirm={() =>
-                    clear(
-                      clearOfferProducts(content),
-                      'Produtos, preços e validade limpos. Coloque os novos produtos e salve.'
-                    )
-                  }
-                />
                 <Button variant="outline" onClick={addNewPage}>
                   <Plus data-icon="inline-start" aria-hidden />
                   Adicionar arte
@@ -834,7 +838,9 @@ export const OfferEditor = ({
                   checks={check?.kind === 'checked' ? check.checks : undefined}
                   onChange={(page) => updatePage(selectedIndex, page)}
                   onPriceChange={updatePrice}
-                  onStorePrice={storeSystem ? fillStorePrice : undefined}
+                  onStorePrice={
+                    storeSystem === 'on' ? fillStorePrice : undefined
+                  }
                   onProductSaved={updateProduct}
                   onNotice={(message) => show({ kind: 'info', message })}
                   onMove={moveSelectedPage}

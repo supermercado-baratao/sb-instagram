@@ -72,6 +72,10 @@ export const formatValidUntil = (validUntil: string | null) => {
   return `${day}/${month}/${year}`
 }
 
+// Both are ISO dates, so they compare as text. The offer still stands on its last day
+export const isValidityExpired = (validUntil: string | null, today: string) =>
+  validUntil !== null && validUntil < today
+
 export const addPage = (pages: OfferPage[], templateId: string) => {
   const last = pages.at(-1)
   return [

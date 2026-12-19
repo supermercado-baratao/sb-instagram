@@ -24,7 +24,6 @@ const SignsPage = async () => {
           version={signModel.findVersion(database)}
           initialList={
             signModel.findCurrent(database) ?? {
-              templateId: templates[0]?.id ?? '',
               combineSizes: true,
               signs: []
             }

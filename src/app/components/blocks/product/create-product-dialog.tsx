@@ -23,7 +23,11 @@ import { Field, FieldLabel } from '@/app/components/ui/shadcn/field'
 import { Input } from '@/app/components/ui/shadcn/input'
 import { getCatalogPhotoUrl } from '@/app/helpers/product-photo'
 import { useGuardedDialog } from '@/app/hooks/use-guarded-dialog'
-import { normalizeCode, type Product } from '@/models/product/product'
+import {
+  getProductName,
+  normalizeCode,
+  type Product
+} from '@/models/product/product'
 
 import { lookupProduct, type LookupResult } from './actions'
 import { AddCodeToProduct } from './add-code-to-product'
@@ -81,7 +85,7 @@ const getDescription = (lookup: DialogLookup | undefined) => {
 
   const [first, ...others] = lookup.products
   return others.length === 0
-    ? `Este código já está cadastrado em ${first.description}.`
+    ? `Este código já está cadastrado em ${getProductName(first)}.`
     : `Este código já está cadastrado em ${others.length + 1} produtos.`
 }
 

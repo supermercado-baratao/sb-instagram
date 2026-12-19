@@ -1,10 +1,16 @@
 'use client'
 
-import { AudioLines, Download, RefreshCw } from 'lucide-react'
+import { AudioLines, Download, Info, RefreshCw } from 'lucide-react'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { generateVoiceAudioAction } from '@/app/(pages)/historico/actions'
+import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle
+} from '@/app/components/ui/shadcn/alert'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
 import {
   Dialog,
@@ -16,6 +22,7 @@ import {
 } from '@/app/components/ui/shadcn/dialog'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import { getGenerationHref, getVoiceAudioHref } from '@/app/helpers/generation'
+import { VOICE_SETTINGS_PATH } from '@/app/helpers/navigation'
 import { useUserProfiles } from '@/app/hooks/use-user-profiles'
 import { useVoiceOptions } from '@/app/hooks/use-voice-options'
 import type { Generation } from '@/models/generation/generation'
@@ -179,8 +186,23 @@ export const VoiceAudioDialog = ({
               ? 'Um áudio por arte, para ouvir e gerar de novo só o que precisar.'
               : 'Esta oferta guarda o roteiro inteiro, num áudio só. As novas têm um áudio por arte.'}
             {progress &&
-              ' Pode fechar esta janela enquanto os áudios são gerados, mas continue no Histórico.'}
+              ' Pode fechar esta janela enquanto os áudios são gerados, mas continue em Ofertas geradas.'}
           </DialogDescription>
+          {!voiceSettings.hasApiKey && (
+            <Alert>
+              <Info aria-hidden />
+              <AlertTitle>Falta a chave da ElevenLabs</AlertTitle>
+              <AlertDescription>
+                <p>
+                  Sem ela, dá para ouvir e baixar os áudios prontos, mas não
+                  gerar outros.{' '}
+                  <GuardedLink href={VOICE_SETTINGS_PATH}>
+                    Abrir configurações
+                  </GuardedLink>
+                </p>
+              </AlertDescription>
+            </Alert>
+          )}
         </DialogHeader>
         {/* The margin keeps the focus rings inside the scroll box, which would clip them */}
         <ul className="-mx-1 divide-y divide-border overflow-y-auto px-1">

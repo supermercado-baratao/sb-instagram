@@ -71,7 +71,7 @@ export type OfferRenderer = {
 
 type GenerationOptions = { directory?: string }
 
-const MISSING_GENERATION_MESSAGE = 'Esta oferta não está mais no histórico.'
+const MISSING_GENERATION_MESSAGE = 'Esta oferta gerada não existe mais.'
 
 type GenerationRow = Omit<Generation, 'radioScript' | 'voiceAudios'> & {
   radioScript: unknown

@@ -82,7 +82,8 @@ describe('settings', () => {
 
     expect(storeSystemModel.findSettings(database)).toEqual({
       url: `${URL}/v2`,
-      hasApiKey: true
+      hasApiKey: true,
+      unused: false
     })
 
     const fetchMock = stubSystem({ health: { status: 'ok' } })
@@ -100,7 +101,22 @@ describe('settings', () => {
     storeSystemModel.save(database, { url: URL, apiKey: 'secret' })
     storeSystemModel.save(database, { url: '', apiKey: '' })
 
-    expect(storeSystemModel.isConfigured(database)).toBe(false)
+    expect(storeSystemModel.findStatus(database)).toBe('setup')
+  })
+
+  test('forgets the address and the key of a store that uses no system', async () => {
+    const { database, addProduct } = setup()
+    const id = addProduct(['1'])
+    storeSystemModel.save(database, { url: URL, apiKey: 'secret' })
+    expect(storeSystemModel.findStatus(database)).toBe('on')
+
+    expect(
+      storeSystemModel.save(database, { url: URL, apiKey: '', unused: true })
+    ).toEqual({ url: '', hasApiKey: false, unused: true })
+    expect(storeSystemModel.findStatus(database)).toBe('unused')
+    await expect(
+      storeSystemModel.findPrice(database, id)
+    ).resolves.toBeUndefined()
   })
 
   test('refuses an address that is not http', () => {

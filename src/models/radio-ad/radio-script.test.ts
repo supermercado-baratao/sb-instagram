@@ -38,7 +38,7 @@ const item = (
     unit: null,
     voiceText,
     signName: null,
-    signBrand: null,
+    brand: null,
     signUnit: null,
     photo: null
   },

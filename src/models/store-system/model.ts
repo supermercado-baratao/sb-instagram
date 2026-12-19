@@ -11,7 +11,7 @@ import {
   type StoreSystemFailure
 } from '@/infra/store-system-client'
 import { productModel } from '@/models/product/model'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 import { storeSystemRepo } from '@/repositories/store-system-repo'
 
 import {
@@ -25,6 +25,7 @@ import {
   getStorePrice,
   type OfferCheckItem,
   type OfferCheckRequestItem,
+  type StoreSystemStatus,
   toOfferCheckItems
 } from './store-system'
 
@@ -32,6 +33,7 @@ export type StoreSystemSettings = {
   url: string
   // The key never goes back to the browser, only whether there is one
   hasApiKey: boolean
+  unused: boolean
 }
 
 const FAILURE_MESSAGES: Record<StoreSystemFailure | 'invalid', string> = {
@@ -51,18 +53,25 @@ const findConnection = (
   database: Database
 ): StoreSystemConnection | undefined => {
   const row = storeSystemRepo.findCurrent(database)
-  return row && { url: row.url, apiKey: row.apiKey }
+  return row && row.url !== ''
+    ? { url: row.url, apiKey: row.apiKey }
+    : undefined
 }
 
-const findSettings = (database: Database): StoreSystemSettings | undefined => {
-  const connection = findConnection(database)
-  return (
-    connection && { url: connection.url, hasApiKey: connection.apiKey !== '' }
-  )
+const findSettings = (database: Database): StoreSystemSettings => {
+  const row = storeSystemRepo.findCurrent(database)
+  return {
+    url: row?.url ?? '',
+    hasApiKey: Boolean(row?.apiKey),
+    unused: row?.url === ''
+  }
 }
 
-const isConfigured = (database: Database) =>
-  findConnection(database) !== undefined
+const findStatus = (database: Database): StoreSystemStatus => {
+  const { url, unused } = findSettings(database)
+  if (unused) return 'unused'
+  return url === '' ? 'setup' : 'on'
+}
 
 // A blank key keeps the saved one, since the form never shows it
 const toConnection = (database: Database, input: unknown) => {
@@ -73,7 +82,9 @@ const toConnection = (database: Database, input: unknown) => {
 
 const save = (database: Database, input: unknown) => {
   const connection = toConnection(database, input)
-  if (connection.url === '') storeSystemRepo.remove(database)
+  if (storeSystemSettingsSchema.parse(input).unused) {
+    storeSystemRepo.write(database, { url: '', apiKey: '' })
+  } else if (connection.url === '') storeSystemRepo.remove(database)
   else storeSystemRepo.write(database, connection)
   return findSettings(database)
 }
@@ -225,7 +236,10 @@ const checkOffer = async (
     answer = await postStoreSystemOfferCheck(
       connection,
       entries.map(({ product, priceInCents }) => ({
-        description: product.description.slice(0, CHECK_DESCRIPTION_MAX_LENGTH),
+        description: getProductName(product).slice(
+          0,
+          CHECK_DESCRIPTION_MAX_LENGTH
+        ),
         codes: product.codes,
         priceInCents
       }))
@@ -249,7 +263,7 @@ const checkOffer = async (
 
 export const storeSystemModel = {
   findSettings,
-  isConfigured,
+  findStatus,
   save,
   testConnection,
   findPrice,

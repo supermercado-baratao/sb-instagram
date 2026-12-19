@@ -38,8 +38,9 @@ const getCodesSchema = (ean: string) =>
 export const getCatalogProductSchema = (ean: string) =>
   z.strictObject(
     {
-      // Name and brand as one text, like the store's products (#99)
+      // Without the brand, like the store's products (#181); a file from before holds both
       description: nonEmptyText('description'),
+      brand: nonEmptyText('brand').optional(),
       unit: nonEmptyText('unit'),
       // The product's other EANs, for a photo that groups variations sold under different codes (#51)
       codes: getCodesSchema(ean).optional()

@@ -5,7 +5,11 @@ import {
 import { normalizeSearchText } from '@/infra/database/search-text'
 import { isCatalogDescriptionName } from '@/models/catalog/catalog'
 import type { CatalogProduct } from '@/models/catalog/schema'
-import { getCodeType, type Product } from '@/models/product/product'
+import {
+  getCodeType,
+  getProductName,
+  type Product
+} from '@/models/product/product'
 
 export type CatalogExportFolder = 'ean' | 'no-ean'
 
@@ -41,7 +45,8 @@ export type CatalogExportContext = {
   exportedNames: ReadonlySet<string>
 }
 
-export type SkippedProduct = Pick<Product, 'codes' | 'description'> & {
+export type SkippedProduct = Pick<Product, 'codes'> & {
+  name: string
   kind: SkipKind
   reason: string
 }
@@ -99,7 +104,7 @@ export const checkCatalogExport = (
     return { status: 'ok', target: { folder: 'ean', base, codes } }
   }
 
-  const base = toCatalogDescriptionName(product.description)
+  const base = toCatalogDescriptionName(getProductName(product))
   const fileName = `${base}${CATALOG_IMAGE_EXTENSION}`
 
   if (catalogNames.has(base)) {
@@ -145,6 +150,7 @@ const formatCodesLine = (codes: string[]) => {
 export const formatCatalogProduct = (product: Product, codes: string[]) => {
   const data: CatalogProduct = {
     description: product.description.trim(),
+    ...(isFilled(product.brand) && { brand: product.brand.trim() }),
     unit: product.unit?.trim() ?? ''
   }
   const json = JSON.stringify(data, null, 2)
@@ -172,8 +178,8 @@ export const formatCatalogExportReport = (skipped: SkippedProduct[]) => {
       const lines = skipped
         .filter((product) => product.kind === kind)
         .map(
-          ({ codes, description, reason }) =>
-            `${codes.join(', ')} · ${description}: ${reason}`
+          ({ codes, name, reason }) =>
+            `${codes.join(', ')} · ${name}: ${reason}`
         )
       return lines.length === 0 ? [] : [[REPORT_SECTIONS[kind], '', ...lines]]
     }

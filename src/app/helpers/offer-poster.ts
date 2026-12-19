@@ -4,7 +4,7 @@ import {
   type OfferSlot
 } from '@/models/offer/offer'
 import { type Offer, type OfferProduct } from '@/models/poster/poster'
-import { getCodeType } from '@/models/product/product'
+import { getCodeType, getProductName } from '@/models/product/product'
 
 import { getPhotoUrl } from './product-photo'
 
@@ -21,7 +21,7 @@ export const getPosterProducts = (
       ? {
           code: slot.product.codes[0] ?? '',
           codeType: getCodeType(slot.product.codes[0] ?? ''),
-          description: slot.product.description,
+          description: getProductName(slot.product),
           unit: slot.product.unit ?? '',
           image: slot.product.photo
             ? getPhotoUrl(slot.product.id, photoVersion)

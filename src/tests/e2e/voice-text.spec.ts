@@ -103,7 +103,7 @@ test('previews the radio ad of the saved offer before saving', async ({
   await page.getByLabel('Produto 1', { exact: true }).fill(code)
   await page.getByLabel('Produto 1', { exact: true }).press('Enter')
   await page.getByLabel('Preço de Arroz agulhinha (R$)').fill('3,50')
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 
   await page.goto('/comercial')
@@ -154,7 +154,7 @@ test('previews the radio ad of the saved offer before saving', async ({
   const leave = page.getByRole('alertdialog', { name: 'Sair sem salvar?' })
   await leave.getByRole('button', { name: 'Continuar editando' }).click()
   await expect(voiceText).toHaveValue('Arroz tipo um')
-  await voiceDialog.getByRole('button', { name: 'Salvar' }).click()
+  await voiceDialog.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(
     page.getByText('Locução de Arroz agulhinha salva.')
   ).toBeVisible()
@@ -216,7 +216,7 @@ test('speaks repeated products once and closes each round by its position', asyn
   await page.getByRole('tab', { name: 'Arte 2' }).click()
   await fill(1, 'Batata', '')
   await fill(2, 'Cebola', '3,00')
-  await page.getByRole('button', { name: 'Salvar' }).click()
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(page.getByText('Oferta salva.')).toBeVisible()
 
   await page.goto('/comercial')

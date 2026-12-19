@@ -26,6 +26,7 @@ import {
   getSlotMoveTarget,
   getSlotRowTarget,
   isSameOfferSnapshot,
+  isValidityExpired,
   listOfferProductIds,
   movePage,
   moveSlot,
@@ -55,7 +56,7 @@ const item: OfferItem = {
     unit: 'Kg',
     voiceText: null,
     signName: null,
-    signBrand: null,
+    brand: null,
     signUnit: null,
     photo: null
   },
@@ -908,5 +909,17 @@ describe('offer snapshots', () => {
         ]
       })
     ).toBe(false)
+  })
+})
+
+describe('isValidityExpired', () => {
+  test.each([
+    ['2026-12-18', true],
+    // The offer still stands on its last day
+    ['2026-12-19', false],
+    ['2027-01-01', false],
+    [null, false]
+  ])('%s on 2026-12-19 is %s', (validUntil, expired) => {
+    expect(isValidityExpired(validUntil, '2026-12-19')).toBe(expired)
   })
 })

@@ -17,21 +17,27 @@ import { useUserProfiles } from '@/app/hooks/use-user-profiles'
 import type { StoreFont } from '@/models/font/font'
 import { formatPrice, type OfferItem } from '@/models/offer/offer'
 import { getPageTemplate, type PosterTemplate } from '@/models/poster/poster'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 import type { SaveVersion } from '@/models/save-version/save-version'
 import { listSignProfileOptions, toSignProfile } from '@/models/sign/profile'
 import { getSignSheets } from '@/models/sign/sheets'
-import { getSignSize } from '@/models/sign/sign'
+import {
+  getSignKind,
+  getSignKindChanges,
+  getSignSize,
+  type SignSizeId
+} from '@/models/sign/sign'
 import {
   applySignChanges,
   createOfferSigns,
-  createSign,
-  DEFAULT_SIGN,
+  createSigns,
   describeSignCount,
   findSignWithoutPrice,
+  getInitialLook,
   groupSignsBySize,
   isSameSignList,
   type OfferSignLook,
+  SIGN_LIST_MAX_LENGTH,
   type SignChanges,
   type SignItem,
   type SignList,
@@ -43,10 +49,15 @@ import { findSignPriceAction, saveSignListAction } from './actions'
 import { AddFromOfferDialog } from './add-from-offer-dialog'
 import { SignBatchBar } from './sign-batch-bar'
 import { SignGroup } from './sign-group'
+import { SignSizesField, SignTemplateSelect } from './sign-look-fields'
 import { SignScanField } from './sign-scan-field'
+import { kindOptions, SignSelect } from './sign-select'
 import { SignSheetPreview } from './sign-sheet-preview'
-import { getSignCheckboxSelector, SignTableRow } from './sign-table-row'
-import { TemplateMenu } from './template-menu'
+import {
+  getSignCheckboxSelector,
+  getSignPriceId,
+  SignTableRow
+} from './sign-table-row'
 
 export const SIGNS_PDF_PATH = '/placas/placas.pdf'
 
@@ -58,12 +69,22 @@ type EditorList = Omit<SignList, 'signs'> & { signs: EditorSign[] }
 const toSignList = ({ signs, ...list }: EditorList): SignList => ({
   ...list,
   signs: signs.map(
-    ({ product, priceInCents, style, banner, size, copies, profile }) => ({
+    ({
       product,
       priceInCents,
       style,
       banner,
       size,
+      templateId,
+      copies,
+      profile
+    }) => ({
+      product,
+      priceInCents,
+      style,
+      banner,
+      size,
+      templateId,
       copies,
       profile
     })
@@ -101,8 +122,8 @@ const describeOfferSigns = (added: number, skipped: number) => {
       : `${added} placas adicionadas da oferta.`
   if (skipped === 0) return signs
   return skipped === 1
-    ? `${signs} 1 produto já estava na lista.`
-    : `${signs} ${skipped} produtos já estavam na lista.`
+    ? `${signs} 1 já estava na lista.`
+    : `${signs} ${skipped} já estavam na lista.`
 }
 
 type SignEditorProps = {
@@ -127,6 +148,10 @@ export const SignEditor = ({
     ? toSignProfile(profiles.current)
     : null
   const [list, setList] = useState(() => withKeys(initialList))
+  // The screen's own, starting from the last sign saved
+  const [look, setLook] = useState(() =>
+    getInitialLook(initialList.signs.at(-1), templates[0]?.id ?? '')
+  )
   const [savedList, setSavedList] = useState(initialList)
   const [version, setVersion] = useState(initialVersion)
   const { reloading, showConflict, conflictDialog } =
@@ -146,19 +171,20 @@ export const SignEditor = ({
   const dirty = !isSameSignList(toSignList(list), savedList)
   useUnsavedChangesWarning(dirty && !reloading)
 
-  const template = getPageTemplate(templates, list.templateId)
   const selected =
     list.signs.find(({ key }) => key === previewKey) ?? list.signs[0]
   const groups = groupSignsBySize(list.signs)
   const sheets = getSignSheets(list.signs, list)
   const checkedSigns = list.signs.filter(({ key }) => checkedKeys.has(key))
   const copyCount = list.signs.reduce((total, { copies }) => total + copies, 0)
-  const missingPrice = findSignWithoutPrice(list.signs) !== -1
+  const missingPriceIndex = findSignWithoutPrice(list.signs)
   const printHint = (() => {
     if (list.signs.length === 0) return 'Adicione placas para imprimir.'
-    if (missingPrice) return 'Digite o preço de todas as placas para imprimir.'
-    if (dirty) return 'Salve as alterações para imprimir.'
+    if (missingPriceIndex !== -1) return 'Falta o preço de alguma placa.'
+    return `${copyCount === 1 ? '1 placa' : `${copyCount} placas`} em ${sheets.length === 1 ? '1 folha' : `${sheets.length} folhas`}, em PDF numa nova aba.`
   })()
+
+  const canOpenPdf = !dirty && list.signs.length > 0 && missingPriceIndex === -1
 
   const updateSign = (key: number, changes: Partial<SignItem>) =>
     setList((current) => ({
@@ -287,25 +313,53 @@ export const SignEditor = ({
     if (!filled) return
     setPriceSource(key, source)
     setStatus(
-      `Preço de ${product.description} preenchido: R$ ${formatPrice(priceInCents)}.`
+      `Preço de ${getProductName(product)} preenchido: R$ ${formatPrice(priceInCents)}.`
     )
   }
 
+  // The server refuses a longer list, which would leave the store unable to save what it scanned
+  const hasRoomFor = (count: number) => {
+    if (list.signs.length + count <= SIGN_LIST_MAX_LENGTH) return true
+    toast.error(
+      `A lista aceita até ${SIGN_LIST_MAX_LENGTH} placas. Remova as que não usa mais.`,
+      { duration: Infinity }
+    )
+    return false
+  }
+
   const addSign = (product: Product) => {
-    const key = nextKey.current
-    nextKey.current += 1
+    if (!hasRoomFor(look.sizes.length)) return
     const priced = list.signs.find(
       (sign) => sign.product.id === product.id && sign.priceInCents > 0
     )
-    const sign = {
-      ...createSign(product, list.signs.at(-1), currentProfile),
-      priceInCents: priced?.priceInCents ?? 0,
-      key
-    }
-    setList((current) => ({ ...current, signs: [...current.signs, sign] }))
+    const added = createSigns(product, look, currentProfile).map((sign) => {
+      const key = nextKey.current
+      nextKey.current += 1
+      return { ...sign, priceInCents: priced?.priceInCents ?? 0, key }
+    })
+    const [{ key }] = added
+    setList((current) => ({ ...current, signs: [...current.signs, ...added] }))
     setPreviewKey(key)
-    setStatus(`Placa de ${product.description} adicionada.`)
+    setStatus(
+      added.length === 1
+        ? `Placa de ${getProductName(product)} adicionada.`
+        : `${added.length} placas de ${getProductName(product)} adicionadas.`
+    )
     if (!priced) void fillPrice(key, product)
+  }
+
+  const duplicateSign = (sign: EditorSign, size: SignSizeId) => {
+    if (!hasRoomFor(1)) return
+    const key = nextKey.current
+    nextKey.current += 1
+    setList((current) => ({
+      ...current,
+      signs: [...current.signs, { ...sign, size, copies: 1, key }]
+    }))
+    setPreviewKey(key)
+    toast.success(
+      `Placa de ${getProductName(sign.product)} duplicada em ${getSignSize(size).name}.`
+    )
   }
 
   const addFromOffer = (items: OfferItem[], look: OfferSignLook) => {
@@ -321,9 +375,10 @@ export const SignEditor = ({
       currentProfile
     )
     if (signs.length === 0) {
-      toast.info('Todos os produtos da oferta já estão na lista.')
+      toast.info('As placas da oferta já estão na lista nesses tamanhos.')
       return
     }
+    if (!hasRoomFor(signs.length)) return
     const added = signs.map((sign) => {
       const key = nextKey.current
       nextKey.current += 1
@@ -351,7 +406,7 @@ export const SignEditor = ({
     })
     setChecked([sign.key], false)
     setPriceSource(sign.key)
-    setStatus(`Placa de ${sign.product.description} removida.`)
+    setStatus(`Placa de ${getProductName(sign.product)} removida.`)
     scanInput.current?.focus()
   }
 
@@ -366,25 +421,61 @@ export const SignEditor = ({
     setPhotoVersion(Date.now())
   }
 
-  const save = () => {
+  // Answers whether the list was saved
+  const saveList = async () => {
     const requested = toSignList(list)
+    const result = await saveSignListAction(
+      toStoredSignList(requested),
+      version
+    )
+    if (result.status === 'conflict') {
+      showConflict(result.savedAt)
+      return false
+    }
+    if (result.status === 'error') {
+      // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
+      toast.error(result.message, { duration: Infinity })
+      return false
+    }
+    setSavedList(requested)
+    setVersion(result.version)
+    toast.success('Placas salvas.')
+    return true
+  }
+
+  const save = () => {
     startSave(async () => {
-      const result = await saveSignListAction(
-        toStoredSignList(requested),
-        version
-      )
-      if (result.status === 'conflict') {
-        showConflict(result.savedAt)
-        return
+      await saveList()
+    })
+  }
+
+  const focusMissingPrice = () => {
+    const field = document.querySelector<HTMLElement>(
+      `#${CSS.escape(getSignPriceId(id, list.signs[missingPriceIndex].key))}`
+    )
+    field?.focus()
+    field?.scrollIntoView({ block: 'center' })
+    setStatus('Digite o preço desta placa para imprimir.')
+  }
+
+  const saveAndPrint = () => {
+    // Opened by the click itself, since a browser blocks a tab opened after the save answers
+    const tab = window.open('', '_blank')
+    startSave(async () => {
+      let saved = false
+      try {
+        saved = await saveList()
+      } finally {
+        if (!saved) tab?.close()
       }
-      if (result.status === 'error') {
-        // An error stays until it is closed, so it isn't missed (WCAG 2.2.1)
-        toast.error(result.message, { duration: Infinity })
-        return
+      if (!saved) return
+      if (tab) tab.location.href = SIGNS_PDF_PATH
+      else {
+        toast.warning(
+          'O navegador bloqueou a nova aba. As placas estão salvas: clique em Imprimir placas.',
+          { duration: Infinity }
+        )
       }
-      setSavedList(requested)
-      setVersion(result.version)
-      toast.success('Placas salvas.')
     })
   }
 
@@ -406,19 +497,9 @@ export const SignEditor = ({
               <UserRound data-icon="inline-start" aria-hidden />
               {profiles.current
                 ? `Perfil: ${profiles.current.name}`
-                : 'Sem perfil'}
+                : 'Escolher perfil'}
               <span className="sr-only"> (mudar em Configurações)</span>
             </GuardedLink>
-            {templates.length > 1 && template && (
-              <TemplateMenu
-                templates={templates}
-                template={template}
-                disabled={saving}
-                onChange={(templateId) =>
-                  setList((current) => ({ ...current, templateId }))
-                }
-              />
-            )}
           </div>
         </div>
         <div className="flex flex-col items-end gap-2">
@@ -435,17 +516,7 @@ export const SignEditor = ({
               )}
               {saving ? 'Salvando…' : 'Salvar'}
             </Button>
-            {printHint ? (
-              <Button
-                variant="outline"
-                disabled
-                focusableWhenDisabled
-                aria-describedby={`${id}-print-hint`}
-              >
-                <Printer data-icon="inline-start" aria-hidden />
-                Imprimir placas
-              </Button>
-            ) : (
+            {canOpenPdf ? (
               <a
                 href={SIGNS_PDF_PATH}
                 target="_blank"
@@ -456,24 +527,79 @@ export const SignEditor = ({
                 <Printer data-icon="inline-start" aria-hidden />
                 Imprimir placas
               </a>
+            ) : (
+              <Button
+                variant="outline"
+                disabled={saving || list.signs.length === 0}
+                focusableWhenDisabled
+                aria-describedby={`${id}-print-hint`}
+                onClick={
+                  missingPriceIndex === -1 ? saveAndPrint : focusMissingPrice
+                }
+              >
+                <Printer data-icon="inline-start" aria-hidden />
+                {dirty ? 'Salvar e imprimir' : 'Imprimir placas'}
+              </Button>
             )}
           </div>
           <p id={`${id}-print-hint`} className="text-sm text-muted-foreground">
-            {printHint ??
-              `${copyCount === 1 ? '1 placa' : `${copyCount} placas`} em ${sheets.length === 1 ? '1 folha' : `${sheets.length} folhas`}, abertas em PDF numa nova aba.`}
+            {printHint}
           </p>
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_min(40vw,36rem)]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_min(34vw,36rem)]">
         <div className="flex min-w-0 flex-col gap-8">
-          <SignScanField
-            id={`${id}-scan`}
-            inputRef={scanInput}
-            noEanImages={noEanImages}
-            disabled={saving}
-            onAdd={addSign}
-          />
+          <section
+            aria-labelledby={`${id}-look`}
+            className="flex flex-col gap-4 rounded-lg border border-border p-4"
+          >
+            <h2 id={`${id}-look`} className="font-semibold">
+              Próximas placas
+            </h2>
+            <SignSizesField
+              value={look.sizes}
+              disabled={saving}
+              onChange={(sizes) =>
+                setLook((current) => ({ ...current, sizes }))
+              }
+            />
+            <div className="flex flex-wrap gap-4">
+              <SignSelect
+                label="Estilo"
+                value={getSignKind(look)}
+                options={kindOptions}
+                disabled={saving}
+                onChange={(kind) =>
+                  setLook((current) => ({
+                    ...current,
+                    ...getSignKindChanges(kind)
+                  }))
+                }
+                className="w-36"
+              />
+              <SignTemplateSelect
+                templates={templates}
+                value={
+                  templates.some((item) => item.id === look.templateId)
+                    ? look.templateId
+                    : (templates[0]?.id ?? null)
+                }
+                disabled={saving}
+                onChange={(templateId) =>
+                  setLook((current) => ({ ...current, templateId }))
+                }
+                className="w-44"
+              />
+            </div>
+            <SignScanField
+              id={`${id}-scan`}
+              inputRef={scanInput}
+              noEanImages={noEanImages}
+              disabled={saving}
+              onAdd={addSign}
+            />
+          </section>
 
           <section
             aria-labelledby={`${id}-list`}
@@ -484,10 +610,8 @@ export const SignEditor = ({
                 Lista de placas
               </h2>
               <AddFromOfferDialog
-                initialLook={{
-                  size: list.signs.at(-1)?.size ?? DEFAULT_SIGN.size,
-                  banner: list.signs.at(-1)?.banner ?? DEFAULT_SIGN.banner
-                }}
+                templates={templates}
+                initialLook={look}
                 disabled={saving}
                 onAdd={addFromOffer}
               />
@@ -506,6 +630,7 @@ export const SignEditor = ({
                       id={`${id}-group-${group.size}`}
                       size={group.size}
                       signs={group.signs}
+                      templates={templates}
                       checkedCount={
                         keys.filter((key) => checkedKeys.has(key)).length
                       }
@@ -521,6 +646,12 @@ export const SignEditor = ({
                           id={id}
                           signKey={sign.key}
                           sign={sign}
+                          templateName={
+                            templates.length > 1
+                              ? getPageTemplate(templates, sign.templateId)
+                                  ?.name
+                              : undefined
+                          }
                           priceSource={priceSources.get(sign.key)}
                           checked={checkedKeys.has(sign.key)}
                           previewed={sign.key === selected?.key}
@@ -534,6 +665,14 @@ export const SignEditor = ({
                             setPreviewSelection((current) => current + 1)
                           }}
                           onChange={(changes) => {
+                            if (changes.size !== undefined) {
+                              changeSigns(
+                                [sign.key],
+                                { size: changes.size },
+                                { followMoved: true }
+                              )
+                              return
+                            }
                             if (changes.priceInCents === undefined) {
                               updateSign(sign.key, changes)
                               return
@@ -544,6 +683,7 @@ export const SignEditor = ({
                               changes.priceInCents
                             )
                           }}
+                          onDuplicate={(size) => duplicateSign(sign, size)}
                           onRemove={() => removeSign(sign)}
                           onProductSaved={replaceProduct}
                         />
@@ -554,6 +694,7 @@ export const SignEditor = ({
                 {checkedSigns.length > 0 && (
                   <SignBatchBar
                     signs={checkedSigns}
+                    templates={templates}
                     profileOptions={listSignProfileOptions(
                       profiles.profiles,
                       list.signs,
@@ -583,21 +724,19 @@ export const SignEditor = ({
           <h2 id={`${id}-preview`} className="text-lg font-semibold">
             Prévia
           </h2>
-          {template && (
-            <SignSheetPreview
-              id={id}
-              sheets={sheets}
-              selectedKey={selected?.key}
-              selection={previewSelection}
-              colors={template.colors}
-              fonts={fonts}
-              combineSizes={list.combineSizes}
-              disabled={saving}
-              onCombineSizesChange={(combineSizes) =>
-                setList((current) => ({ ...current, combineSizes }))
-              }
-            />
-          )}
+          <SignSheetPreview
+            id={id}
+            sheets={sheets}
+            selectedKey={selected?.key}
+            selection={previewSelection}
+            templates={templates}
+            fonts={fonts}
+            combineSizes={list.combineSizes}
+            disabled={saving}
+            onCombineSizesChange={(combineSizes) =>
+              setList((current) => ({ ...current, combineSizes }))
+            }
+          />
         </aside>
       </div>
 

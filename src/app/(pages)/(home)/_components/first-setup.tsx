@@ -48,7 +48,7 @@ export const FirstSetup = () => {
       <div className="mt-12 w-full max-w-7xl border-t border-border pt-10">
         <RestoreBackupForm
           title="Já tem um backup?"
-          description="Vai trazer o app de outro computador ou experimentar o backup de exemplo? Restaure o arquivo aqui, sem configurar a marca: ela vem do backup, com os produtos, a oferta e o histórico."
+          description="Vai trazer o app de outro computador ou experimentar o backup de exemplo? Restaure o arquivo aqui, sem configurar a marca: ela vem do backup, com os produtos, a oferta atual e as ofertas geradas."
           onBusyChange={setRestoring}
           onRestored={() => focusHeadingAfterSwap(root.current)}
         />

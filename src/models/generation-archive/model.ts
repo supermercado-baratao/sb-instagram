@@ -48,7 +48,7 @@ import { generationManifestSchema, importTokenSchema } from './schema'
 type GenerationArchiveOptions = { directory?: string }
 
 const INVALID_ARCHIVE_MESSAGE =
-  'O arquivo não é uma oferta do histórico do app. Escolha o arquivo .zip baixado em "Baixar tudo (ZIP)".'
+  'O arquivo não é uma oferta gerada pelo app. Escolha o arquivo .zip baixado em "Baixar tudo (ZIP)".'
 
 const NEWER_VERSION_MESSAGE =
   'Esta oferta foi baixada numa versão mais nova do app. Atualize o app antes de importá-la.'

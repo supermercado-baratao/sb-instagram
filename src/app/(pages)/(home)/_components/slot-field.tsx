@@ -37,6 +37,7 @@ import {
   type OfferSlot,
   type SlotMoveDirection
 } from '@/models/offer/offer'
+import { getProductName } from '@/models/product/product'
 import {
   getCodeType,
   normalizeCodes,
@@ -180,7 +181,7 @@ export const SlotField = ({
     if (input && document.activeElement === input) input.select()
     // A value changed under the focus isn't announced, and the next key would replace it unheard
     onNotice(
-      `Preço de ${product.description} preenchido pelo sistema da loja: R$ ${formatPrice(result.priceInCents)}.`
+      `Preço de ${getProductName(product)} preenchido pelo sistema da loja: R$ ${formatPrice(result.priceInCents)}.`
     )
   }
 
@@ -192,7 +193,7 @@ export const SlotField = ({
     if (conflict === 'same-product') {
       setError({
         kind: 'message',
-        message: `${product.description} já está nesta arte.`
+        message: `${getProductName(product)} já está nesta arte.`
       })
       return false
     }
@@ -205,7 +206,7 @@ export const SlotField = ({
     if (conflict === 'shared-code') {
       toast.dismiss()
       toast.warning(
-        `A arte ${pageIndex + 1} já tem outro produto com um código de ${product.description}.`,
+        `A arte ${pageIndex + 1} já tem outro produto com um código de ${getProductName(product)}.`,
         { duration: 10_000 }
       )
     }
@@ -260,7 +261,7 @@ export const SlotField = ({
           const placed = placeProduct(product)
           if (placed && outcome === 'unchanged') {
             onNotice(
-              `${product.description} já estava cadastrado, e nenhum dado mudou.`
+              `${getProductName(product)} já estava cadastrado, e nenhum dado mudou.`
             )
           }
         }}
@@ -462,7 +463,9 @@ export const SlotField = ({
               </p>
               {outside && <Badge variant="outline">Fora da arte</Badge>}
             </div>
-            <p className="font-medium wrap-break-word">{product.description}</p>
+            <p className="font-medium wrap-break-word">
+              {getProductName(product)}
+            </p>
             {product.unit && (
               <p className="text-sm text-muted-foreground">{product.unit}</p>
             )}
@@ -477,7 +480,7 @@ export const SlotField = ({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={`Tirar ${product.description} da arte`}
+              aria-label={`Tirar ${getProductName(product)} da arte`}
               onClick={() => {
                 // The button goes away with the product, so focus moves to the slot's code field
                 flushSync(() => onChange(null))
@@ -505,7 +508,7 @@ export const SlotField = ({
             // A new product in the slot starts its own price
             key={product.id}
             id={priceId}
-            productName={product.description}
+            productName={getProductName(product)}
             priceInCents={priceInCents}
             autoFocus={focusPrice}
             selectOnFocus={priceBrought}
@@ -524,7 +527,7 @@ export const SlotField = ({
               id={`${id}-drag`}
               variant="outline"
               size="icon-sm"
-              aria-label={`Arrastar ${product.description}`}
+              aria-label={`Arrastar ${getProductName(product)}`}
               aria-describedby={dragHintId}
               className="cursor-grab touch-none"
               // The sensor prevents the press, which would leave the focus, and the arrows, elsewhere

@@ -14,7 +14,7 @@ import {
 } from '@/app/components/ui/shadcn/dialog'
 import { getPhotoUrl } from '@/app/helpers/product-photo'
 import { useGuardedDialog } from '@/app/hooks/use-guarded-dialog'
-import type { Product } from '@/models/product/product'
+import { getProductName, type Product } from '@/models/product/product'
 
 import { ProductForm } from './product-form'
 
@@ -85,7 +85,7 @@ export const EditProductDialog = ({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={`Editar ${product.description}`}
+              aria-label={`Editar ${getProductName(product)}`}
             />
           }
         >

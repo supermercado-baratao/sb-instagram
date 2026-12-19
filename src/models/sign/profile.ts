@@ -98,6 +98,3 @@ export const listSignProfileOptions = (
       first.label.localeCompare(second.label, 'pt-BR')
     )
 }
-
-export const getSignProfileName = (profile: SignProfile | null) =>
-  profile?.name ?? 'Sem perfil'
