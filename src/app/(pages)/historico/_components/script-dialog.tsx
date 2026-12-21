@@ -377,7 +377,7 @@ export const ScriptDialog = ({
         )}
         <DialogFooter className="flex-wrap">
           {!voiceSettings.hasApiKey && (
-            <p className="mr-auto self-center text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground sm:basis-full">
               Para gerar os áudios, falta a chave da ElevenLabs.{' '}
               <GuardedLink
                 href={VOICE_SETTINGS_PATH}
@@ -387,24 +387,26 @@ export const ScriptDialog = ({
               </GuardedLink>
             </p>
           )}
-          <a
-            href={getGenerationHref(generation, 'roteiro.md')}
-            download
-            className={buttonVariants({ variant: 'outline' })}
-          >
-            <Download data-icon="inline-start" aria-hidden />
-            Baixar roteiro (.md)
-          </a>
-          {voiceAudios.length > 0 && (
+          <div className="flex flex-col gap-2 sm:mr-auto sm:flex-row">
             <a
-              href={getGenerationHref(generation, 'locucao.zip')}
+              href={getGenerationHref(generation, 'roteiro.md')}
               download
               className={buttonVariants({ variant: 'outline' })}
             >
               <Download data-icon="inline-start" aria-hidden />
-              Baixar áudios (ZIP)
+              Baixar roteiro
             </a>
-          )}
+            {voiceAudios.length > 0 && (
+              <a
+                href={getGenerationHref(generation, 'locucao.zip')}
+                download
+                className={buttonVariants({ variant: 'outline' })}
+              >
+                <Download data-icon="inline-start" aria-hidden />
+                Baixar áudios
+              </a>
+            )}
+          </div>
           <Button variant="outline" onClick={copy}>
             <Copy data-icon="inline-start" aria-hidden />
             Copiar roteiro

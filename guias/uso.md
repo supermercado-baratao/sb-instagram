@@ -268,7 +268,7 @@ Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → L
 1. Clique em **Gerar áudios**. O app mostra quantos caracteres serão enviados, que é o que a ElevenLabs cobra, e a voz e o modelo do seu perfil, que podem ser trocados só desta vez.
 2. Clique em **Gerar**. Cada arte vira um áudio, um de cada vez, e pode levar alguns minutos. Dá para fechar a janela, mas continue em **Ofertas geradas**: ao sair da página, o app para antes do próximo áudio.
 3. Ouça cada um. Se um trecho não ficou bom, clique em **Gerar de novo** nele: só esse áudio é trocado, e ele é cobrado outra vez.
-4. **Baixar áudios (ZIP)** baixa todos em MP3.
+4. **Baixar áudios** baixa todos em MP3, num arquivo ZIP.
 
 Uma oferta gerada antes dessa função tem um áudio só, com o roteiro inteiro. Os áudios entram no backup, mas não em **Baixar tudo (ZIP)**.
 
@@ -438,7 +438,7 @@ Em **Configurações** → **Locução**, a loja liga o app à sua conta da [Ele
 2. Cole a chave em **Chave da API da ElevenLabs** e clique em **Testar conexão**. As vozes e os modelos da conta aparecem nas listas.
 3. Escolha a **Voz** e o **Modelo** padrão da loja e clique em **Salvar**. Quem quiser outros escolhe no próprio [perfil](#perfil).
 
-![Aba Locução com a chave, a voz e o modelo padrão da loja](./imagens/uso/configuracoes-locucao.png)
+![Aba Locução com a chave salva, a voz e o modelo padrão da loja e a trilha de fundo](./imagens/uso/configuracoes-locucao.png)
 
 O modelo padrão é o Eleven v3. Cada modelo tem um limite de caracteres por áudio, que a tela mostra, e pode ler as marcações de tom de um jeito diferente.
 
