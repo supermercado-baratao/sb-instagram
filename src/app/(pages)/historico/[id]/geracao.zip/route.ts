@@ -1,6 +1,6 @@
 import {
-  findGenerationByParams,
-  IMMUTABLE_CACHE_CONTROL
+  EDITABLE_CACHE_CONTROL,
+  findGenerationByParams
 } from '@/app/(pages)/historico/[id]/generation-route'
 import { database } from '@/infra/database/client'
 import { getGenerationArchiveName } from '@/models/generation-archive/archive'
@@ -19,7 +19,7 @@ export const GET = async (
     headers: {
       'Content-Type': 'application/zip',
       'Content-Disposition': `attachment; filename="${getGenerationArchiveName(result.generation.number)}"`,
-      'Cache-Control': IMMUTABLE_CACHE_CONTROL
+      'Cache-Control': EDITABLE_CACHE_CONTROL
     }
   })
 }

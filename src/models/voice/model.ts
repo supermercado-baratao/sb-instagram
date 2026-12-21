@@ -12,6 +12,7 @@ import {
 } from '@/infra/elevenlabs-client'
 import { AppError } from '@/infra/errors'
 import { generationModel } from '@/models/generation/model'
+import { getGenerationScript } from '@/models/generation/script-edits'
 import {
   listVoiceBlocks,
   type VoiceAudio
@@ -168,9 +169,9 @@ const generate = async (
   const apiKey = voiceRepo.findCurrent(database)?.apiKey
   if (!apiKey) throw new AppError(MISSING_KEY_MESSAGE)
   const generation = generationModel.findById(database, generationId)
-  const text = listVoiceBlocks(generation?.radioScript ?? null).find(
-    (candidate) => candidate.block === block
-  )?.text
+  const text = listVoiceBlocks(
+    generation ? getGenerationScript(generation) : null
+  ).find((candidate) => candidate.block === block)?.text
   if (text === undefined) {
     throw new AppError(
       'Este trecho da locução não existe mais. Recarregue a página.'

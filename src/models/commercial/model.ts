@@ -4,6 +4,7 @@ import { AudioToolError, mixAudio, probeAudioDuration } from '@/infra/audio'
 import type { Database } from '@/infra/database/relations'
 import { AppError } from '@/infra/errors'
 import { generationModel } from '@/models/generation/model'
+import { getGenerationScript } from '@/models/generation/script-edits'
 import {
   listVoiceBlocks,
   type VoiceCommercial
@@ -43,7 +44,7 @@ const assemble = async (
   const { generationId } = assembleCommercialSchema.parse(input)
   const generation = generationModel.findById(database, generationId)
   if (!generation) throw new AppError('Esta oferta gerada não existe mais.')
-  const blocks = listVoiceBlocks(generation.radioScript)
+  const blocks = listVoiceBlocks(getGenerationScript(generation))
   const audios = blocks.map(({ block }) =>
     generation.voiceAudios.find((audio) => audio.block === block)
   )

@@ -156,6 +156,9 @@ export const generations = sqliteTable(
     // The recorded blocks of the script (#73), the only part of a generation that changes after it
     // is written; the MP3 files live in its folder
     voiceAudios: text({ mode: 'json' }).$type<unknown>(),
+    // The store's edits of the script's blocks (#188), which the audios speak; radioScript keeps
+    // the generated text, so it can be restored
+    scriptEdits: text({ mode: 'json' }).$type<unknown>(),
     // The commercial mixed from those audios and a background track (#74), null until it is
     voiceCommercial: text({ mode: 'json' }).$type<unknown>(),
     createdAt: integer({ mode: 'timestamp_ms' })

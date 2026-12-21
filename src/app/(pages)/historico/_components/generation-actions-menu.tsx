@@ -8,13 +8,11 @@ import {
   FileBraces,
   ListOrdered,
   Megaphone,
-  Mic,
   Printer,
   Trash2
 } from 'lucide-react'
 import { useRef, useState } from 'react'
 
-import { showVoiceSetup } from '@/app/components/blocks/voice/voice-setup-toast'
 import { DropdownMenuLinkItem } from '@/app/components/ui/custom/dropdown-menu-link-item'
 import { Button } from '@/app/components/ui/shadcn/button'
 import {
@@ -33,13 +31,9 @@ import {
   getVoiceCommercialHref
 } from '@/app/helpers/generation'
 import type { Generation } from '@/models/generation/generation'
-import {
-  getVoiceCommercialDownloadName,
-  listVoiceBlocks
-} from '@/models/generation/voice-audio'
+import { getVoiceCommercialDownloadName } from '@/models/generation/voice-audio'
 import {
   getRadioListMarkdown,
-  getRadioScriptMarkdown,
   getRadioScriptWarning
 } from '@/models/radio-ad/radio-script'
 import type { VoiceSettings } from '@/models/voice/voice'
@@ -47,9 +41,9 @@ import type { VoiceSettings } from '@/models/voice/voice'
 import { CopyPagesDialog } from './copy-pages-dialog'
 import { DeleteGenerationDialog } from './delete-generation-dialog'
 import { RadioTextDialog } from './radio-text-dialog'
-import { VoiceAudioDialog } from './voice-audio-dialog'
+import { ScriptDialog } from './script-dialog'
 
-type GenerationDialog = 'copy' | 'script' | 'list' | 'voice' | 'delete'
+type GenerationDialog = 'copy' | 'script' | 'list' | 'delete'
 
 export const GenerationActionsMenu = ({
   generation,
@@ -64,7 +58,7 @@ export const GenerationActionsMenu = ({
   openVoice: boolean
 }) => {
   const [dialog, setDialog] = useState<GenerationDialog | undefined>(
-    openVoice ? 'voice' : undefined
+    openVoice ? 'script' : undefined
   )
   const trigger = useRef<HTMLButtonElement>(null)
 
@@ -76,20 +70,10 @@ export const GenerationActionsMenu = ({
     ? getRadioScriptWarning(radioScript)
     : undefined
 
-  const hasVoice =
-    generation.voiceAudios.length > 0 || listVoiceBlocks(radioScript).length > 0
-
-  // Without a key nothing can be recorded, but what already was stays available
-  const openVoiceDialog = () => {
-    if (voiceSettings.hasApiKey || generation.voiceAudios.length > 0) {
-      setDialog('voice')
-    } else showVoiceSetup()
-  }
-
-  const changeVoiceDialog = (open: boolean) => {
+  const changeScriptDialog = (open: boolean) => {
     // Otherwise a reload would open the dialog of the shortcut again
-    if (!open) history.replaceState(null, '', GENERATIONS_PATH)
-    changeDialog('voice')(open)
+    if (!open && openVoice) history.replaceState(null, '', GENERATIONS_PATH)
+    changeDialog('script')(open)
   }
 
   return (
@@ -159,12 +143,6 @@ export const GenerationActionsMenu = ({
                   <ListOrdered aria-hidden />
                   Lista de produtos…
                 </DropdownMenuItem>
-                {hasVoice && (
-                  <DropdownMenuItem onClick={openVoiceDialog}>
-                    <Mic aria-hidden />
-                    Áudio da locução…
-                  </DropdownMenuItem>
-                )}
                 {generation.voiceCommercial && (
                   <DropdownMenuLinkItem
                     href={getVoiceCommercialHref(
@@ -217,16 +195,12 @@ export const GenerationActionsMenu = ({
       />
       {radioScript && (
         <>
-          <RadioTextDialog
-            title="Roteiro da locução"
-            description="Os textos salvos em Locução, com os produtos de cada arte e os preços por extenso."
-            copiedMessage="Roteiro da locução copiado."
-            generationNumber={generation.number}
-            text={getRadioScriptMarkdown(radioScript)}
-            warning={radioWarning}
-            href={getGenerationHref(generation, 'roteiro.md')}
+          <ScriptDialog
+            generation={generation}
+            voiceSettings={voiceSettings}
+            hasTracks={hasTracks}
             open={dialog === 'script'}
-            onOpenChange={changeDialog('script')}
+            onOpenChange={changeScriptDialog}
             finalFocus={trigger}
           />
           <RadioTextDialog
@@ -242,16 +216,6 @@ export const GenerationActionsMenu = ({
             finalFocus={trigger}
           />
         </>
-      )}
-      {hasVoice && (
-        <VoiceAudioDialog
-          generation={generation}
-          voiceSettings={voiceSettings}
-          hasTracks={hasTracks}
-          open={dialog === 'voice'}
-          onOpenChange={changeVoiceDialog}
-          finalFocus={trigger}
-        />
       )}
       <DeleteGenerationDialog
         generation={generation}

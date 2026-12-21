@@ -1,5 +1,6 @@
 import { GENERATION_PDF_FILE_NAME } from '@/models/generation/generation'
 import type { GenerationPage } from '@/models/generation/schema'
+import type { ScriptEdit } from '@/models/generation/script-edits'
 import type { PosterFormat } from '@/models/poster/poster'
 import type { RadioScript } from '@/models/radio-ad/radio-script'
 
@@ -27,6 +28,8 @@ export type GenerationManifest = {
   radioScript: RadioScript | null
   // Optional within version 1: generations recorded before #119 have none
   pages?: GenerationPage[]
+  // Optional within version 1: only a generation whose script the store edited (#188)
+  scriptEdits?: ScriptEdit[]
 }
 
 export type GenerationImportPreview = {
@@ -51,12 +54,14 @@ export const createGenerationManifest = ({
   pageCount,
   createdAt,
   radioScript,
+  scriptEdits,
   pages
 }: {
   number: number
   pageCount: number
   createdAt: Date
   radioScript: RadioScript | null
+  scriptEdits: ScriptEdit[]
   pages: GenerationPage[] | null
 }): GenerationManifest => ({
   format: GENERATION_ARCHIVE_FORMAT,
@@ -65,7 +70,8 @@ export const createGenerationManifest = ({
   pageCount,
   createdAt: createdAt.toISOString(),
   radioScript,
-  ...(pages && { pages })
+  ...(pages && { pages }),
+  ...(scriptEdits.length > 0 && { scriptEdits })
 })
 
 const PAGE_FILE_PATTERN = /^pagina-([1-9]\d*)(-stories)?\.png$/

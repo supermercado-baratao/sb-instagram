@@ -4,6 +4,7 @@ import {
 } from '@/models/poster/poster'
 import type { RadioScript } from '@/models/radio-ad/radio-script'
 
+import type { ScriptEdit } from './script-edits'
 import type { VoiceAudio, VoiceCommercial } from './voice-audio'
 
 export type Generation = {
@@ -14,7 +15,9 @@ export type Generation = {
   hasStories: boolean
   // Read from the stored export, so a generation keeps the validity it was generated with
   validUntil: string | null
+  // As generated; the store's edits (#188) are applied by getGenerationScript
   radioScript: RadioScript | null
+  scriptEdits: ScriptEdit[]
   voiceAudios: VoiceAudio[]
   // Null until the store mixes it (#74)
   voiceCommercial: VoiceCommercial | null

@@ -174,9 +174,41 @@ test('fills an offer page, saves it, generates it and keeps the generation when 
   })
   // A reused e2e server keeps the opening and closings of a previous run, so only the product line
   // is fixed
+  const script = scriptDialog.getByRole('list', { name: 'Roteiro da locução' })
+  await expect(script).toContainText(
+    /- feijão carioca(, .+)?: sete e oitenta e nove/
+  )
+
+  // The store fixes a block before recording it, and can bring the generated text back (#188)
+  await scriptDialog
+    .getByRole('button', { name: 'Editar texto: Arte 1' })
+    .click()
+  const text = scriptDialog.getByLabel('Texto: Arte 1')
+  await expect(text).toBeFocused()
+  await text.fill('[animado] Feijão carioca só hoje!')
+  await scriptDialog.press('Escape')
+  const leave = page.getByRole('alertdialog', { name: 'Sair sem salvar?' })
+  await leave.getByRole('button', { name: 'Continuar editando' }).click()
+  await scriptDialog.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByText('Texto salvo: Arte 1.')).toBeVisible()
+  await expect(script).toContainText('[animado] Feijão carioca só hoje!')
+  await expect(scriptDialog.getByText('Texto editado')).toBeVisible()
   await expect(
-    scriptDialog.getByRole('region', { name: 'Roteiro da locução' })
-  ).toContainText(/- feijão carioca(, .+)?: sete e oitenta e nove/)
+    scriptDialog.getByRole('button', { name: 'Editar texto: Arte 1' })
+  ).toBeFocused()
+
+  await scriptDialog
+    .getByRole('button', { name: 'Restaurar original: Arte 1' })
+    .click()
+  await page
+    .getByRole('alertdialog', { name: 'Restaurar o texto original?' })
+    .getByRole('button', { name: 'Restaurar original' })
+    .click()
+  await expect(
+    page.getByText('Texto original restaurado: Arte 1.')
+  ).toBeVisible()
+  await expect(script).not.toContainText('só hoje')
+  await expect(scriptDialog.getByText('Texto editado')).toBeHidden()
   await scriptDialog.press('Escape')
   await expect(
     page.getByRole('button', { name: `Ações da oferta ${number}` })

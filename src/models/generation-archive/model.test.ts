@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import Database from 'better-sqlite3'
+import { eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { strToU8, unzipSync, type Zippable, zipSync } from 'fflate'
@@ -11,6 +12,7 @@ import { describe, expect, onTestFinished, test } from 'vitest'
 
 import { migrationsFolder } from '@/infra/database/file'
 import { relations } from '@/infra/database/relations'
+import { generations } from '@/infra/database/schema'
 import { AppError } from '@/infra/errors'
 import { generationModel, type OfferRenderer } from '@/models/generation/model'
 import { offerModel } from '@/models/offer/model'
@@ -104,6 +106,49 @@ describe('create', () => {
     expect(new TextDecoder().decode(files['ofertas.json'])).toBe(
       generationModel.findExport(instance.database, generation.id)
     )
+  })
+
+  test('carries the edited script, and the import keeps the edits (#188)', async () => {
+    const source = await setup()
+    const generation = await generate(source)
+    const radioScript = {
+      version: 3,
+      script: 'Primeira\n\nSegunda',
+      blocks: [
+        { pageNumber: 1, text: 'Primeira' },
+        { pageNumber: 2, text: 'Segunda' }
+      ],
+      list: []
+    }
+    const scriptEdits = [{ block: 2, text: 'Editada', editedAt: 1 }]
+    source.database
+      .update(generations)
+      .set({ radioScript, scriptEdits })
+      .where(eq(generations.id, generation.id))
+      .run()
+
+    const result = await generationArchiveModel.create(
+      source.database,
+      generation.id,
+      { directory: source.directory }
+    )
+    const files = unzipSync(result?.archive ?? new Uint8Array())
+    expect(new TextDecoder().decode(files['roteiro.md'])).toBe(
+      'Primeira\n\nEditada\n'
+    )
+
+    const target = await setup()
+    const preview = await generationArchiveModel.prepareImport(
+      target.database,
+      stream(result?.archive ?? new Uint8Array()),
+      { directory: target.directory }
+    )
+    const imported = await generationArchiveModel.importPrepared(
+      target.database,
+      preview.token,
+      { directory: target.directory }
+    )
+    expect(imported).toMatchObject({ radioScript, scriptEdits })
   })
 
   test('returns nothing for a generation that is gone or misses a file', async () => {

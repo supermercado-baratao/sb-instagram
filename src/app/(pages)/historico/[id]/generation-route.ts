@@ -5,6 +5,9 @@ import { DEFAULT_POSTER_FORMAT, isPosterFormat } from '@/models/poster/poster'
 // A generation never changes after it is written and its id is never reused (AUTOINCREMENT)
 export const IMMUTABLE_CACHE_CONTROL = 'private, max-age=31536000, immutable'
 
+// The files that carry the script, which the store may edit after the generation (#188)
+export const EDITABLE_CACHE_CONTROL = 'no-cache'
+
 export const findGenerationByParams = async (
   params: Promise<{ id: string }>
 ) => {

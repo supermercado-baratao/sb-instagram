@@ -12,6 +12,7 @@ const manifest = createGenerationManifest({
   pageCount: 2,
   createdAt: new Date('2026-11-02T13:00:00.000Z'),
   radioScript: null,
+  scriptEdits: [],
   pages: null
 })
 

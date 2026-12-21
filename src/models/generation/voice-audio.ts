@@ -3,12 +3,12 @@ import { z } from 'zod'
 import type { RadioScript } from '@/models/radio-ad/radio-script'
 
 import type { Generation } from './generation'
-
-// The block of a generation recorded before the script was cut (#73): the whole text
-export const WHOLE_SCRIPT_BLOCK = 0
+import { getGenerationScript, WHOLE_SCRIPT_BLOCK } from './script-edits'
 
 // A block is named by the offer page it speaks, so the number is the one the store sees
 export type VoiceBlock = { block: number; text: string }
+
+// Takes the script with the store's edits (getGenerationScript), which is what the audios speak
 
 const voiceAudioSchema = z.object({
   block: z.number().int().nonnegative(),
@@ -63,10 +63,10 @@ export type VoiceCommercial = z.infer<typeof voiceCommercialSchema>
 
 // Every block of the script has an audio, so the commercial can be mixed
 export const hasEveryVoiceAudio = (
-  generation: Pick<Generation, 'radioScript' | 'voiceAudios'>
+  generation: Pick<Generation, 'radioScript' | 'scriptEdits' | 'voiceAudios'>
 ) => {
   const recorded = new Set(generation.voiceAudios.map(({ block }) => block))
-  const blocks = listVoiceBlocks(generation.radioScript)
+  const blocks = listVoiceBlocks(getGenerationScript(generation))
   return blocks.length > 0 && blocks.every(({ block }) => recorded.has(block))
 }
 
