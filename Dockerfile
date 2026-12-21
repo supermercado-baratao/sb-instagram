@@ -25,8 +25,10 @@ ENV DATA_DIR=/data
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 # The PNG is a screenshot taken by Chromium, installed by the same playwright-core version the app
 # uses, so the browser revision matches the one the e2e tests run on
+# ffmpeg mixes the commercial over the store's background track (#74)
 RUN --mount=type=bind,from=deps,source=/app/node_modules,target=/deps \
   node /deps/playwright-core/cli.js install --with-deps chromium-headless-shell \
+  && apt-get install --yes --no-install-recommends ffmpeg \
   && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /data && chown node:node /data
 COPY --from=build --chown=node:node /app/public ./public

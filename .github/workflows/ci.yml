@@ -33,6 +33,10 @@ jobs:
       - name: Prettier
         run: pnpm prettier:check
 
+      # The commercial (#74) is mixed by ffmpeg, which the unit and e2e tests run for real
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+
       - name: Unit tests
         run: pnpm test
 

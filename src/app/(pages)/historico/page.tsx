@@ -10,6 +10,7 @@ import {
 import { requireBrandSettings } from '@/entry/brand'
 import { database } from '@/infra/database/client'
 import { generationModel } from '@/models/generation/model'
+import { trackModel } from '@/models/track/model'
 import { voiceModel } from '@/models/voice/model'
 
 import { GenerationList } from './_components/generation-list'
@@ -47,6 +48,7 @@ const GenerationsPage = async ({ searchParams }: PageProps<'/historico'>) => {
             <GenerationList
               generations={generationModel.list(database)}
               voiceSettings={voiceModel.findSettings(database)}
+              hasTracks={trackModel.list(database).length > 0}
               voiceGenerationId={
                 generationModel.findById(database, Number(audio))?.id
               }

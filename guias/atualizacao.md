@@ -19,7 +19,7 @@ docker compose up -d
 
 O `pull` baixa a imagem nova e o `up -d` recria o app com ela. Ao iniciar, o app ajusta o banco sozinho, sem nenhum passo a mais. Abra o app no navegador e confira se as ofertas e os produtos estão lá.
 
-Cada imagem ocupa cerca de 1,3 GB. Para apagar as imagens antigas, que não são mais usadas, rode:
+Cada imagem ocupa cerca de 1,8 GB. Para apagar as imagens antigas, que não são mais usadas, rode:
 
 ```bash
 docker image prune

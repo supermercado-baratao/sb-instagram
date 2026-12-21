@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 import type { RadioScript } from '@/models/radio-ad/radio-script'
 
+import type { Generation } from './generation'
+
 // The block of a generation recorded before the script was cut (#73): the whole text
 export const WHOLE_SCRIPT_BLOCK = 0
 
@@ -44,3 +46,47 @@ export const setVoiceAudio = (audios: VoiceAudio[], audio: VoiceAudio) =>
 
 export const getVoiceArchiveName = (number: number) =>
   `oferta-${number}-locucao.zip`
+
+export const VOICE_COMMERCIAL_FILE_NAME = 'comercial.mp3'
+
+// What the commercial was mixed from (#74), so a block recorded again later shows it outdated
+const mixedAudioSchema = z.object({ block: z.number(), createdAt: z.number() })
+
+export const voiceCommercialSchema = z.object({
+  trackName: z.string(),
+  audios: z.array(mixedAudioSchema),
+  // Milliseconds, which also versions the file's URL
+  createdAt: z.number()
+})
+
+export type VoiceCommercial = z.infer<typeof voiceCommercialSchema>
+
+// Every block of the script has an audio, so the commercial can be mixed
+export const hasEveryVoiceAudio = (
+  generation: Pick<Generation, 'radioScript' | 'voiceAudios'>
+) => {
+  const recorded = new Set(generation.voiceAudios.map(({ block }) => block))
+  const blocks = listVoiceBlocks(generation.radioScript)
+  return blocks.length > 0 && blocks.every(({ block }) => recorded.has(block))
+}
+
+const getAudioKey = ({
+  block,
+  createdAt
+}: Pick<VoiceAudio, 'block' | 'createdAt'>) => `${block}:${createdAt}`
+
+const mixedAudios = (commercial: VoiceCommercial) =>
+  new Set(commercial.audios.map((audio) => getAudioKey(audio)))
+
+export const isVoiceCommercialOutdated = ({
+  voiceAudios,
+  voiceCommercial
+}: Pick<Generation, 'voiceAudios' | 'voiceCommercial'>) =>
+  voiceCommercial !== null &&
+  (voiceCommercial.audios.length !== voiceAudios.length ||
+    voiceAudios.some(
+      (audio) => !mixedAudios(voiceCommercial).has(getAudioKey(audio))
+    ))
+
+export const getVoiceCommercialDownloadName = (number: number) =>
+  `oferta-${number}-comercial.mp3`

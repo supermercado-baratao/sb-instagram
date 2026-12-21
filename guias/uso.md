@@ -240,7 +240,8 @@ Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta fica
 - **Baixar artes (Stories):** as mesmas artes no formato dos Stories. Uma oferta gerada antes desta versão do app tem só as do feed.
 - **Imprimir artes:** abre o PDF, com uma arte por folha A4, para imprimir pelo navegador.
 - **Roteiro da locução** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava a locução.
-- **Áudio da locução:** gera e toca os áudios da locução pela ElevenLabs (veja [abaixo](#gerar-os-áudios-da-locução)). Sem a chave salva, o app diz o que falta e leva à configuração.
+- **Áudio da locução:** gera e toca os áudios da locução pela ElevenLabs e monta o comercial completo (veja [abaixo](#gerar-os-áudios-da-locução)). Sem a chave salva, o app diz o que falta e leva à configuração.
+- **Baixar comercial (MP3):** o comercial completo, depois de montado.
 - **Baixar dados (JSON):** os dados da oferta, para quem monta o anúncio fora do app.
 - **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para outra instalação com **Importar oferta gerada**, no topo da página.
 - **Copiar para a oferta atual:** traz artes desta oferta de volta para a oferta atual (veja [abaixo](#7-a-oferta-da-semana-seguinte)).
@@ -260,6 +261,17 @@ Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → L
 4. **Baixar áudios (ZIP)** baixa todos em MP3.
 
 Uma oferta gerada antes dessa função tem um áudio só, com o roteiro inteiro. Os áudios entram no backup, mas não em **Baixar tudo (ZIP)**.
+
+### Montar o comercial completo
+
+Com todos os áudios gerados, **Montar comercial**, no fim da janela **Áudio da locução**, monta o comercial para a rádio sobre uma [trilha de fundo](#trilhas-de-fundo), do jeito que era feito à mão no Audacity:
+
+- a música toca inteira, sozinha até o **Início da voz** da trilha;
+- as artes vêm uma depois da outra, com o mesmo intervalo de música entre elas;
+- o fim fica com 20 segundos só de música;
+- a música fica mais baixa sob a voz (-10 dB) e mais alta sozinha (+2 dB).
+
+Com mais de uma trilha, o app usa a mais curta em que a locução cabe. Em alguns segundos, o comercial aparece na janela para ouvir, com **Baixar comercial (MP3)**, que também fica no menu **Ações**. Se um áudio for gerado de novo depois, a janela avisa, e **Montar de novo** refaz o comercial. Os áudios de cada arte continuam disponíveis para quem preferir montar no Audacity.
 
 ## 6. Locução
 
@@ -421,6 +433,12 @@ Em **Configurações** → **Locução**, a loja liga o app à sua conta da [Ele
 O modelo padrão é o Eleven v3. Cada modelo tem um limite de caracteres por áudio, que a tela mostra, e pode ler as marcações de tom de um jeito diferente.
 
 A chave salva não aparece mais na tela. Para parar de usar a ElevenLabs, marque **Remover a chave salva** e salve; os áudios já gerados continuam nas ofertas geradas.
+
+#### Trilhas de fundo
+
+Abaixo da voz, **Trilhas de fundo** guarda as músicas que tocam sob o [comercial completo](#montar-o-comercial-completo). **Enviar trilha** envia um arquivo MP3, WAV, OGG, M4A ou FLAC, de até 80 MB, com pelo menos 30 segundos. Vale enviar a mesma música em mais de um tamanho: o app usa a mais curta em que a locução cabe.
+
+O lápis abre a trilha para mudar o **Nome** e o **Início da voz**, quanto tempo a música toca sozinha antes da locução (9 segundos, ao enviar). Toque a trilha na janela, pause onde a voz deve entrar e clique em **Usar o ponto do player**. A lixeira exclui uma trilha; os comerciais já montados continuam como estão. As trilhas ficam no app, entram no backup e nunca são enviadas para fora dele.
 
 ### Sistema da loja
 

@@ -1,5 +1,8 @@
 import type { Generation } from '@/models/generation/generation'
-import type { VoiceAudio } from '@/models/generation/voice-audio'
+import type {
+  VoiceAudio,
+  VoiceCommercial
+} from '@/models/generation/voice-audio'
 import {
   DEFAULT_POSTER_FORMAT,
   type PosterFormat
@@ -37,3 +40,8 @@ export const getVoiceAudioHref = (
   generation: Pick<Generation, 'id'>,
   { block, createdAt }: Pick<VoiceAudio, 'block' | 'createdAt'>
 ) => getGenerationHref(generation, `locucao/${block}?v=${createdAt}`)
+
+export const getVoiceCommercialHref = (
+  generation: Pick<Generation, 'id'>,
+  { createdAt }: Pick<VoiceCommercial, 'createdAt'>
+) => getGenerationHref(generation, `comercial.mp3?v=${createdAt}`)

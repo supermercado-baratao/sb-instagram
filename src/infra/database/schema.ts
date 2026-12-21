@@ -156,6 +156,8 @@ export const generations = sqliteTable(
     // The recorded blocks of the script (#73), the only part of a generation that changes after it
     // is written; the MP3 files live in its folder
     voiceAudios: text({ mode: 'json' }).$type<unknown>(),
+    // The commercial mixed from those audios and a background track (#74), null until it is
+    voiceCommercial: text({ mode: 'json' }).$type<unknown>(),
     createdAt: integer({ mode: 'timestamp_ms' })
       .notNull()
       .$defaultFn(() => new Date())
@@ -292,6 +294,25 @@ export const fonts = sqliteTable(
     fileName: text().notNull(),
     // The widths and ink read from the file, so a sign fits its text without a browser
     metrics: text({ mode: 'json' }).$type<unknown>().notNull(),
+    createdAt: integer({ mode: 'timestamp_ms' })
+      .notNull()
+      .$defaultFn(() => new Date())
+  },
+  (table) => [primaryKey({ columns: [table.id] })]
+)
+
+// The music the store's commercials play over (#74). The files live in tracks/ in the data
+// directory, since they are the store's own
+export const backgroundTracks = sqliteTable(
+  'background_tracks',
+  {
+    // A random UUID, which names the file
+    id: text().notNull(),
+    name: text().notNull(),
+    fileName: text().notNull(),
+    durationMs: integer().notNull(),
+    // Where the voice comes in, since each track has its own musical intro
+    introMs: integer().notNull(),
     createdAt: integer({ mode: 'timestamp_ms' })
       .notNull()
       .$defaultFn(() => new Date())

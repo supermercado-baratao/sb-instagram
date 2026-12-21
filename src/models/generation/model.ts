@@ -9,13 +9,16 @@ import { AppError } from '@/infra/errors'
 import {
   createFolder,
   generationsDirectory,
+  getGenerationFilePath,
   getGenerationFolder,
   getTemporaryGenerationFolder,
   hasFolder,
   moveToGenerationFolder,
   readGenerationFile,
   removeFolder,
+  removeFolderFile,
   removeTemporaryGenerationFolders,
+  renameFolderFile,
   writeFolderFile
 } from '@/infra/generation-files'
 import { offerRenderer } from '@/infra/poster-renderer'
@@ -57,8 +60,11 @@ import {
   getVoiceAudioFileName,
   listVoiceBlocks,
   setVoiceAudio,
+  VOICE_COMMERCIAL_FILE_NAME,
   type VoiceAudio,
-  voiceAudiosSchema
+  voiceAudiosSchema,
+  type VoiceCommercial,
+  voiceCommercialSchema
 } from './voice-audio'
 
 export type OfferRenderer = {
@@ -73,20 +79,26 @@ type GenerationOptions = { directory?: string }
 
 const MISSING_GENERATION_MESSAGE = 'Esta oferta gerada não existe mais.'
 
-type GenerationRow = Omit<Generation, 'radioScript' | 'voiceAudios'> & {
+type GenerationRow = Omit<
+  Generation,
+  'radioScript' | 'voiceAudios' | 'voiceCommercial'
+> & {
   radioScript: unknown
   voiceAudios: unknown
+  voiceCommercial: unknown
 }
 
 // The script and the audios are stored JSON, so what isn't one is shown as none
 const toGeneration = ({
   radioScript,
   voiceAudios,
+  voiceCommercial,
   ...row
 }: GenerationRow): Generation => ({
   ...row,
   radioScript: radioScriptSchema.safeParse(radioScript).data ?? null,
-  voiceAudios: voiceAudiosSchema.safeParse(voiceAudios).data ?? []
+  voiceAudios: voiceAudiosSchema.safeParse(voiceAudios).data ?? [],
+  voiceCommercial: voiceCommercialSchema.safeParse(voiceCommercial).data ?? null
 })
 
 const list = (database: Database): Generation[] =>
@@ -324,6 +336,65 @@ const readVoiceAudio = (
     ? readFile(generation.id, getVoiceAudioFileName(block), options)
     : undefined
 
+const getVoiceAudioPath = (
+  generation: Generation,
+  block: number,
+  { directory = generationsDirectory }: GenerationOptions = {}
+) =>
+  getGenerationFilePath(generation.id, getVoiceAudioFileName(block), directory)
+
+// Where the mixer writes, apart from the current commercial, which stays until the new one is
+// ready
+const getTemporaryCommercialPath = (
+  generation: Generation,
+  { directory = generationsDirectory }: GenerationOptions = {}
+) => {
+  const fileName = `.comercial-${randomUUID()}.mp3`
+  return {
+    fileName,
+    file: getGenerationFilePath(generation.id, fileName, directory)
+  }
+}
+
+// The generation may have been deleted while the commercial was mixed
+const saveVoiceCommercial = async (
+  database: Database,
+  id: number,
+  commercial: VoiceCommercial,
+  temporaryFileName: string,
+  { directory = generationsDirectory }: GenerationOptions = {}
+) => {
+  const folder = getGenerationFolder(id, directory)
+  if (!findById(database, id) || !(await hasFolder(folder))) {
+    throw new AppError(MISSING_GENERATION_MESSAGE)
+  }
+  await renameFolderFile(folder, temporaryFileName, VOICE_COMMERCIAL_FILE_NAME)
+  generationRepo.updateVoiceCommercial(database, id, commercial)
+}
+
+const discardTemporaryCommercial = async (
+  id: number,
+  temporaryFileName: string,
+  { directory = generationsDirectory }: GenerationOptions = {}
+) => {
+  try {
+    await removeFolderFile(
+      getGenerationFolder(id, directory),
+      temporaryFileName
+    )
+  } catch {
+    // Nothing was written, or the generation is gone
+  }
+}
+
+const readVoiceCommercial = (
+  generation: Generation,
+  options: GenerationOptions = {}
+) =>
+  generation.voiceCommercial
+    ? readFile(generation.id, VOICE_COMMERCIAL_FILE_NAME, options)
+    : undefined
+
 // In the script's order; MP3 is already compressed, so the files are only stored
 const createVoiceArchive = async (
   generation: Generation,
@@ -368,6 +439,11 @@ export const generationModel = {
   create,
   saveVoiceAudio,
   readVoiceAudio,
+  getVoiceAudioPath,
+  getTemporaryCommercialPath,
+  saveVoiceCommercial,
+  discardTemporaryCommercial,
+  readVoiceCommercial,
   createVoiceArchive,
   remove,
   removeUnfinished

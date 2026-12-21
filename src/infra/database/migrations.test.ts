@@ -286,6 +286,7 @@ test('independent-generations keeps every generation and its id sequence', async
         pages: null,
         hasStories: 0,
         voiceAudios: null,
+        voiceCommercial: null,
         createdAt: 100
       },
       {
@@ -297,6 +298,7 @@ test('independent-generations keeps every generation and its id sequence', async
         pages: null,
         hasStories: 0,
         voiceAudios: null,
+        voiceCommercial: null,
         createdAt: 200
       }
     ]

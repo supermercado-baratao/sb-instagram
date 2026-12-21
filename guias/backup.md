@@ -1,6 +1,6 @@
 # Backup e restauração
 
-Tudo o que o mercado cadastra no app fica no volume de dados do Docker: o banco (produtos, ofertas, marca, modelos, placas e a locução), as fotos dos produtos, o logo, as fontes enviadas para as placas e as ofertas geradas (imagens, PDFs e áudios da locução). As chaves da ElevenLabs e do sistema da loja também vão no arquivo, então guarde-o num lugar seguro. Os perfis ficam no navegador de cada pessoa e não entram no backup; as placas, sim, com o perfil de quem as fez. O backup é uma cópia de tudo isso num único arquivo.
+Tudo o que o mercado cadastra no app fica no volume de dados do Docker: o banco (produtos, ofertas, marca, modelos, placas e a locução), as fotos dos produtos, o logo, as fontes enviadas para as placas, as trilhas de fundo do comercial e as ofertas geradas (imagens, PDFs, áudios da locução e comerciais montados). As chaves da ElevenLabs e do sistema da loja também vão no arquivo, então guarde-o num lugar seguro. Os perfis ficam no navegador de cada pessoa e não entram no backup; as placas, sim, com o perfil de quem as fez. O backup é uma cópia de tudo isso num único arquivo.
 
 Faça um backup antes de cada [atualização](./atualizacao.md) e, de tempos em tempos, guarde uma cópia fora do computador do app (num pendrive, num HD externo ou na nuvem). Se esse computador quebrar, é essa cópia que salva os dados do mercado.
 

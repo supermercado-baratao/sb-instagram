@@ -9,3 +9,11 @@ export const showVoiceSetup = () =>
     message: 'Falta a chave da ElevenLabs, o serviço que grava a voz.',
     href: VOICE_SETTINGS_PATH
   })
+
+export const showTrackSetup = () =>
+  showSettingsToast({
+    kind: 'warning',
+    message:
+      'Falta uma trilha de fundo, a música que toca sob a locução no comercial.',
+    href: VOICE_SETTINGS_PATH
+  })

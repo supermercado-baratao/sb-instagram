@@ -29,10 +29,14 @@ import {
 import {
   GENERATIONS_PATH,
   getGenerationHref,
-  getGenerationPagesArchiveHref
+  getGenerationPagesArchiveHref,
+  getVoiceCommercialHref
 } from '@/app/helpers/generation'
 import type { Generation } from '@/models/generation/generation'
-import { listVoiceBlocks } from '@/models/generation/voice-audio'
+import {
+  getVoiceCommercialDownloadName,
+  listVoiceBlocks
+} from '@/models/generation/voice-audio'
 import {
   getRadioListMarkdown,
   getRadioScriptMarkdown,
@@ -50,10 +54,12 @@ type GenerationDialog = 'copy' | 'script' | 'list' | 'voice' | 'delete'
 export const GenerationActionsMenu = ({
   generation,
   voiceSettings,
+  hasTracks,
   openVoice
 }: {
   generation: Generation
   voiceSettings: VoiceSettings
+  hasTracks: boolean
   // Comes from the shortcut of the Locução page (#182)
   openVoice: boolean
 }) => {
@@ -159,6 +165,18 @@ export const GenerationActionsMenu = ({
                     Áudio da locução…
                   </DropdownMenuItem>
                 )}
+                {generation.voiceCommercial && (
+                  <DropdownMenuLinkItem
+                    href={getVoiceCommercialHref(
+                      generation,
+                      generation.voiceCommercial
+                    )}
+                    download={getVoiceCommercialDownloadName(generation.number)}
+                  >
+                    <Download aria-hidden />
+                    Baixar comercial (MP3)
+                  </DropdownMenuLinkItem>
+                )}
               </DropdownMenuGroup>
             </>
           )}
@@ -229,6 +247,7 @@ export const GenerationActionsMenu = ({
         <VoiceAudioDialog
           generation={generation}
           voiceSettings={voiceSettings}
+          hasTracks={hasTracks}
           open={dialog === 'voice'}
           onOpenChange={changeVoiceDialog}
           finalFocus={trigger}

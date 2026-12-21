@@ -1,10 +1,21 @@
 'use client'
 
-import { AudioLines, Download, Info, RefreshCw } from 'lucide-react'
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import { AudioLines, Download, Info, Music, RefreshCw } from 'lucide-react'
+import {
+  type RefObject,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition
+} from 'react'
 import { toast } from 'sonner'
 
-import { generateVoiceAudioAction } from '@/app/(pages)/historico/actions'
+import {
+  assembleCommercialAction,
+  generateVoiceAudioAction
+} from '@/app/(pages)/historico/actions'
+import { showTrackSetup } from '@/app/components/blocks/voice/voice-setup-toast'
 import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
 import {
   Alert,
@@ -21,13 +32,20 @@ import {
   DialogTitle
 } from '@/app/components/ui/shadcn/dialog'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
-import { getGenerationHref, getVoiceAudioHref } from '@/app/helpers/generation'
+import {
+  getGenerationHref,
+  getVoiceAudioHref,
+  getVoiceCommercialHref
+} from '@/app/helpers/generation'
 import { VOICE_SETTINGS_PATH } from '@/app/helpers/navigation'
 import { useUserProfiles } from '@/app/hooks/use-user-profiles'
 import { useVoiceOptions } from '@/app/hooks/use-voice-options'
 import type { Generation } from '@/models/generation/generation'
 import {
   getVoiceBlockLabel,
+  getVoiceCommercialDownloadName,
+  hasEveryVoiceAudio,
+  isVoiceCommercialOutdated,
   listVoiceBlocks,
   type VoiceAudio,
   type VoiceBlock,
@@ -72,9 +90,115 @@ const getRecordAllLabel = (missingCount: number, audioCount: number) => {
   return audioCount > 0 ? 'Gerar os que faltam' : 'Gerar áudios'
 }
 
+const getAssembleLabel = (assembling: boolean, assembled: boolean) => {
+  if (assembling) return 'Montando…'
+  return assembled ? 'Montar de novo' : 'Montar comercial'
+}
+
+type CommercialSectionProps = {
+  generation: Generation
+  hasTracks: boolean
+  // Recording changes the audios the commercial is mixed from
+  recording: boolean
+}
+
+const CommercialSection = ({
+  generation,
+  hasTracks,
+  recording
+}: CommercialSectionProps) => {
+  const id = useId()
+  const [assembling, startAssemble] = useTransition()
+  const { voiceCommercial } = generation
+  const ready = hasEveryVoiceAudio(generation)
+  const outdated = isVoiceCommercialOutdated(generation)
+
+  const assemble = () => {
+    if (!hasTracks) {
+      showTrackSetup()
+      return
+    }
+    startAssemble(async () => {
+      const result = await assembleCommercialAction({
+        generationId: generation.id
+      })
+      toast.dismiss()
+      if (result.status === 'error') {
+        toast.error(result.message, { duration: Infinity })
+        return
+      }
+      toast.success(`Comercial da oferta ${generation.number} montado.`)
+    })
+  }
+
+  const getDescription = () => {
+    if (!ready) return 'Gere todos os áudios para montar o comercial.'
+    if (outdated) {
+      return 'Um áudio foi gerado de novo depois da montagem. Monte de novo para incluí-lo.'
+    }
+    if (voiceCommercial)
+      return `Montado com a trilha ${voiceCommercial.trackName}.`
+    return 'A locução sobre a trilha de fundo, pronta para a rádio.'
+  }
+
+  return (
+    <section
+      aria-labelledby={`${id}-heading`}
+      className="flex flex-col gap-3 border-t border-border pt-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col">
+          <h3 id={`${id}-heading`} className="font-medium">
+            Comercial completo
+          </h3>
+          <p id={`${id}-description`} className="text-sm text-muted-foreground">
+            {getDescription()}
+          </p>
+        </div>
+        <Button
+          variant={voiceCommercial && !outdated ? 'outline' : 'default'}
+          size="sm"
+          disabled={!ready || recording || assembling}
+          focusableWhenDisabled
+          aria-describedby={`${id}-description`}
+          onClick={assemble}
+        >
+          {assembling ? (
+            <Spinner data-icon="inline-start" aria-hidden />
+          ) : (
+            <Music data-icon="inline-start" aria-hidden />
+          )}
+          {getAssembleLabel(assembling, voiceCommercial !== null)}
+        </Button>
+      </div>
+      {voiceCommercial && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <audio
+            key={voiceCommercial.createdAt}
+            controls
+            preload="none"
+            src={getVoiceCommercialHref(generation, voiceCommercial)}
+            aria-label="Comercial completo"
+            className="h-10 w-full"
+          />
+          <a
+            href={getVoiceCommercialHref(generation, voiceCommercial)}
+            download={getVoiceCommercialDownloadName(generation.number)}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            <Download data-icon="inline-start" aria-hidden />
+            Baixar comercial (MP3)
+          </a>
+        </div>
+      )}
+    </section>
+  )
+}
+
 type VoiceAudioDialogProps = {
   generation: Generation
   voiceSettings: VoiceSettings
+  hasTracks: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
   finalFocus: RefObject<HTMLElement | null>
@@ -83,6 +207,7 @@ type VoiceAudioDialogProps = {
 export const VoiceAudioDialog = ({
   generation,
   voiceSettings,
+  hasTracks,
   open,
   onOpenChange,
   finalFocus
@@ -175,7 +300,7 @@ export const VoiceAudioDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         finalFocus={finalFocus}
-        className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-2xl"
+        className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto_auto] sm:max-w-2xl"
       >
         <DialogHeader>
           <DialogTitle>
@@ -268,6 +393,11 @@ export const VoiceAudioDialog = ({
             )
           })}
         </ul>
+        <CommercialSection
+          generation={generation}
+          hasTracks={hasTracks}
+          recording={progress !== undefined}
+        />
         <DialogFooter>
           {voiceAudios.length > 0 && (
             <a
