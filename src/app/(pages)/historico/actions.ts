@@ -72,6 +72,21 @@ export const copyGenerationPagesAction = async (
     }
   )
 
+export const saveScriptEditAction = async (
+  input: unknown
+): Promise<ActionError | { status: 'saved' }> =>
+  runAction(
+    {
+      fallback: 'Não foi possível salvar o roteiro. Tente de novo.',
+      invalid: 'O texto passou do tamanho que o roteiro aceita.'
+    },
+    () => {
+      generationModel.saveScriptEdit(database, input)
+      refresh()
+      return { status: 'saved' as const }
+    }
+  )
+
 export const generateVoiceAudioAction = async (
   input: unknown
 ): Promise<ActionError | { status: 'generated' }> =>

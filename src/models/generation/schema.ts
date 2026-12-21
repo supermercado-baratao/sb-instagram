@@ -10,6 +10,8 @@ import {
 } from '@/models/poster/poster'
 import { productIdSchema, storedCodeSchema } from '@/models/product/schema'
 
+import { SCRIPT_EDIT_MAX_LENGTH } from './script-edits'
+
 const generationPageItemSchema = z.object({
   position: z
     .number()
@@ -57,4 +59,10 @@ export const generationIdSchema = z.number().int().positive()
 export const copyPagesSchema = z.object({
   id: generationIdSchema,
   pageNumbers: z.array(z.number().int())
+})
+
+export const saveScriptEditSchema = z.object({
+  generationId: generationIdSchema,
+  block: z.number().int().nonnegative(),
+  text: z.string().max(SCRIPT_EDIT_MAX_LENGTH)
 })

@@ -484,3 +484,42 @@ describe('copyPages', () => {
     expect(offerModel.findCurrent(database)?.pages).toHaveLength(2)
   })
 })
+
+describe('saveScriptEdit', () => {
+  test('keeps the generated script and stores the edit apart', async () => {
+    const { database, directory } = await setup()
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
+    const generation = await generationModel.create(database, renderer, {
+      directory
+    })
+
+    const saved = generationModel.saveScriptEdit(database, {
+      generationId: generation.id,
+      block: 1,
+      text: '[animado] Só hoje!'
+    })
+
+    const found = generationModel.findById(database, generation.id)
+    expect(found?.radioScript).toEqual(generation.radioScript)
+    expect(found?.scriptEdits).toEqual([
+      { block: 1, text: '[animado] Só hoje!', editedAt: expect.any(Number) }
+    ])
+    expect(saved.scriptEdits).toEqual(found?.scriptEdits)
+  })
+
+  test('refuses a block the script lacks', async () => {
+    const { database, directory } = await setup()
+    offerModel.save(database, twoPages(), offerModel.findVersion(database))
+    const generation = await generationModel.create(database, renderer, {
+      directory
+    })
+
+    expect(() =>
+      generationModel.saveScriptEdit(database, {
+        generationId: generation.id,
+        block: 2,
+        text: 'Arte vazia'
+      })
+    ).toThrow(AppError)
+  })
+})

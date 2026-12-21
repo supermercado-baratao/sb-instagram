@@ -23,6 +23,7 @@ import {
 } from '@/models/generation/generation'
 import { generationModel } from '@/models/generation/model'
 import { generationPagesSchema } from '@/models/generation/schema'
+import { getGenerationScript } from '@/models/generation/script-edits'
 import { storedOfferExportSchema } from '@/models/offer/schema'
 import { type PosterFormat, posterFormats } from '@/models/poster/poster'
 import {
@@ -83,13 +84,12 @@ const create = async (
     ),
     [OFFER_EXPORT_FILE_NAME]: encoder.encode(offerExport)
   }
-  if (generation.radioScript) {
+  const script = getGenerationScript(generation)
+  if (script) {
     files[RADIO_SCRIPT_FILE_NAME] = encoder.encode(
-      getRadioScriptMarkdown(generation.radioScript)
+      getRadioScriptMarkdown(script)
     )
-    files[RADIO_LIST_FILE_NAME] = encoder.encode(
-      getRadioListMarkdown(generation.radioScript)
-    )
+    files[RADIO_LIST_FILE_NAME] = encoder.encode(getRadioListMarkdown(script))
   }
   const formats = posterFormats
     .map(({ id }) => id)
@@ -246,6 +246,7 @@ const importPrepared = async (
         pageCount: manifest.pageCount,
         hasStories,
         radioScript: manifest.radioScript,
+        scriptEdits: manifest.scriptEdits ?? null,
         pages: manifest.pages ?? null,
         createdAt: new Date(manifest.createdAt)
       }),

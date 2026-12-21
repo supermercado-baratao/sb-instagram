@@ -30,7 +30,8 @@ export const VoiceShortcut = ({
     ? `Áudio da oferta ${generation.number}`
     : 'Gerar áudio'
 
-  if (generation && (hasApiKey || generation.hasAudio)) {
+  // The script dialog says what is missing to record, and still edits and copies the script
+  if (generation) {
     return (
       <GuardedLink
         href={getGenerationVoiceHref(generation)}

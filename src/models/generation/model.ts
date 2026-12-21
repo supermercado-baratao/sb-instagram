@@ -54,8 +54,15 @@ import {
   copyPagesSchema,
   generationIdSchema,
   type GenerationPage,
-  generationPagesSchema
+  generationPagesSchema,
+  saveScriptEditSchema
 } from './schema'
+import {
+  getGenerationScript,
+  getOriginalBlockText,
+  scriptEditsSchema,
+  setScriptEdit
+} from './script-edits'
 import {
   getVoiceAudioFileName,
   listVoiceBlocks,
@@ -81,9 +88,10 @@ const MISSING_GENERATION_MESSAGE = 'Esta oferta gerada não existe mais.'
 
 type GenerationRow = Omit<
   Generation,
-  'radioScript' | 'voiceAudios' | 'voiceCommercial'
+  'radioScript' | 'scriptEdits' | 'voiceAudios' | 'voiceCommercial'
 > & {
   radioScript: unknown
+  scriptEdits: unknown
   voiceAudios: unknown
   voiceCommercial: unknown
 }
@@ -91,12 +99,14 @@ type GenerationRow = Omit<
 // The script and the audios are stored JSON, so what isn't one is shown as none
 const toGeneration = ({
   radioScript,
+  scriptEdits,
   voiceAudios,
   voiceCommercial,
   ...row
 }: GenerationRow): Generation => ({
   ...row,
   radioScript: radioScriptSchema.safeParse(radioScript).data ?? null,
+  scriptEdits: scriptEditsSchema.safeParse(scriptEdits).data ?? [],
   voiceAudios: voiceAudiosSchema.safeParse(voiceAudios).data ?? [],
   voiceCommercial: voiceCommercialSchema.safeParse(voiceCommercial).data ?? null
 })
@@ -401,7 +411,8 @@ const createVoiceArchive = async (
   options: GenerationOptions = {}
 ) => {
   const files: Record<string, Uint8Array> = {}
-  for (const { block } of listVoiceBlocks(generation.radioScript)) {
+  const blocks = listVoiceBlocks(getGenerationScript(generation))
+  for (const { block } of blocks) {
     const mp3 = await readVoiceAudio(generation, block, options)
     if (mp3) files[getVoiceAudioFileName(block)] = mp3
   }
@@ -409,6 +420,32 @@ const createVoiceArchive = async (
     ? zipSync(files, { level: 0 })
     : undefined
 }
+
+// Only the store's text of one block changes (#188); the generated script stays, so the original
+// can be restored
+const saveScriptEdit = (database: Database, input: unknown): Generation =>
+  database.transaction((transaction) => {
+    const { generationId, block, text } = saveScriptEditSchema.parse(input)
+    const generation = findById(transaction, generationId)
+    if (!generation) throw new AppError(MISSING_GENERATION_MESSAGE)
+    const blocks = listVoiceBlocks(generation.radioScript)
+    if (
+      !generation.radioScript ||
+      blocks.every((item) => item.block !== block)
+    ) {
+      throw new AppError(
+        'Este trecho do roteiro não existe mais. Recarregue a página.'
+      )
+    }
+    const edits = setScriptEdit(
+      generation.scriptEdits,
+      getOriginalBlockText(generation.radioScript, block),
+      { block, text, editedAt: Date.now() }
+    )
+    if (!edits) return generation
+    generationRepo.updateScriptEdits(transaction, generationId, edits)
+    return { ...generation, scriptEdits: edits }
+  })
 
 const remove = async (
   database: Database,
@@ -428,6 +465,7 @@ const removeUnfinished = (directory = generationsDirectory) =>
 export const generationModel = {
   list,
   findById,
+  saveScriptEdit,
   findExport,
   findTexts,
   readFile,

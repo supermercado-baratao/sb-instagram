@@ -239,8 +239,8 @@ Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta fica
 - **Baixar artes (feed):** um `.zip` com as artes em PNG, prontas para postar no feed do Instagram.
 - **Baixar artes (Stories):** as mesmas artes no formato dos Stories. Uma oferta gerada antes desta versão do app tem só as do feed.
 - **Imprimir artes:** abre o PDF, com uma arte por folha A4, para imprimir pelo navegador.
-- **Roteiro da locução** e **Lista de produtos:** abrem os textos para **Copiar** ou baixar. O roteiro é o texto para colar no serviço de voz; a lista numera os produtos com os preços, para quem lê ou grava a locução.
-- **Áudio da locução:** gera e toca os áudios da locução pela ElevenLabs e monta o comercial completo (veja [abaixo](#gerar-os-áudios-da-locução)). Sem a chave salva, o app diz o que falta e leva à configuração.
+- **Roteiro da locução:** abre o roteiro, uma parte por arte, para **Copiar**, baixar ou corrigir antes de gerar o áudio (veja [abaixo](#corrigir-o-roteiro)). Abaixo do texto de cada arte ficam os áudios da locução pela ElevenLabs e, no fim, o comercial completo (veja [abaixo](#gerar-os-áudios-da-locução)).
+- **Lista de produtos:** numera os produtos com os preços, para quem lê ou grava a locução, para **Copiar** ou baixar.
 - **Baixar comercial (MP3):** o comercial completo, depois de montado.
 - **Baixar dados (JSON):** os dados da oferta, para quem monta o anúncio fora do app.
 - **Baixar tudo (ZIP):** tudo isso num arquivo só, que pode ser levado para outra instalação com **Importar oferta gerada**, no topo da página.
@@ -249,11 +249,21 @@ Clique nas miniaturas para abrir cada arte. As outras ações de uma oferta fica
 
 ![Janela Roteiro da locução com o texto pronto para copiar](./imagens/uso/historico-roteiro.png)
 
+### Corrigir o roteiro
+
+O roteiro sai do modelo salvo em **Locução**, mas uma oferta gerada pode ter o texto de uma arte ajustado antes de gerar o áudio: uma palavra que a voz lê errado, uma pausa, uma marca de tom como `[animado]`.
+
+1. Em **Roteiro da locução**, clique em **Editar** na arte.
+2. Mude o texto e clique em **Salvar**. A arte fica marcada como **Texto editado**, e **Copiar roteiro**, o arquivo baixado e os áudios passam a usar o texto novo.
+3. Para voltar ao texto gerado com a oferta, clique em **Restaurar original** e confirme.
+
+A correção vale só para essa oferta gerada. Para mudar todas as próximas, ajuste o modelo ou a locução do produto na página **Locução**. Se a arte já tinha um áudio, a janela avisa que o texto mudou depois dele: clique em **Gerar de novo** para o áudio falar o texto novo.
+
 ### Gerar os áudios da locução
 
-Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → Locução](#voz-da-locução), o app gera os áudios sem precisar colar o roteiro no site. Em **Ações**, clique em **Áudio da locução**. O botão **Áudio da oferta**, no topo da página **Locução**, abre a mesma janela para a última oferta gerada:
+Se a loja tem uma conta na ElevenLabs e salvou a chave em [Configurações → Locução](#voz-da-locução), o app gera os áudios sem precisar colar o roteiro no site. Em **Ações**, clique em **Roteiro da locução**: os áudios ficam abaixo do texto de cada arte. O botão **Áudio da oferta**, no topo da página **Locução**, abre a mesma janela para a última oferta gerada. Sem a chave salva, a janela diz o que falta e leva à configuração:
 
-![Janela Áudio da locução com um áudio por arte](./imagens/uso/historico-audio.png)
+![Janela Roteiro da locução com o texto e o áudio de cada arte](./imagens/uso/historico-audio.png)
 
 1. Clique em **Gerar áudios**. O app mostra quantos caracteres serão enviados, que é o que a ElevenLabs cobra, e a voz e o modelo do seu perfil, que podem ser trocados só desta vez.
 2. Clique em **Gerar**. Cada arte vira um áudio, um de cada vez, e pode levar alguns minutos. Dá para fechar a janela, mas continue em **Ofertas geradas**: ao sair da página, o app para antes do próximo áudio.
@@ -264,7 +274,7 @@ Uma oferta gerada antes dessa função tem um áudio só, com o roteiro inteiro.
 
 ### Montar o comercial completo
 
-Com todos os áudios gerados, **Montar comercial**, no fim da janela **Áudio da locução**, monta o comercial para a rádio sobre uma [trilha de fundo](#trilhas-de-fundo), do jeito que era feito à mão no Audacity:
+Com todos os áudios gerados, **Montar comercial**, no fim da janela **Roteiro da locução**, monta o comercial para a rádio sobre uma [trilha de fundo](#trilhas-de-fundo), do jeito que era feito à mão no Audacity:
 
 - a música toca inteira, sozinha até o **Início da voz** da trilha;
 - as artes vêm uma depois da outra, com o mesmo intervalo de música entre elas;

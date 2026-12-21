@@ -172,6 +172,26 @@ describe('generate', () => {
     ])
   })
 
+  test('speaks the text the store edited (#188)', async () => {
+    const { database, id, directory } = await setup()
+    saveKey(database)
+    stubService()
+    generationModel.saveScriptEdit(database, {
+      generationId: id,
+      block: 3,
+      text: 'Editada'
+    })
+
+    await voiceModel.generate(
+      database,
+      { generationId: id, block: 3, voice: ana, modelId: 'eleven_v3' },
+      { directory }
+    )
+
+    const file = path.join(directory, String(id), 'locucao-arte-3.mp3')
+    expect(await readFile(file, 'utf8')).toBe('Editada')
+  })
+
   test('takes the whole script of a generation recorded before the blocks, within the limit', async () => {
     const { database, id, directory } = await setup({
       version: 3,

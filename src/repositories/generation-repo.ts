@@ -14,6 +14,7 @@ const generationColumns = {
     string | null
   >`json_extract(${generations.offerExport}, '$.validUntil')`,
   radioScript: generations.radioScript,
+  scriptEdits: generations.scriptEdits,
   voiceAudios: generations.voiceAudios,
   voiceCommercial: generations.voiceCommercial,
   createdAt: generations.createdAt
@@ -62,6 +63,18 @@ const updateVoiceAudios = (
     .run()
 }
 
+const updateScriptEdits = (
+  database: Database,
+  id: number,
+  scriptEdits: unknown
+) => {
+  database
+    .update(generations)
+    .set({ scriptEdits })
+    .where(eq(generations.id, id))
+    .run()
+}
+
 const updateVoiceCommercial = (
   database: Database,
   id: number,
@@ -84,6 +97,7 @@ export const generationRepo = {
   findLastNumber,
   insert,
   updateVoiceAudios,
+  updateScriptEdits,
   updateVoiceCommercial,
   deleteById
 }
