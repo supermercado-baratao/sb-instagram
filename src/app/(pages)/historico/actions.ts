@@ -5,6 +5,7 @@ import { refresh, revalidatePath } from 'next/cache'
 import { OFFER_PATH, RADIO_AD_PATH } from '@/app/helpers/navigation'
 import { type ActionError, runAction } from '@/entry/action'
 import { database } from '@/infra/database/client'
+import { commercialModel } from '@/models/commercial/model'
 import { generationModel } from '@/models/generation/model'
 import { generationArchiveModel } from '@/models/generation-archive/model'
 import { voiceModel } from '@/models/voice/model'
@@ -83,5 +84,17 @@ export const generateVoiceAudioAction = async (
       await voiceModel.generate(database, input)
       refresh()
       return { status: 'generated' as const }
+    }
+  )
+
+export const assembleCommercialAction = async (
+  input: unknown
+): Promise<ActionError | { status: 'assembled' }> =>
+  runAction(
+    { fallback: 'Não foi possível montar o comercial. Tente de novo.' },
+    async () => {
+      await commercialModel.assemble(database, input)
+      refresh()
+      return { status: 'assembled' as const }
     }
   )

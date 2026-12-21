@@ -5,6 +5,7 @@ import type { SQLiteTable } from 'drizzle-orm/sqlite-core'
 
 import type { Database } from '@/infra/database/relations'
 import {
+  backgroundTracks,
   brand,
   fonts,
   generations,
@@ -36,6 +37,7 @@ const summarize = (database: Database) => ({
       .from(priceSigns)
       .get()?.count ?? 0,
   fontCount: countRows(database, fonts),
+  trackCount: countRows(database, backgroundTracks),
   noticeTitle:
     database
       .select({

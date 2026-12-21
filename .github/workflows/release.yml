@@ -67,6 +67,7 @@ jobs:
             --max-time 120 --output poster-${{ matrix.arch }}.png \
             http://localhost:3000/preview/poster.png
           test "$(file --brief --mime-type poster-${{ matrix.arch }}.png)" = image/png
+          docker exec smoke ffmpeg -hide_banner -version
 
       - name: Container logs
         if: failure()

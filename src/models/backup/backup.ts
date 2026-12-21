@@ -1,5 +1,6 @@
 import { LOGO_FILE_NAME } from '@/constants/brand'
 import { FONTS_DIRECTORY_NAME } from '@/constants/font'
+import { TRACKS_DIRECTORY_NAME } from '@/constants/track'
 
 export const BACKUP_FORMAT = 'sb-instagram-backup'
 
@@ -17,6 +18,7 @@ export const BACKUP_DATA_ENTRIES = [
   'photos',
   'generations',
   FONTS_DIRECTORY_NAME,
+  TRACKS_DIRECTORY_NAME,
   LOGO_FILE_NAME
 ]
 
@@ -35,6 +37,7 @@ export type BackupSummary = {
   pronunciationCount: number
   signCount: number
   fontCount: number
+  trackCount: number
   noticeTitle: unknown
 }
 
@@ -107,7 +110,8 @@ export const getBackupChanges = (
         ['Ofertas geradas', 'generationCount'],
         ['Termos do dicionário', 'pronunciationCount'],
         ['Placas', 'signCount'],
-        ['Fontes', 'fontCount']
+        ['Fontes', 'fontCount'],
+        ['Trilhas de fundo', 'trackCount']
       ] as const
     ).map(([label, key]): [string, string, string] => [
       label,

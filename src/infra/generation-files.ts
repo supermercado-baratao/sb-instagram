@@ -35,6 +35,15 @@ const getFile = (folder: string, fileName: string) => {
   return path.join(folder, fileName)
 }
 
+export const getGenerationFilePath = (
+  generationId: number,
+  fileName: string,
+  directory = generationsDirectory
+) => getFile(getGenerationFolder(generationId, directory), fileName)
+
+export const renameFolderFile = (folder: string, from: string, to: string) =>
+  rename(getFile(folder, from), getFile(folder, to))
+
 export const createFolder = (folder: string) =>
   mkdir(folder, { recursive: true })
 

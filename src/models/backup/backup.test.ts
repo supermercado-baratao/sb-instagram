@@ -61,6 +61,7 @@ test('getBackupChanges marks the rows that differ', () => {
     pronunciationCount: 2,
     signCount: 0,
     fontCount: 0,
+    trackCount: 0,
     noticeTitle: null
   }
   const changes = getBackupChanges(current, {
@@ -86,5 +87,5 @@ test('getBackupChanges marks the rows that differ', () => {
     },
     { label: 'Placas', current: '0', backup: '12', changed: true }
   ])
-  expect(changes).toHaveLength(9)
+  expect(changes).toHaveLength(10)
 })

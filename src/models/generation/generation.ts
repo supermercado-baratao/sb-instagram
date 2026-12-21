@@ -4,7 +4,7 @@ import {
 } from '@/models/poster/poster'
 import type { RadioScript } from '@/models/radio-ad/radio-script'
 
-import type { VoiceAudio } from './voice-audio'
+import type { VoiceAudio, VoiceCommercial } from './voice-audio'
 
 export type Generation = {
   id: number
@@ -16,6 +16,8 @@ export type Generation = {
   validUntil: string | null
   radioScript: RadioScript | null
   voiceAudios: VoiceAudio[]
+  // Null until the store mixes it (#74)
+  voiceCommercial: VoiceCommercial | null
   createdAt: Date
 }
 
