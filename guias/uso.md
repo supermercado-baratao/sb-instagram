@@ -409,7 +409,7 @@ Em **Configurações** → **Marca**, você muda o nome, o slogan, o Instagram, 
 
 As duas cores do modelo bastam para a maioria das marcas, e o resto da arte sai delas. Quando a marca pede outra combinação (uma cor principal clara, outro amarelo no título), abra **Cores de cada parte** no modelo: ali cada parte da oferta e do aviso tem a sua cor, em **Fundo, destaque e rodapé**, **Logo e Instagram**, **Cartão do produto** e **Etiqueta de preço**. A parte que não for mudada continua seguindo as duas cores do modelo, e a seta ao lado de uma cor mudada a volta ao padrão. Um texto com pouco contraste com o fundo em que fica ganha um aviso, repetido acima de **Cores de cada parte**, porque fica difícil de ler no celular. Os temas de data (Black Friday, Natal e os temas dos avisos) continuam com as cores próprias.
 
-![Aba Marca nas configurações](./imagens/uso/configuracoes-marca.png)
+![Modelo da aba Marca com Cores de cada parte aberta e a prévia da oferta](./imagens/uso/configuracoes-marca.png)
 
 ### Perfil
 
