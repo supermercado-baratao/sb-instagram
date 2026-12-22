@@ -258,6 +258,18 @@ export const priceSigns = sqliteTable(
   (table) => [check('price_signs_single_row', sql`${table.id} = 1`)]
 )
 
+// One row per instance, like the sign list: the store's sign sizes and, per template, the colors it
+// changed (#192), read and written whole. No row means the sizes of the store's first templates
+export const signSettings = sqliteTable(
+  'sign_settings',
+  {
+    id: integer().primaryKey(),
+    content: text({ mode: 'json' }).$type<unknown>().notNull(),
+    updatedAt: integer({ mode: 'timestamp_ms' }).notNull()
+  },
+  (table) => [check('sign_settings_single_row', sql`${table.id} = 1`)]
+)
+
 // One row per instance, like the brand: the store's management system API (#154). The key never
 // leaves the server, so only the models read it. No row means the store hasn't set it up yet, and a
 // blank url that it uses none (#182)

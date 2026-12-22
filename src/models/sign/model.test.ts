@@ -8,8 +8,13 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { migrationsFolder } from '@/infra/database/file'
 import { relations } from '@/infra/database/relations'
-import { priceSigns, productCodes, products } from '@/infra/database/schema'
-import { SaveConflictError } from '@/infra/errors'
+import {
+  priceSigns,
+  productCodes,
+  products,
+  signSettings
+} from '@/infra/database/schema'
+import { AppError, SaveConflictError } from '@/infra/errors'
 import { offerModel } from '@/models/offer/model'
 import { createOfferContent } from '@/models/offer/offer'
 import { productModel } from '@/models/product/model'
@@ -17,6 +22,7 @@ import { storeSystemModel } from '@/models/store-system/model'
 
 import { signModel } from './model'
 import type { StoredSign } from './sign-list'
+import { DEFAULT_SIGN_SIZES, type SignSizeDraft } from './size'
 
 const setup = () => {
   const database = drizzle({ client: new Database(':memory:'), relations })
@@ -156,6 +162,127 @@ describe('save', () => {
     )
     expect(signModel.findCurrent(database)?.signs).toHaveLength(1)
     expect(signModel.findVersion(database)).toBe(savedAt)
+  })
+})
+
+const gondola: SignSizeDraft = {
+  id: null,
+  name: 'Gôndola, 10 x 3 cm',
+  orientation: 'landscape',
+  mode: 'measures',
+  columns: 1,
+  rows: 1,
+  width: 100,
+  height: 30,
+  padding: 2,
+  layout: 'strip'
+}
+
+describe('sign settings (#192)', () => {
+  test('starts with the default sizes and no color changes', () => {
+    const { database } = setup()
+
+    expect(signModel.findSettings(database)).toEqual({
+      sizes: DEFAULT_SIGN_SIZES,
+      colors: {}
+    })
+    expect(signModel.findSettingsVersion(database)).toBeNull()
+  })
+
+  test('saves the sizes with new ids and the colors, against the version it opened', () => {
+    const { database } = setup()
+    const { settings, version } = signModel.saveSettings(
+      database,
+      {
+        sizes: [
+          ...DEFAULT_SIGN_SIZES,
+          { ...gondola, name: ' Gôndola, 10 x 3 cm ' }
+        ],
+        colors: { principal: { price: '#000000' } }
+      },
+      null
+    )
+
+    expect(settings.sizes.at(-1)).toMatchObject({
+      id: 'gondola-10-x-3-cm',
+      name: 'Gôndola, 10 x 3 cm'
+    })
+    expect(settings.colors).toEqual({ principal: { price: '#000000' } })
+    expect(() =>
+      signModel.saveSettings(
+        database,
+        { sizes: DEFAULT_SIGN_SIZES, colors: {} },
+        null
+      )
+    ).toThrow(new SaveConflictError(version ?? 0))
+  })
+
+  test('refuses sizes that break the rules', () => {
+    const { database } = setup()
+
+    expect(() =>
+      signModel.saveSettings(
+        database,
+        { sizes: [{ ...gondola, width: 400 }], colors: {} },
+        null
+      )
+    ).toThrow(new AppError('A largura vai de 20 a 297 mm nesta folha.'))
+  })
+
+  test('refuses to remove a size the saved list prints, and moves the others’ signs when read', () => {
+    const { database, addProduct } = setup()
+    const product = addProduct('Arroz', '1')
+    signModel.save(
+      database,
+      { combineSizes: true, signs: [sign(product)] },
+      null
+    )
+    const withoutQuarter = DEFAULT_SIGN_SIZES.filter(
+      ({ id }) => id !== 'paisagem-4'
+    )
+
+    expect(() =>
+      signModel.saveSettings(
+        database,
+        { sizes: withoutQuarter, colors: {} },
+        null
+      )
+    ).toThrow(/Paisagem, 4 por folha está em placas salvas/)
+
+    signModel.saveSettings(
+      database,
+      {
+        sizes: DEFAULT_SIGN_SIZES.filter(({ id }) => id !== 'faixa'),
+        colors: {}
+      },
+      null
+    )
+    expect(signModel.listUsedSizes(database)).toEqual(['paisagem-4'])
+  })
+
+  test('drops a stored size or color it no longer reads, and falls back to the defaults with none left', () => {
+    const { database } = setup()
+    const write = (content: unknown) =>
+      database
+        .insert(signSettings)
+        .values({ id: 1, content, updatedAt: new Date() })
+        .onConflictDoUpdate({ target: signSettings.id, set: { content } })
+        .run()
+
+    write({
+      sizes: [
+        { ...gondola, id: 'gondola' },
+        { ...gondola, id: 'x', columns: 'a' }
+      ],
+      colors: { principal: { price: '#000000', name: 'red', other: '#111111' } }
+    })
+    expect(signModel.findSettings(database)).toEqual({
+      sizes: [{ ...gondola, id: 'gondola' }],
+      colors: { principal: { price: '#000000' } }
+    })
+
+    write({ sizes: [] })
+    expect(signModel.findSettings(database).sizes).toEqual(DEFAULT_SIGN_SIZES)
   })
 })
 

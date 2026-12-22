@@ -6,10 +6,9 @@ import {
   getSignKind,
   type SignBanner,
   type SignKind,
-  type SignSizeId,
-  signSizes,
   type SignStyle
 } from './sign'
+import { getSignSize, type SignSize } from './size'
 
 export const SIGN_MAX_COPIES = 50
 
@@ -21,7 +20,8 @@ export type SignItem = {
   priceInCents: number
   style: SignStyle
   banner: SignBanner
-  size: SignSizeId
+  // The id of one of the store's sizes (#192)
+  size: string
   // Whose colors it prints in, so one PDF mixes them (#180)
   templateId: string
   copies: number
@@ -46,24 +46,38 @@ export type SignPriceSource = 'offer' | 'store-system'
 
 export const DEFAULT_SIGN = {
   style: 'regular',
-  banner: 'PROMOÇÃO',
-  size: 'paisagem-4'
+  banner: 'PROMOÇÃO'
 } as const satisfies Partial<SignItem>
+
+// The quarter sheet the store prints most, while it still has it
+const DEFAULT_SIGN_SIZE_ID = 'paisagem-4'
 
 // What the next signs come in with, picked before scanning: a product gets one sign per size (#180)
 export type NewSignLook = Pick<SignItem, 'style' | 'banner' | 'templateId'> & {
-  sizes: SignSizeId[]
+  sizes: string[]
 }
 
 export const getInitialLook = (
   last: SignItem | undefined,
-  templateId: string
+  templateId: string,
+  sizes: SignSize[]
 ): NewSignLook => ({
   style: last?.style ?? DEFAULT_SIGN.style,
   banner: last?.banner ?? DEFAULT_SIGN.banner,
-  sizes: [last?.size ?? DEFAULT_SIGN.size],
+  sizes: [getSignSize(sizes, last?.size ?? DEFAULT_SIGN_SIZE_ID).id],
   templateId: last?.templateId ?? templateId
 })
+
+// A sign whose size the store removed since prints in the first one, like a removed template
+export const withKnownSizes = <T extends Pick<SignItem, 'size'>>(
+  signs: T[],
+  sizes: SignSize[]
+): T[] =>
+  signs.map((sign) =>
+    sizes.some(({ id }) => id === sign.size)
+      ? sign
+      : { ...sign, size: sizes[0].id }
+  )
 
 export const createSigns = (
   product: Product,
@@ -134,15 +148,16 @@ export const findSignWithoutPrice = (signs: SignItem[]) =>
   signs.findIndex(({ priceInCents }) => priceInCents <= 0)
 
 export type SignGroup<T extends SignItem = SignItem> = {
-  size: SignSizeId
+  size: string
   signs: T[]
 }
 
 // The order the sheets print in, so the list reads like the PDF (#170)
 export const groupSignsBySize = <T extends SignItem>(
-  signs: T[]
+  signs: T[],
+  sizes: SignSize[]
 ): SignGroup<T>[] =>
-  signSizes
+  sizes
     .map(({ id }) => ({
       size: id,
       signs: signs.filter((sign) => sign.size === id)

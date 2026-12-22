@@ -1,6 +1,6 @@
 'use client'
 
-import { Printer, Save, UserRound } from 'lucide-react'
+import { Printer, Ruler, Save, UserRound } from 'lucide-react'
 import { useId, useRef, useState, useTransition } from 'react'
 import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
@@ -10,7 +10,10 @@ import { showStoreSystemFailure } from '@/app/components/blocks/store-system/sto
 import { GuardedLink } from '@/app/components/ui/custom/guarded-link'
 import { Button, buttonVariants } from '@/app/components/ui/shadcn/button'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
-import { PROFILE_SETTINGS_PATH } from '@/app/helpers/navigation'
+import {
+  PROFILE_SETTINGS_PATH,
+  SIGN_SETTINGS_PATH
+} from '@/app/helpers/navigation'
 import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import { useUserProfiles } from '@/app/hooks/use-user-profiles'
@@ -20,13 +23,9 @@ import { getPageTemplate, type PosterTemplate } from '@/models/poster/poster'
 import { getProductName, type Product } from '@/models/product/product'
 import type { SaveVersion } from '@/models/save-version/save-version'
 import { listSignProfileOptions, toSignProfile } from '@/models/sign/profile'
+import type { SignSettings } from '@/models/sign/settings'
 import { getSignSheets } from '@/models/sign/sheets'
-import {
-  getSignKind,
-  getSignKindChanges,
-  getSignSize,
-  type SignSizeId
-} from '@/models/sign/sign'
+import { getSignKind, getSignKindChanges } from '@/models/sign/sign'
 import {
   applySignChanges,
   createOfferSigns,
@@ -44,6 +43,7 @@ import {
   type SignPriceSource,
   toStoredSignList
 } from '@/models/sign/sign-list'
+import { getSignSize, type SignSize } from '@/models/sign/size'
 
 import { findSignPriceAction, saveSignListAction } from './actions'
 import { AddFromOfferDialog } from './add-from-offer-dialog'
@@ -96,7 +96,11 @@ const withKeys = (list: SignList): EditorList => ({
   signs: list.signs.map((sign, index) => ({ ...sign, key: index }))
 })
 
-const describeSignChanges = (count: number, changes: SignChanges) => {
+const describeSignChanges = (
+  count: number,
+  changes: SignChanges,
+  sizes: SignSize[]
+) => {
   const signs = describeSignCount(count)
   if (changes.profile !== undefined) {
     const profile = changes.profile
@@ -107,7 +111,7 @@ const describeSignChanges = (count: number, changes: SignChanges) => {
       : `${signs} passaram para ${profile}.`
   }
   if (changes.size !== undefined) {
-    const size = getSignSize(changes.size).name
+    const size = getSignSize(sizes, changes.size).name
     return count === 1
       ? `1 placa passou para ${size}.`
       : `${signs} passaram para ${size}.`
@@ -128,6 +132,8 @@ const describeOfferSigns = (added: number, skipped: number) => {
 
 type SignEditorProps = {
   templates: PosterTemplate[]
+  // The store's sizes and colors, from Configurações → Placas (#192)
+  settings: SignSettings
   initialList: SignList
   // What the editor opened, sent with each save so it never undoes another one (#169)
   version: SaveVersion
@@ -137,6 +143,7 @@ type SignEditorProps = {
 
 export const SignEditor = ({
   templates,
+  settings,
   initialList,
   version: initialVersion,
   noEanImages,
@@ -150,7 +157,11 @@ export const SignEditor = ({
   const [list, setList] = useState(() => withKeys(initialList))
   // The screen's own, starting from the last sign saved
   const [look, setLook] = useState(() =>
-    getInitialLook(initialList.signs.at(-1), templates[0]?.id ?? '')
+    getInitialLook(
+      initialList.signs.at(-1),
+      templates[0]?.id ?? '',
+      settings.sizes
+    )
   )
   const [savedList, setSavedList] = useState(initialList)
   const [version, setVersion] = useState(initialVersion)
@@ -173,8 +184,8 @@ export const SignEditor = ({
 
   const selected =
     list.signs.find(({ key }) => key === previewKey) ?? list.signs[0]
-  const groups = groupSignsBySize(list.signs)
-  const sheets = getSignSheets(list.signs, list)
+  const groups = groupSignsBySize(list.signs, settings.sizes)
+  const sheets = getSignSheets(list.signs, settings.sizes, list)
   const checkedSigns = list.signs.filter(({ key }) => checkedKeys.has(key))
   const copyCount = list.signs.reduce((total, { copies }) => total + copies, 0)
   const missingPriceIndex = findSignWithoutPrice(list.signs)
@@ -235,7 +246,7 @@ export const SignEditor = ({
       setPreviewKey(keys[0])
       if (followMoved) focusSign(keys[0])
     }
-    setStatus(describeSignChanges(keys.length, changes))
+    setStatus(describeSignChanges(keys.length, changes, settings.sizes))
   }
 
   const removeChecked = () => {
@@ -348,7 +359,7 @@ export const SignEditor = ({
     if (!priced) void fillPrice(key, product)
   }
 
-  const duplicateSign = (sign: EditorSign, size: SignSizeId) => {
+  const duplicateSign = (sign: EditorSign, size: string) => {
     if (!hasRoomFor(1)) return
     const key = nextKey.current
     nextKey.current += 1
@@ -358,7 +369,7 @@ export const SignEditor = ({
     }))
     setPreviewKey(key)
     toast.success(
-      `Placa de ${getProductName(sign.product)} duplicada em ${getSignSize(size).name}.`
+      `Placa de ${getProductName(sign.product)} duplicada em ${getSignSize(settings.sizes, size).name}.`
     )
   }
 
@@ -500,6 +511,14 @@ export const SignEditor = ({
                 : 'Escolher perfil'}
               <span className="sr-only"> (mudar em Configurações)</span>
             </GuardedLink>
+            <GuardedLink
+              href={SIGN_SETTINGS_PATH}
+              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            >
+              <Ruler data-icon="inline-start" aria-hidden />
+              Tamanhos e cores
+              <span className="sr-only"> (em Configurações)</span>
+            </GuardedLink>
           </div>
         </div>
         <div className="flex flex-col items-end gap-2">
@@ -558,6 +577,7 @@ export const SignEditor = ({
               Próximas placas
             </h2>
             <SignSizesField
+              sizes={settings.sizes}
               value={look.sizes}
               disabled={saving}
               onChange={(sizes) =>
@@ -610,6 +630,7 @@ export const SignEditor = ({
                 Lista de placas
               </h2>
               <AddFromOfferDialog
+                sizes={settings.sizes}
                 templates={templates}
                 initialLook={look}
                 disabled={saving}
@@ -629,6 +650,7 @@ export const SignEditor = ({
                       key={group.size}
                       id={`${id}-group-${group.size}`}
                       size={group.size}
+                      sizes={settings.sizes}
                       signs={group.signs}
                       templates={templates}
                       checkedCount={
@@ -646,6 +668,7 @@ export const SignEditor = ({
                           id={id}
                           signKey={sign.key}
                           sign={sign}
+                          sizes={settings.sizes}
                           templateName={
                             templates.length > 1
                               ? getPageTemplate(templates, sign.templateId)
@@ -694,6 +717,7 @@ export const SignEditor = ({
                 {checkedSigns.length > 0 && (
                   <SignBatchBar
                     signs={checkedSigns}
+                    sizes={settings.sizes}
                     templates={templates}
                     profileOptions={listSignProfileOptions(
                       profiles.profiles,
@@ -730,6 +754,7 @@ export const SignEditor = ({
             selectedKey={selected?.key}
             selection={previewSelection}
             templates={templates}
+            settings={settings}
             fonts={fonts}
             combineSizes={list.combineSizes}
             disabled={saving}

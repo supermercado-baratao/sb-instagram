@@ -7,18 +7,20 @@ import {
   ToggleGroupItem
 } from '@/app/components/ui/shadcn/toggle-group'
 import type { PosterTemplate } from '@/models/poster/poster'
-import { type SignSizeId, signSizes } from '@/models/sign/sign'
+import type { SignSize } from '@/models/sign/size'
 
 import { SignSelect } from './sign-select'
 
 type SignSizesFieldProps = {
-  value: SignSizeId[]
+  sizes: SignSize[]
+  value: string[]
   disabled?: boolean
-  onChange: (sizes: SignSizeId[]) => void
+  onChange: (sizes: string[]) => void
 }
 
 // One sign per size for each product, so a store prints several kinds in one go (#180)
 export const SignSizesField = ({
+  sizes,
   value,
   disabled,
   onChange
@@ -39,14 +41,14 @@ export const SignSizesField = ({
         value={value}
         onValueChange={(next: string[]) => {
           // In the order of the sheets, whatever the order they were picked in
-          const sizes = signSizes
+          const picked = sizes
             .filter((size) => next.includes(size.id))
             .map((size) => size.id)
-          if (sizes.length > 0) onChange(sizes)
+          if (picked.length > 0) onChange(picked)
         }}
         className="flex-wrap"
       >
-        {signSizes.map((size) => (
+        {sizes.map((size) => (
           <ToggleGroupItem
             key={size.id}
             value={size.id}

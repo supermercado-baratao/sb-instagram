@@ -15,9 +15,10 @@ import type { PosterTemplate } from '@/models/poster/poster'
 import { getSignText } from '@/models/product/product'
 import { getSignTemplateColors } from '@/models/sign/colors'
 import { getSignFaces } from '@/models/sign/profile'
+import type { SignSettings } from '@/models/sign/settings'
 import type { SignSheetPlan } from '@/models/sign/sheets'
-import { getSignSize, signSizes } from '@/models/sign/sign'
 import type { SignItem } from '@/models/sign/sign-list'
+import { getSignSize } from '@/models/sign/size'
 
 type PreviewSign = SignItem & { key: number }
 
@@ -28,6 +29,7 @@ type SignSheetPreviewProps = {
   // Changes each time a sign is picked in the list, even the same one again
   selection: number
   templates: PosterTemplate[]
+  settings: SignSettings
   fonts: StoreFont[]
   combineSizes: boolean
   disabled: boolean
@@ -37,6 +39,7 @@ type SignSheetPreviewProps = {
 const toSheet = (
   { orientation, signs }: SignSheetPlan<PreviewSign>,
   templates: PosterTemplate[],
+  settings: SignSettings,
   fonts: StoreFont[],
   selectedKey?: number
 ): SignSheetPlan<SheetSign> => ({
@@ -48,16 +51,23 @@ const toSheet = (
       priceInCents: sign.priceInCents,
       style: sign.style,
       banner: sign.banner,
-      size: getSignSize(sign.size),
-      colors: getSignTemplateColors(templates, sign.templateId),
+      size: getSignSize(settings.sizes, sign.size),
+      colors: getSignTemplateColors(
+        templates,
+        settings.colors,
+        sign.templateId
+      ),
       faces: getSignFaces(sign.profile, fonts),
       highlighted: sign.key === selectedKey
     }
   }))
 })
 
-const describeSheetSizes = ({ signs }: SignSheetPlan<PreviewSign>) =>
-  signSizes
+const describeSheetSizes = (
+  { signs }: SignSheetPlan<PreviewSign>,
+  settings: SignSettings
+) =>
+  settings.sizes
     .filter(({ id }) => signs.some(({ sign }) => sign.size === id))
     .map(({ name }) => name)
     .join(' + ')
@@ -76,6 +86,7 @@ export const SignSheetPreview = ({
   selectedKey,
   selection,
   templates,
+  settings,
   fonts,
   combineSizes,
   disabled,
@@ -131,7 +142,7 @@ export const SignSheetPreview = ({
                 Folha {index + 1} de {sheets.length}
               </p>
               <p className="text-sm text-muted-foreground">
-                {describeSheetSizes(sheet)}
+                {describeSheetSizes(sheet, settings)}
               </p>
             </div>
             <div className="flex gap-1">
@@ -159,7 +170,7 @@ export const SignSheetPreview = ({
           </div>
           <div className="rounded-lg bg-muted p-4">
             <SignSheet
-              sheet={toSheet(sheet, templates, fonts, selectedKey)}
+              sheet={toSheet(sheet, templates, settings, fonts, selectedKey)}
               className={
                 sheet.orientation === 'portrait'
                   ? 'mx-auto w-2/3 shadow-sm'
@@ -182,13 +193,13 @@ export const SignSheetPreview = ({
                   )}
                 >
                   <SignSheet
-                    sheet={toSheet(thumbnail, templates, fonts)}
+                    sheet={toSheet(thumbnail, templates, settings, fonts)}
                     className="h-full shadow-sm"
                   />
                   {/* Over the sheet rather than around it, since a button takes no block content */}
                   <button
                     type="button"
-                    aria-label={`Folha ${thumbnailIndex + 1}: ${describeSheetSizes(thumbnail)}`}
+                    aria-label={`Folha ${thumbnailIndex + 1}: ${describeSheetSizes(thumbnail, settings)}`}
                     aria-current={thumbnailIndex === index ? 'true' : undefined}
                     className="absolute inset-0 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-muted-foreground"
                     onClick={() => goTo(thumbnailIndex)}

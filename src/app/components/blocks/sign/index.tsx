@@ -1,14 +1,9 @@
 import { formatPrice } from '@/models/offer/offer'
 import type { SignText } from '@/models/product/product'
+import type { SignColors } from '@/models/sign/colors'
 import type { SignFaces } from '@/models/sign/profile'
-import {
-  getSignDimensions,
-  type SignBanner,
-  signColors,
-  type SignSize,
-  type SignStyle,
-  toSignCase
-} from '@/models/sign/sign'
+import { type SignBanner, type SignStyle, toSignCase } from '@/models/sign/sign'
+import { getSignDimensions, type SignSize } from '@/models/sign/size'
 
 import { type Box, SignLine } from './_components/sign-line'
 import { SignPrice } from './_components/sign-price'
@@ -19,7 +14,7 @@ export type PriceSignProps = {
   style: SignStyle
   banner: SignBanner
   size: SignSize
-  colors: { primary: string; accent: string }
+  colors: SignColors
   faces: SignFaces
 }
 
@@ -158,7 +153,7 @@ export const PriceSign = ({
               text={promotion ? [name, brand].filter(Boolean).join(' ') : name}
               font={promotion ? faces.promotionText : faces.text}
               box={box}
-              fill={promotion ? signColors.dark : colors.primary}
+              fill={promotion ? colors.promotionName : colors.name}
             />
           )
         }
@@ -169,14 +164,14 @@ export const PriceSign = ({
               text={brand}
               font={faces.text}
               box={box}
-              fill={colors.accent}
+              fill={colors.brand}
             />
           )
         }
         if (kind === 'banner') {
           return (
             <g key={kind}>
-              <rect {...box} fill={colors.accent} />
+              <rect {...box} fill={colors.banner} />
               <SignLine
                 text={banner}
                 font={faces.text}
@@ -186,7 +181,7 @@ export const PriceSign = ({
                   width: box.width - unit * 2,
                   height: box.height - unit * 2
                 }}
-                fill={signColors.white}
+                fill={colors.bannerText}
               />
             </g>
           )
@@ -199,6 +194,7 @@ export const PriceSign = ({
           unit={text.unit ?? ''}
           box={priceBox}
           font={faces.numbers}
+          colors={colors}
         />
       )}
     </svg>

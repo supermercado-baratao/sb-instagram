@@ -9,6 +9,7 @@ export const PROFILE_SETTINGS_PATH = '/configuracoes/perfil'
 export const VOICE_SETTINGS_PATH = '/configuracoes/locucao'
 export const TRACK_UPLOAD_PATH = `${VOICE_SETTINGS_PATH}/trilhas`
 export const FONTS_SETTINGS_PATH = '/configuracoes/fontes'
+export const SIGN_SETTINGS_PATH = '/configuracoes/placas'
 export const STORE_SYSTEM_PATH = '/configuracoes/sistema-da-loja'
 
 const LEGACY_TAB_PATHS = new Map([

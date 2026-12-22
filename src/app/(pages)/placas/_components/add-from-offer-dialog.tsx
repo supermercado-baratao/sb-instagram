@@ -19,12 +19,14 @@ import { Spinner } from '@/app/components/ui/shadcn/spinner'
 import type { OfferItem } from '@/models/offer/offer'
 import type { PosterTemplate } from '@/models/poster/poster'
 import type { OfferSignLook } from '@/models/sign/sign-list'
+import type { SignSize } from '@/models/sign/size'
 
 import { listOfferSignItemsAction } from './actions'
 import { SignSizesField, SignTemplateSelect } from './sign-look-fields'
 import { bannerOptions, SignSelect } from './sign-select'
 
 type AddFromOfferDialogProps = {
+  sizes: SignSize[]
   templates: PosterTemplate[]
   initialLook: OfferSignLook
   disabled: boolean
@@ -32,6 +34,7 @@ type AddFromOfferDialogProps = {
 }
 
 export const AddFromOfferDialog = ({
+  sizes,
   templates,
   initialLook,
   disabled,
@@ -76,6 +79,7 @@ export const AddFromOfferDialog = ({
           </DialogDescription>
         </DialogHeader>
         <SignSizesField
+          sizes={sizes}
           value={look.sizes}
           onChange={(sizes) => setLook((current) => ({ ...current, sizes }))}
         />
