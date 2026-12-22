@@ -182,7 +182,7 @@ export const Poster = ({
       )}
 
       <header className="relative grid grid-cols-[352px_minmax(0,1fr)] gap-[18px]">
-        <div className="flex flex-col items-center justify-center gap-1.5 rounded-[26px] border-[5px] border-(--poster-accent) bg-linear-to-b from-white to-(--poster-primary-tint) px-4 pt-3.5 pb-3 shadow-[0_8px_0_var(--poster-shadow)]">
+        <div className="flex flex-col items-center justify-center gap-1.5 rounded-[26px] border-[5px] border-(--poster-accent) bg-linear-to-b from-(--poster-brand-box) to-(--poster-brand-box-tint) px-4 pt-3.5 pb-3 shadow-[0_8px_0_var(--poster-shadow)]">
           {brand.logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- next/image lazy loads and rewrites the URL, so the PNG could be captured before the logo arrives
             <img
@@ -191,18 +191,18 @@ export const Poster = ({
               className="block h-auto max-h-[150px] w-[230px] object-contain"
             />
           ) : (
-            <p className="text-center font-(family-name:--font-poster-heading) text-[44px] leading-none text-(--poster-primary) uppercase">
+            <p className="text-center font-(family-name:--font-poster-heading) text-[44px] leading-none text-(--poster-brand-text) uppercase">
               {brand.name}
             </p>
           )}
           {brand.slogan && (
-            <p className="text-center font-(family-name:--font-poster-heading) text-[27px] leading-none tracking-wide text-(--poster-primary) uppercase">
+            <p className="text-center font-(family-name:--font-poster-heading) text-[27px] leading-none tracking-wide text-(--poster-brand-text) uppercase">
               {brand.slogan}
             </p>
           )}
         </div>
         <div
-          className="relative flex flex-col justify-center gap-3 rounded-[26px] border-[5px] border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-[22px] py-[18px] font-(family-name:--font-poster-heading) uppercase shadow-[0_8px_0_var(--poster-shadow)]"
+          className="relative flex flex-col justify-center gap-3 rounded-[26px] border-[5px] border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-[22px] py-[18px] font-(family-name:--font-poster-heading) text-(--poster-highlight-text) uppercase shadow-[0_8px_0_var(--poster-shadow)]"
           style={
             offer.theme === 'christmas'
               ? { paddingRight: SANTA_PADDING_RIGHT }
@@ -225,7 +225,7 @@ export const Poster = ({
             </div>
           )}
           <h2
-            className="line-clamp-2 tracking-wide text-yellow-400 [text-shadow:0_3px_0_var(--poster-accent-shadow)]"
+            className="line-clamp-2 tracking-wide text-(--poster-highlight-title) [text-shadow:0_3px_0_var(--poster-accent-shadow)]"
             style={{ fontSize: highlightFontSizes.title, lineHeight: 0.95 }}
           >
             {offer.highlightTitle}
@@ -267,7 +267,7 @@ export const Poster = ({
         ))}
       </ul>
 
-      <footer className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-[22px] border-4 border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-[18px] py-3 shadow-[0_7px_0_var(--poster-shadow)]">
+      <footer className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-[22px] border-4 border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-[18px] py-3 text-(--poster-highlight-text) shadow-[0_7px_0_var(--poster-shadow)]">
         <p className="text-[21px] font-medium" style={{ lineHeight: 1.15 }}>
           Ofertas válidas somente até{' '}
           <strong className="font-bold">{offer.validUntil}</strong> ou enquanto
@@ -275,7 +275,7 @@ export const Poster = ({
           meramente ilustrativas.
         </p>
         {brand.instagram && (
-          <p className="flex items-center gap-2.5 rounded-full bg-white py-2 pr-5 pl-3 font-(family-name:--font-poster-heading) text-[32px] text-(--poster-primary)">
+          <p className="flex items-center gap-2.5 rounded-full bg-(--poster-brand-box) py-2 pr-5 pl-3 font-(family-name:--font-poster-heading) text-[32px] text-(--poster-brand-text)">
             <InstagramMark />
             {brand.instagram}
           </p>

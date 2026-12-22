@@ -14,6 +14,7 @@ type Template = {
   id: string
   name: string
   colors: { primary: string; accent: string }
+  partColors?: unknown
 }
 
 type StoreBrand = Omit<typeof brand.$inferSelect, 'id'>
@@ -24,10 +25,11 @@ const listTemplates = (database: Connection): Template[] =>
     .from(templates)
     .orderBy(asc(templates.position))
     .all()
-    .map(({ id, name, primaryColor, accentColor }) => ({
+    .map(({ id, name, primaryColor, accentColor, partColors }) => ({
       id,
       name,
-      colors: { primary: primaryColor, accent: accentColor }
+      colors: { primary: primaryColor, accent: accentColor },
+      partColors
     }))
 
 // Undefined until the first setup
@@ -72,11 +74,12 @@ const saveSettings = (
     transaction
       .insert(templates)
       .values(
-        newTemplates.map(({ id, name, colors }, position) => ({
+        newTemplates.map(({ id, name, colors, partColors }, position) => ({
           id,
           name,
           primaryColor: colors.primary,
           accentColor: colors.accent,
+          partColors: partColors ?? null,
           position
         }))
       )

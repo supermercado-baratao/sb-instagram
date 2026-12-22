@@ -1,3 +1,7 @@
+import {
+  getContrastRatio,
+  LARGE_TEXT_MIN_CONTRAST
+} from '@/models/poster/contrast'
 import { getPageTemplate, type PosterTemplate } from '@/models/poster/poster'
 
 import { signColors } from './sign'
@@ -66,37 +70,11 @@ export const toSignColorOverrides = (
   )
 }
 
-const HEX_COLOR_PATTERN = /^#[\da-f]{6}$/i
-
-const toLinear = (channel: number) => {
-  const value = channel / 255
-  return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-}
-
-const getLuminance = (hex: string) => {
-  const [red, green, blue] = [1, 3, 5].map((start) =>
-    toLinear(Number.parseInt(hex.slice(start, start + 2), 16))
-  )
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-}
-
-// WCAG 2's contrast ratio, undefined for a color that isn't a hex code
-export const getContrastRatio = (first: string, second: string) => {
-  if (!HEX_COLOR_PATTERN.test(first) || !HEX_COLOR_PATTERN.test(second)) return
-  const [light, dark] = [getLuminance(first), getLuminance(second)].toSorted(
-    (a, b) => b - a
-  )
-  return (light + 0.05) / (dark + 0.05)
-}
-
-// The sign's text is large, so WCAG's 3:1 for large text is enough to read it from the aisle
-export const MIN_SIGN_CONTRAST = 3
-
 // The parts that would be hard to read: text on the white paper, and the banner's text on it
 export const getLowContrastRoles = (colors: SignColors): SignColorRole[] =>
   signColorRoles.flatMap(({ id, paper }) => {
     if (id === 'banner') return []
     const background = paper ? signColors.white : colors.banner
     const ratio = getContrastRatio(colors[id], background)
-    return ratio !== undefined && ratio < MIN_SIGN_CONTRAST ? [id] : []
+    return ratio !== undefined && ratio < LARGE_TEXT_MIN_CONTRAST ? [id] : []
   })

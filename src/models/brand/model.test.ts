@@ -137,3 +137,48 @@ describe('save', () => {
     ).rejects.toThrow()
   })
 })
+
+describe('part colors', () => {
+  test('keeps the parts a template painted and none for the others', async () => {
+    const database = setup()
+    await save(database, {
+      ...content,
+      templates: [
+        {
+          ...content.templates[0],
+          partColors: { labelText: '#fdc700', price: '#000000' }
+        },
+        { ...content.templates[1], partColors: {} }
+      ]
+    })
+
+    expect(brandModel.listTemplates(database)).toEqual([
+      {
+        ...templates[0],
+        partColors: { labelText: '#fdc700', price: '#000000' }
+      },
+      templates[1]
+    ])
+  })
+
+  test('refuses a part color that is no hex code', async () => {
+    await expect(
+      save(setup(), {
+        ...content,
+        templates: [{ ...content.templates[0], partColors: { price: 'red' } }]
+      })
+    ).rejects.toThrow()
+  })
+
+  test('drops a stored part or color it no longer reads', async () => {
+    const database = setup()
+    await save(database, content)
+    database.$client
+      .prepare("UPDATE templates SET partColors = ? WHERE id = 'mercado'")
+      .run(JSON.stringify({ price: '#000000', shadow: '#111111', card: 'red' }))
+
+    expect(brandModel.listTemplates(database)[0].partColors).toEqual({
+      price: '#000000'
+    })
+  })
+})

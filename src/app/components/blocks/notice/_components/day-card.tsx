@@ -19,7 +19,7 @@ export const DayCard = ({ day, scale, compact }: DayCardProps) => {
       className={
         day.open
           ? 'shrink-0 font-(family-name:--font-poster-heading) text-(--poster-accent-dark) uppercase'
-          : 'shrink-0 rounded-full bg-(--poster-primary) font-(family-name:--font-poster-heading) text-white uppercase'
+          : 'shrink-0 rounded-full bg-(--poster-label) font-(family-name:--font-poster-heading) text-(--poster-label-text) uppercase'
       }
       style={{
         fontSize: px(compact ? 44 : 56),
@@ -34,18 +34,18 @@ export const DayCard = ({ day, scale, compact }: DayCardProps) => {
 
   return (
     <li
-      className="flex min-w-0 items-stretch overflow-hidden rounded-[26px] border-[5px] border-white bg-linear-to-b from-white to-(--poster-primary-tint) shadow-[0_8px_0_var(--poster-shadow)]"
+      className="flex min-w-0 items-stretch overflow-hidden rounded-[26px] border-[5px] border-white bg-linear-to-b from-(--poster-card) to-(--poster-card-tint) shadow-[0_8px_0_var(--poster-shadow)]"
       style={{ borderRadius: px(30) }}
     >
       <div
-        className="flex shrink-0 flex-col items-center justify-center bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) font-(family-name:--font-poster-heading) text-white uppercase"
+        className="flex shrink-0 flex-col items-center justify-center bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) font-(family-name:--font-poster-heading) text-(--poster-highlight-text) uppercase"
         style={{ width: px(compact ? 130 : 170) }}
       >
         <span style={{ fontSize: px(92), lineHeight: 0.95 }}>
           {date?.day ?? '--'}
         </span>
         <span
-          className="tracking-wide text-yellow-400"
+          className="tracking-wide text-(--poster-highlight-title)"
           style={{ fontSize: px(36), lineHeight: 1 }}
         >
           {date?.month ?? '---'}
@@ -60,14 +60,14 @@ export const DayCard = ({ day, scale, compact }: DayCardProps) => {
           style={{ gap: px(compact ? 6 : 4) }}
         >
           <p
-            className="font-(family-name:--font-poster-heading) text-(--poster-primary) uppercase"
+            className="font-(family-name:--font-poster-heading) text-(--poster-card-text) uppercase"
             style={{ fontSize: px(compact ? 40 : 52), lineHeight: 1.05 }}
           >
             {day.name || date?.weekday}
           </p>
           {day.name && date && (
             <p
-              className="truncate font-semibold text-(--poster-primary-deep)"
+              className="truncate font-semibold text-(--poster-card-text-deep)"
               style={{ fontSize: px(compact ? 30 : 34), lineHeight: 1.1 }}
             >
               {date.weekday}

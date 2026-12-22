@@ -15,6 +15,7 @@ import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 
 import { RESTORE_BACKUP_SECTION_ID } from '@/app/components/blocks/backup/restore-backup-form'
+import { NoticePoster } from '@/app/components/blocks/notice'
 import { Poster } from '@/app/components/blocks/poster'
 import { Button } from '@/app/components/ui/shadcn/button'
 import {
@@ -32,6 +33,11 @@ import {
   SelectValue
 } from '@/app/components/ui/shadcn/select'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
+import {
+  ToggleGroup,
+  ToggleGroupItem
+} from '@/app/components/ui/shadcn/toggle-group'
+import { readImagePixels } from '@/app/helpers/image-pixels'
 import { getPosterOffer, getPosterProducts } from '@/app/helpers/offer-poster'
 import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
@@ -42,6 +48,8 @@ import {
   INITIAL_TEMPLATE,
   normalizeInstagram
 } from '@/models/brand/brand'
+import { suggestLogoColors } from '@/models/brand/logo-colors'
+import type { NoticeContent } from '@/models/notice/notice'
 import { createOfferContent, createOfferPage } from '@/models/offer/offer'
 import {
   DEFAULT_POSTER_LAYOUT,
@@ -79,6 +87,43 @@ const FIELD_IDS: Record<NonNullable<Status['field']>, string> = {
 const SAMPLE_OFFER = getPosterOffer(createOfferContent(''))
 const SAMPLE_PRODUCTS = getPosterProducts(createOfferPage('').slots)
 
+// A fixed date, since the server and the browser may be on different days
+const SAMPLE_NOTICE: NoticeContent = {
+  format: 'feed',
+  theme: 'store',
+  templateId: '',
+  title: 'Horário de fim de ano',
+  message: 'Boas festas!',
+  days: [
+    {
+      date: '2026-12-24',
+      name: 'Véspera de Natal',
+      open: true,
+      opensAt: '08:00',
+      closesAt: '18:00'
+    },
+    {
+      date: '2026-12-25',
+      name: 'Natal',
+      open: false,
+      opensAt: '',
+      closesAt: ''
+    },
+    {
+      date: '2026-12-31',
+      name: 'Véspera de Ano Novo',
+      open: true,
+      opensAt: '08:00',
+      closesAt: '17:00'
+    }
+  ]
+}
+
+type PreviewArt = 'offer' | 'notice'
+
+const isPreviewArt = (value: unknown): value is PreviewArt =>
+  value === 'offer' || value === 'notice'
+
 const getTemplateId = (key: number) => `template-${key}`
 
 const STATUS_ID = 'brand-status'
@@ -99,6 +144,7 @@ export const BrandSettingsForm = ({
     initialContent.templates.map((_, index) => index)
   )
   const [previewKey, setPreviewKey] = useState(0)
+  const [previewArt, setPreviewArt] = useState<PreviewArt>('offer')
   const [logoUrl, setLogoUrl] = useState(initialLogoUrl)
   const [uploadPreview, setUploadPreview] = useState<string>()
   const [removeLogo, setRemoveLogo] = useState(false)
@@ -112,6 +158,12 @@ export const BrandSettingsForm = ({
   const previewIndex = Math.max(templateKeys.indexOf(previewKey), 0)
   const previewTemplate = content.templates[previewIndex]
   const currentLogo = uploadPreview ?? (removeLogo ? null : logoUrl)
+  const previewBrand = {
+    name: content.name.trim() || 'Nome do mercado',
+    slogan: content.slogan.trim(),
+    instagram: normalizeInstagram(content.instagram),
+    logo: currentLogo
+  }
 
   useUnsavedChangesWarning(dirty && !reloading)
 
@@ -176,6 +228,49 @@ export const BrandSettingsForm = ({
     })
     setTemplateKeys([...templateKeys, key])
     setPreviewKey(key)
+  }
+
+  const changeTemplate = (
+    index: number,
+    template: BrandContent['templates'][number]
+  ) => {
+    update({ templates: content.templates.with(index, template) })
+    // The preview follows the template being edited, so a change is always in sight
+    setPreviewKey(templateKeys[index])
+  }
+
+  const suggestColors = async (index: number) => {
+    if (!currentLogo) {
+      toast.info('Envie o logo para usar as cores dele no modelo.')
+      logoInput.current?.focus()
+      return
+    }
+    const template = content.templates[index]
+    const label = getTemplateLabel(template, index + 1)
+    let colors
+    try {
+      colors = suggestLogoColors(await readImagePixels(currentLogo))
+    } catch {
+      toast.error('Não foi possível ler as cores do logo.', {
+        duration: Infinity
+      })
+      return
+    }
+    if (!colors) {
+      toast.info(
+        'O logo não tem outras cores além de preto, branco e cinza. Escolha as cores do modelo.'
+      )
+      return
+    }
+    changeTemplate(index, {
+      ...template,
+      colors: { ...template.colors, ...colors }
+    })
+    toast.success(
+      colors.accent
+        ? `Cores do logo aplicadas em ${label}: principal ${colors.primary} e destaque ${colors.accent}.`
+        : `Cor do logo aplicada em ${label}: principal ${colors.primary}. O logo tem uma só cor, então a de destaque continua.`
+    )
   }
 
   const removeTemplate = (index: number) => {
@@ -429,12 +524,9 @@ export const BrandSettingsForm = ({
                   invalid={status?.field === 'templates'}
                   errorId={STATUS_ID}
                   canRemove={content.templates.length > 1}
-                  onChange={(changed) =>
-                    update({
-                      templates: content.templates.with(index, changed)
-                    })
-                  }
+                  onChange={(changed) => changeTemplate(index, changed)}
                   onRemove={() => removeTemplate(index)}
+                  onSuggestColors={() => void suggestColors(index)}
                 />
               ))}
             </ul>
@@ -514,21 +606,43 @@ export const BrandSettingsForm = ({
               </div>
             </Select>
           </div>
+          <ToggleGroup
+            variant="outline"
+            spacing={0}
+            aria-label="Arte da pré-visualização"
+            className="self-start"
+            value={[previewArt]}
+            onValueChange={([art]) => {
+              if (isPreviewArt(art)) setPreviewArt(art)
+            }}
+          >
+            <ToggleGroupItem value="offer">Oferta</ToggleGroupItem>
+            <ToggleGroupItem value="notice">Aviso</ToggleGroupItem>
+          </ToggleGroup>
           {previewTemplate && (
             <div className="zoom-[0.3] sm:zoom-[0.45] lg:zoom-[0.36] xl:zoom-[0.42]">
-              <Poster
-                brand={{
-                  name: content.name.trim() || 'Nome do mercado',
-                  slogan: content.slogan.trim(),
-                  instagram: normalizeInstagram(content.instagram),
-                  logo: currentLogo
-                }}
-                offer={SAMPLE_OFFER}
-                template={{ ...previewTemplate, id: previewTemplate.id ?? '' }}
-                layout={DEFAULT_POSTER_LAYOUT}
-                priceTagSize={DEFAULT_PRICE_TAG_SIZE}
-                products={SAMPLE_PRODUCTS}
-              />
+              {previewArt === 'offer' ? (
+                <Poster
+                  brand={previewBrand}
+                  offer={SAMPLE_OFFER}
+                  template={{
+                    ...previewTemplate,
+                    id: previewTemplate.id ?? ''
+                  }}
+                  layout={DEFAULT_POSTER_LAYOUT}
+                  priceTagSize={DEFAULT_PRICE_TAG_SIZE}
+                  products={SAMPLE_PRODUCTS}
+                />
+              ) : (
+                <NoticePoster
+                  brand={previewBrand}
+                  template={{
+                    ...previewTemplate,
+                    id: previewTemplate.id ?? ''
+                  }}
+                  content={SAMPLE_NOTICE}
+                />
+              )}
             </div>
           )}
         </aside>

@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { Database } from '@/infra/database/relations'
 import { deleteLogo, readLogo as readLogoFile, saveLogo } from '@/infra/logo'
+import type { PosterTemplate } from '@/models/poster/poster'
 import { PHOTO_MAX_MEGABYTES } from '@/models/product/product'
 import { saveVersionModel } from '@/models/save-version/model'
 import { brandRepo } from '@/repositories/brand-repo'
@@ -13,13 +14,29 @@ import {
   getBrandContentError,
   normalizeInstagram
 } from './brand'
-import { brandContentSchema } from './schema'
+import { brandContentSchema, storedPartColorsSchema } from './schema'
+
+const toTemplate = ({
+  partColors,
+  ...template
+}: ReturnType<typeof brandRepo.listTemplates>[number]): PosterTemplate => {
+  const parts = storedPartColorsSchema.parse(partColors)
+  return parts ? { ...template, partColors: parts } : template
+}
 
 // Undefined until the first setup, which is what sends a new instance to the settings page
-const findSettings = (database: Database): BrandSettings | undefined =>
-  brandRepo.findSettings(database)
+const findSettings = (database: Database): BrandSettings | undefined => {
+  const settings = brandRepo.findSettings(database)
+  return (
+    settings && {
+      ...settings,
+      templates: settings.templates.map((template) => toTemplate(template))
+    }
+  )
+}
 
-const listTemplates = (database: Database) => brandRepo.listTemplates(database)
+const listTemplates = (database: Database): PosterTemplate[] =>
+  brandRepo.listTemplates(database).map((template) => toTemplate(template))
 
 const readLogo = async (database: Database) => {
   if (!findSettings(database)?.brand.logo) return
@@ -97,9 +114,13 @@ const save = async (
         updatedAt: saveVersionModel.next(savedAt)
       },
       templates: assignTemplateIds(
-        content.templates.map((template) => ({
+        content.templates.map(({ partColors, ...template }) => ({
           ...template,
-          name: template.name.trim()
+          name: template.name.trim(),
+          partColors:
+            partColors && Object.keys(partColors).length > 0
+              ? partColors
+              : undefined
         }))
       )
     })
