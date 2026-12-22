@@ -21,6 +21,7 @@ const SignsPage = async () => {
       <main className="flex w-full flex-1 flex-col px-4 py-10 sm:px-6">
         <SignEditor
           templates={templates}
+          settings={signModel.findSettings(database)}
           version={signModel.findVersion(database)}
           initialList={
             signModel.findCurrent(database) ?? {

@@ -1,7 +1,8 @@
 import { cn } from 'cn'
 
 import type { SignSheetPlan } from '@/models/sign/sheets'
-import { getSheetSize, getSignDimensions, signColors } from '@/models/sign/sign'
+import { signColors } from '@/models/sign/sign'
+import { getSheetSize, getSignDimensions } from '@/models/sign/size'
 
 import { signBoldFont, signHeavyFont } from './fonts'
 import { PriceSign, type PriceSignProps } from './index'

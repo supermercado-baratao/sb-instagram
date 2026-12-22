@@ -29,10 +29,11 @@ import {
   type SignChanges,
   type SignItem
 } from '@/models/sign/sign-list'
+import type { SignSize } from '@/models/sign/size'
 
 import { parseCopies } from './copies-field'
 import { SignTemplateSelect } from './sign-look-fields'
-import { kindOptions, SignSelect, sizeOptions } from './sign-select'
+import { getSizeOptions, kindOptions, SignSelect } from './sign-select'
 
 const MIXED = 'Vários'
 
@@ -85,6 +86,7 @@ const toProfileValue = (profile: SignProfile | null) =>
 
 type SignBatchBarProps = {
   signs: SignItem[]
+  sizes: SignSize[]
   templates: PosterTemplate[]
   // This browser's profiles and the list's, each once
   profileOptions: { profile: SignProfile; label: string }[]
@@ -97,6 +99,7 @@ type SignBatchBarProps = {
 
 export const SignBatchBar = ({
   signs,
+  sizes,
   templates,
   profileOptions,
   selectionId,
@@ -144,7 +147,7 @@ export const SignBatchBar = ({
         label="Tamanho"
         value={getCommonValue(signs, 'size')}
         placeholder={MIXED}
-        options={sizeOptions}
+        options={getSizeOptions(sizes)}
         onChange={(size) => onChange({ size })}
         className="w-56"
       />

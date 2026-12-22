@@ -375,7 +375,7 @@ A lista fica separada por tamanho, na mesma ordem do PDF, e cada grupo diz quant
 - **Estilo:** **Comum**, com a descrição na cor principal do modelo e a marca embaixo, na cor de destaque, ou **Promoção** e **Oferta**, com essa palavra numa faixa na cor de destaque em cima e a descrição e a marca juntas numa linha.
 - **Cópias:** quantas placas iguais imprimir.
 
-Os tamanhos são **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa de gôndola, 28 x 5 cm** (4 por folha), **Retrato, 1 por folha** e **Retrato, 2 por folha**. Para ter o mesmo produto em dois tamanhos, abra as ações da placa (**⋯**) e use **Duplicar em outro tamanho**. O texto da placa vem da aba **Placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): **Editar produto**, nas mesmas ações, abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista.
+Os tamanhos vêm de [Configurações → Placas](#tamanhos-e-cores-das-placas): de início, **Paisagem, 1 por folha**, **Paisagem, 4 por folha**, **Faixa de gôndola, 28 x 5 cm** (4 por folha), **Retrato, 1 por folha** e **Retrato, 2 por folha**, que a loja pode mudar e completar. O atalho **Tamanhos e cores**, abaixo do título da tela, leva até lá. Para ter o mesmo produto em dois tamanhos, abra as ações da placa (**⋯**) e use **Duplicar em outro tamanho**. O texto da placa vem da aba **Placa** do produto (veja [Cadastrar um produto](#cadastrar-um-produto)): **Editar produto**, nas mesmas ações, abre o produto para corrigir, e a correção vale na hora para todas as placas dele. O **X** tira a placa da lista.
 
 Para mudar várias placas de uma vez, marque a caixa de cada uma, ou a caixa no título da tabela para marcar o grupo todo. Aparece embaixo da lista, sempre à vista na tela, uma barra com **Estilo**, **Tamanho**, **Modelo**, **Perfil** e **Cópias** (digite o número e clique em **Aplicar**), que mudam todas as placas marcadas; quando elas estão diferentes, o campo mostra **Vários**. **Remover** tira as placas marcadas da lista, depois de confirmar, e **Limpar seleção** desmarca todas. Para mudar o grupo inteiro sem marcar nada, use **Alterar o grupo**, ao lado do título do grupo. Uma placa que muda de tamanho vai para o grupo do tamanho novo.
 
@@ -393,7 +393,7 @@ Editar ou excluir um perfil não muda as placas que já estão na lista. Uma pla
 
 A **Prévia** mostra uma folha por vez, com **Folha 2 de 5** em cima, as setas para passar de folha e, embaixo, as miniaturas de todas as folhas, para ir direto a uma delas. Ao clicar numa placa da lista, a prévia vai para a folha dela e contorna a placa em azul.
 
-Com **Combinar tamanhos na mesma folha** marcado (o normal), o papel não sobra quando a lista mistura tamanhos: uma placa de **Retrato, 2 por folha** que fica sozinha divide a folha com duas placas de **Paisagem, 4 por folha**, girada de lado, e duas faixas de gôndola que ficam sozinhas dividem a folha com duas placas de 4 por folha. Nenhuma placa muda de tamanho, e cada uma continua com a linha de corte em volta. Desmarcado, cada tamanho sai nas folhas dele.
+Com **Combinar tamanhos na mesma folha** marcado (o normal), o papel não sobra quando a lista mistura tamanhos: uma placa de meia folha em retrato (210 x 148,5 mm) que fica sozinha divide a folha com duas placas de 4 por folha em paisagem (148,5 x 105 mm), girada de lado, e duas faixas de gôndola de 28 x 5 cm que ficam sozinhas dividem a folha com duas placas de 4 por folha. Vale pelas medidas, não pelo nome: um tamanho que deixa de ter uma dessas medidas sai só nas folhas dele. Nenhuma placa muda de tamanho, e cada uma continua com a linha de corte em volta. Desmarcado, cada tamanho sai nas folhas dele.
 
 Clique em **Salvar** para guardar a lista: na próxima vez, a tela abre com ela, para mudar só os preços. **Imprimir placas** (ou **Salvar e imprimir**, quando há alterações não salvas) abre numa nova aba um PDF com as mesmas folhas da prévia, prontas para imprimir pelo navegador. Uma linha cinza em volta de cada placa mostra onde recortar. Se alguma placa estiver sem preço, o botão leva ao preço que falta.
 
@@ -429,6 +429,23 @@ Em **Configurações** → **Fontes**, **Escolher arquivo de fonte** envia uma f
 ![Aba Fontes com duas fontes enviadas, cada uma com um exemplo](./imagens/uso/configuracoes-fontes.png)
 
 Envie só fontes que a loja tem licença para usar, como as que vêm com o Windows ou foram compradas. Elas ficam guardadas no app, entram no backup e nunca são enviadas para fora dele. A lixeira exclui uma fonte; as placas e os perfis que a usavam passam a sair com a fonte padrão.
+
+### Tamanhos e cores das placas
+
+Em **Configurações** → **Placas**, a loja define os tamanhos e as cores das [placas de preço](#9-placas-de-preço). Clique em **Salvar** no fim.
+
+Em **Tamanhos**, cada tamanho tem um nome, a **Folha** (**Paisagem** ou **Retrato**) e um de dois jeitos de dar o **Tamanho da placa**:
+
+- **Dividir a folha:** a folha A4 é repartida em partes iguais, em **Colunas** e **Linhas**. É como funcionam **Paisagem, 4 por folha** (2 colunas e 2 linhas) e **Retrato, 2 por folha** (1 coluna e 2 linhas).
+- **Medidas:** a **Largura** e a **Altura** da placa, em milímetros. O app põe na folha quantas couberem, centralizadas, como na **Faixa de gôndola, 28 x 5 cm**. Use este para a medida exata da gôndola.
+
+Embaixo de cada tamanho aparecem as medidas da placa e quantas cabem por folha. A **Margem** é o espaço entre a borda da placa e o texto (5 mm nos modelos da loja, 2,5 mm na faixa), já que a maioria das impressoras não imprime até a borda. A **Disposição** escolhe entre **Caixa** (texto em cima, preço embaixo) e **Faixa** (texto à esquerda, preço à direita); num tamanho novo, ela segue a proporção da placa até ser escolhida.
+
+**Adicionar tamanho** cria um tamanho novo, e os botões de cada tamanho o sobem, descem, duplicam ou excluem. A ordem é a da tela **Placas** e do PDF. Um tamanho **Em uso** na lista de placas salva não pode ser excluído: mude o tamanho dessas placas antes.
+
+Em **Cores**, cada modelo da [marca](#marca) tem as cores da sua placa (escolha o modelo em **Modelo**, quando há mais de um): **Descrição**, **Marca**, **Fundo da faixa** e **Texto da faixa** da promoção, **Descrição na promoção**, **Preço** e **R$ e unidade**. A cor que não for mudada segue o modelo da marca ou as placas impressas da loja; a seta ao lado de uma cor mudada a volta ao padrão. Uma cor com pouco contraste com o papel ou com a faixa ganha um aviso, porque fica difícil de ler de longe.
+
+A **Prévia** mostra uma folha do tamanho em que você está mexendo, com as cores do modelo escolhido, em **Comum** ou **Promoção**.
 
 ### Voz da locução
 

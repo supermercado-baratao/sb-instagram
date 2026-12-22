@@ -1,15 +1,13 @@
 import {
   getSheetCells,
   getSheetSize,
-  getSignSize,
+  getSignDimensions,
   getSignsPerSheet,
   type SheetOrientation,
-  type SignSize,
-  type SignSizeId,
-  signSizes
-} from './sign'
+  type SignSize
+} from './size'
 
-type Sheetable = { size: SignSizeId; copies: number }
+type Sheetable = { size: string; copies: number }
 
 // In mm from the sheet's top left corner, as the sign takes the sheet: a rotated sign is drawn
 // in its own size and turned to fit
@@ -34,34 +32,57 @@ const chunk = <T>(items: T[], length: number) =>
     items.slice(index * length, (index + 1) * length)
   )
 
-const getCopies = <T extends Sheetable>(signs: T[], size: SignSizeId) =>
+const getCopies = <T extends Sheetable>(signs: T[], size: string) =>
   signs
     .filter((sign) => sign.size === size)
     .flatMap((sign) => Array.from({ length: sign.copies }, () => sign))
 
 const getSizeSheets = <T>(size: SignSize, copies: T[]) => {
   const cells = getSheetCells(size)
-  return chunk(copies, getSignsPerSheet(size)).map(
-    (signs): SignSheetPlan<T> => ({
-      orientation: size.orientation,
-      signs: signs.map((sign, index) => ({
-        sign,
-        ...cells[index],
-        rotated: false
-      }))
-    })
-  )
+  return chunk(copies, cells.length).map((signs): SignSheetPlan<T> => ({
+    orientation: size.orientation,
+    signs: signs.map((sign, index) => ({
+      sign,
+      ...cells[index],
+      rotated: false
+    }))
+  }))
 }
 
-const quarterSize = getSignSize('paisagem-4')
-const stripSize = getSignSize('faixa')
-const halfSize = getSignSize('retrato-2')
+const MEASURE_TOLERANCE = 0.05
+
+// The sizes the combined sheets are drawn for are found by their measures, not their ids, since the
+// store may change or remove the sizes it started with (#192). A size whose measures change only
+// stops sharing sheets
+const findSizeWith = (
+  sizes: SignSize[],
+  orientation: SheetOrientation,
+  width: number,
+  height: number,
+  perSheet: number
+) =>
+  sizes.find((size) => {
+    const sign = getSignDimensions(size)
+    return (
+      size.orientation === orientation &&
+      Math.abs(sign.width - width) < MEASURE_TOLERANCE &&
+      Math.abs(sign.height - height) < MEASURE_TOLERANCE &&
+      getSignsPerSheet(size) === perSheet
+    )
+  })
+
+const findCombinedSizes = (sizes: SignSize[]) => ({
+  quarter: findSizeWith(sizes, 'landscape', 148.5, 105, 4),
+  strip: findSizeWith(sizes, 'landscape', 280, 50, 4),
+  half: findSizeWith(sizes, 'portrait', 210, 148.5, 2)
+})
 
 // The quarters' right column (cells 1 and 3) is half a landscape sheet, the A5 a half sign takes
 // turned on its side; their bottom row (cells 2 and 3) is the band two strips take
 const getHalfAndQuartersSheet = <T>(
   half: T,
-  quarters: T[]
+  quarters: T[],
+  quarterSize: SignSize
 ): SignSheetPlan<T> => {
   const sheet = getSheetSize('landscape')
   const cells = getSheetCells(quarterSize)
@@ -87,7 +108,9 @@ const getHalfAndQuartersSheet = <T>(
 
 const getStripsAndQuartersSheet = <T>(
   strips: T[],
-  quarters: T[]
+  quarters: T[],
+  stripSize: SignSize,
+  quarterSize: SignSize
 ): SignSheetPlan<T> => {
   const stripCells = getSheetCells(stripSize)
   const quarterCells = getSheetCells(quarterSize)
@@ -114,40 +137,50 @@ const getStripsAndQuartersSheet = <T>(
 // its own sheets in the order of the sizes, as before, with the shared ones at the end
 export const getSignSheets = <T extends Sheetable>(
   signs: T[],
+  sizes: SignSize[],
   { combineSizes }: SheetOptions
 ): SignSheetPlan<T>[] => {
-  const copies = new Map(signSizes.map(({ id }) => [id, getCopies(signs, id)]))
-  if (!combineSizes) {
-    return signSizes.flatMap((size) =>
+  const copies = new Map(sizes.map(({ id }) => [id, getCopies(signs, id)]))
+  const { quarter, strip, half } = findCombinedSizes(sizes)
+  if (!combineSizes || !quarter) {
+    return sizes.flatMap((size) =>
       getSizeSheets(size, copies.get(size.id) ?? [])
     )
   }
 
-  const halves = copies.get(halfSize.id) ?? []
-  const stripPairs = chunk(copies.get(stripSize.id) ?? [], 2)
-  const quarterPairs = chunk(copies.get(quarterSize.id) ?? [], 2)
+  const quarterPairs = chunk(copies.get(quarter.id) ?? [], 2)
   const shared: SignSheetPlan<T>[] = []
-  if (halves.length % 2 === 1 && quarterPairs.length > 0) {
-    shared.push(
-      getHalfAndQuartersSheet(halves.pop() as T, quarterPairs.pop() as T[])
-    )
-  }
-  if (stripPairs.length % 2 === 1 && quarterPairs.length > 0) {
-    shared.push(
-      getStripsAndQuartersSheet(
-        stripPairs.pop() as T[],
-        quarterPairs.pop() as T[]
+  if (half) {
+    const halves = copies.get(half.id) ?? []
+    if (halves.length % 2 === 1 && quarterPairs.length > 0) {
+      shared.push(
+        getHalfAndQuartersSheet(
+          halves.pop() as T,
+          quarterPairs.pop() as T[],
+          quarter
+        )
       )
-    )
+    }
+    copies.set(half.id, halves)
   }
-  copies.set(halfSize.id, halves)
-  copies.set(stripSize.id, stripPairs.flat())
-  copies.set(quarterSize.id, quarterPairs.flat())
+  if (strip) {
+    const stripPairs = chunk(copies.get(strip.id) ?? [], 2)
+    if (stripPairs.length % 2 === 1 && quarterPairs.length > 0) {
+      shared.push(
+        getStripsAndQuartersSheet(
+          stripPairs.pop() as T[],
+          quarterPairs.pop() as T[],
+          strip,
+          quarter
+        )
+      )
+    }
+    copies.set(strip.id, stripPairs.flat())
+  }
+  copies.set(quarter.id, quarterPairs.flat())
 
   return [
-    ...signSizes.flatMap((size) =>
-      getSizeSheets(size, copies.get(size.id) ?? [])
-    ),
+    ...sizes.flatMap((size) => getSizeSheets(size, copies.get(size.id) ?? [])),
     ...shared
   ]
 }

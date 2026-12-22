@@ -49,3 +49,41 @@ test('scans a product into the signs and prints them', async ({ page }) => {
   const pdf = await response.body()
   expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
 })
+
+test('creates a sign size by its measures and offers it in the signs (#192)', async ({
+  page
+}) => {
+  test.slow()
+  const name = `Gôndola ${Date.now()}`
+
+  await page.goto('/configuracoes/placas')
+  await page.getByRole('button', { name: 'Adicionar tamanho' }).click()
+  const card = page.getByRole('group', { name: 'Novo tamanho' })
+  const nameField = card.getByLabel(/^Nome do tamanho/)
+  await expect(nameField).toBeFocused()
+  await nameField.fill(name)
+  const size = page.getByRole('group', { name })
+  await size.getByLabel('Largura (mm)').fill('200')
+  await size.getByLabel('Altura (mm)').fill('40')
+  await expect(
+    size.getByText('Placa de 200 x 40 mm, 5 por folha')
+  ).toBeVisible()
+  // A sign much wider than tall puts the price beside the text
+  await expect(size.getByRole('button', { name: 'Faixa' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByText('Placas salvas.')).toBeVisible()
+
+  await page.goto('/placas')
+  await expect(
+    page.getByRole('group', { name: 'Tamanhos' }).getByRole('button', { name })
+  ).toBeVisible()
+
+  // Leaves the instance's sizes as they were, since a reused server keeps them
+  await page.goto('/configuracoes/placas')
+  await page.getByRole('button', { name: `Excluir ${name}` }).click()
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByText('Placas salvas.')).toBeVisible()
+})

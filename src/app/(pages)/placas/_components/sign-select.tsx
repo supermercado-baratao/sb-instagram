@@ -10,7 +10,8 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/app/components/ui/shadcn/select'
-import { signBanners, signKinds, signSizes } from '@/models/sign/sign'
+import { signBanners, signKinds } from '@/models/sign/sign'
+import type { SignSize } from '@/models/sign/size'
 
 export const kindOptions = signKinds.map(({ id, name }) => ({
   value: id,
@@ -22,10 +23,8 @@ export const bannerOptions = signBanners.map((banner) => ({
   label: banner
 }))
 
-export const sizeOptions = signSizes.map(({ id, name }) => ({
-  value: id,
-  label: name
-}))
+export const getSizeOptions = (sizes: SignSize[]) =>
+  sizes.map(({ id, name }) => ({ value: id, label: name }))
 
 type SignSelectProps<T extends string> = {
   label: string

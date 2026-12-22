@@ -12,7 +12,7 @@ import { getSignTemplateColors } from '@/models/sign/colors'
 import { signModel } from '@/models/sign/model'
 import { getSignFaces } from '@/models/sign/profile'
 import { getSignSheets } from '@/models/sign/sheets'
-import { getSheetSize, getSignSize } from '@/models/sign/sign'
+import { getSheetSize, getSignSize } from '@/models/sign/size'
 
 export const metadata: Metadata = {
   title: 'Impressão das placas',
@@ -27,21 +27,28 @@ const SignPrint = async () => {
   const list = signModel.findCurrent(database)
   if (!settings || !list) notFound()
   const fonts = fontModel.list(database)
-  const sheets = getSignSheets(list.signs, list).map((sheet) => ({
-    ...sheet,
-    signs: sheet.signs.map(({ sign, ...place }) => ({
-      ...place,
-      sign: {
-        text: getSignText(sign.product),
-        priceInCents: sign.priceInCents,
-        style: sign.style,
-        banner: sign.banner,
-        size: getSignSize(sign.size),
-        colors: getSignTemplateColors(settings.templates, sign.templateId),
-        faces: getSignFaces(sign.profile, fonts)
-      }
-    }))
-  }))
+  const signSettings = signModel.findSettings(database)
+  const sheets = getSignSheets(list.signs, signSettings.sizes, list).map(
+    (sheet) => ({
+      ...sheet,
+      signs: sheet.signs.map(({ sign, ...place }) => ({
+        ...place,
+        sign: {
+          text: getSignText(sign.product),
+          priceInCents: sign.priceInCents,
+          style: sign.style,
+          banner: sign.banner,
+          size: getSignSize(signSettings.sizes, sign.size),
+          colors: getSignTemplateColors(
+            settings.templates,
+            signSettings.colors,
+            sign.templateId
+          ),
+          faces: getSignFaces(sign.profile, fonts)
+        }
+      }))
+    })
+  )
   // What follows the last sheet (the root layout's Toaster) takes its page, since another named
   // page would break onto a blank sheet. The root layout's flex body makes Chromium shrink the
   // sheets when printing, so it goes back to a block

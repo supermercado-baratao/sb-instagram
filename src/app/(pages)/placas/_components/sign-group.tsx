@@ -23,11 +23,7 @@ import {
   TableRow
 } from '@/app/components/ui/shadcn/table'
 import type { PosterTemplate } from '@/models/poster/poster'
-import {
-  getSignKindChanges,
-  getSignSize,
-  type SignSizeId
-} from '@/models/sign/sign'
+import { getSignKindChanges } from '@/models/sign/sign'
 import {
   describeSignCount,
   getCommonKind,
@@ -35,8 +31,9 @@ import {
   type SignChanges,
   type SignItem
 } from '@/models/sign/sign-list'
+import { getSignSize, type SignSize } from '@/models/sign/size'
 
-import { kindOptions, sizeOptions } from './sign-select'
+import { getSizeOptions, kindOptions } from './sign-select'
 
 type GroupMenuOption<T extends string> = {
   label: string
@@ -77,7 +74,8 @@ const GroupMenuSub = <T extends string>({
 
 type SignGroupProps = {
   id: string
-  size: SignSizeId
+  size: string
+  sizes: SignSize[]
   signs: SignItem[]
   templates: PosterTemplate[]
   checkedCount: number
@@ -90,6 +88,7 @@ type SignGroupProps = {
 export const SignGroup = ({
   id,
   size,
+  sizes,
   signs,
   templates,
   checkedCount,
@@ -98,7 +97,7 @@ export const SignGroup = ({
   onChange,
   children
 }: SignGroupProps) => {
-  const { name } = getSignSize(size)
+  const { name } = getSignSize(sizes, size)
   const titleId = `${id}-title`
   const allChecked = checkedCount === signs.length
 
@@ -131,7 +130,7 @@ export const SignGroup = ({
             <GroupMenuSub
               label="Tamanho"
               value={size}
-              options={sizeOptions}
+              options={getSizeOptions(sizes)}
               onChange={(next) => {
                 if (next !== size) onChange({ size: next })
               }}

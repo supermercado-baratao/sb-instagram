@@ -11,16 +11,37 @@ import type { SaveVersion } from '@/models/save-version/save-version'
 import { storeSystemModel } from '@/models/store-system/model'
 import { signRepo } from '@/repositories/sign-repo'
 
-import { signListSchema, storedSignListSchema } from './schema'
+import {
+  signListSchema,
+  signSettingsContentSchema,
+  storedSignListSchema,
+  storedSignSettingsSchema
+} from './schema'
+import { DEFAULT_SIGN_SETTINGS, type SignSettings } from './settings'
 import {
   findSignWithoutPrice,
   getOfferSignItems,
   type SignList,
-  type SignPriceSource
+  type SignPriceSource,
+  withKnownSizes
 } from './sign-list'
+import { assignSignSizeIds, getSignSizesError } from './size'
+
+type Connection = Parameters<typeof signRepo.findCurrent>[0]
+
+const findSettings = (database: Connection): SignSettings => {
+  const row = signRepo.findSettings(database)
+  return (
+    (row && storedSignSettingsSchema.safeParse(row.content).data) ??
+    DEFAULT_SIGN_SETTINGS
+  )
+}
+
+const findSettingsVersion = (database: Database): SaveVersion =>
+  saveVersionModel.toVersion(signRepo.findSettings(database)?.updatedAt)
 
 // A sign whose product was deleted drops, like an offer slot restored from a backup
-const findCurrent = (database: Database): SignList | undefined => {
+const findCurrent = (database: Connection): SignList | undefined => {
   const row = signRepo.findCurrent(database)
   const stored = row && storedSignListSchema.safeParse(row.content).data
   if (!stored) return
@@ -32,10 +53,13 @@ const findCurrent = (database: Database): SignList | undefined => {
   )
   return {
     combineSizes: stored.combineSizes,
-    signs: stored.signs.flatMap(({ productId, ...sign }) => {
-      const product = products.get(productId)
-      return product ? [{ product, ...sign }] : []
-    })
+    signs: withKnownSizes(
+      stored.signs.flatMap(({ productId, ...sign }) => {
+        const product = products.get(productId)
+        return product ? [{ product, ...sign }] : []
+      }),
+      findSettings(database).sizes
+    )
   }
 }
 
@@ -61,6 +85,57 @@ const save = (
     version: updatedAt.getTime()
   }
 }
+
+// Refuses to remove a size the saved list still prints, since its signs would move to another
+// size unseen; the editor's unsaved signs move to the first size when it reloads (#192)
+const saveSettings = (
+  database: Database,
+  input: unknown,
+  version: unknown
+): { settings: SignSettings; version: SaveVersion } => {
+  const content = signSettingsContentSchema.parse(input)
+  const error = getSignSizesError(content.sizes)
+  if (error) throw new AppError(error.message)
+  const updatedAt = database.transaction((transaction) => {
+    const row = signRepo.findSettings(transaction)
+    saveVersionModel.check(row?.updatedAt, version)
+    const current = findSettings(transaction)
+    const kept = new Set(content.sizes.flatMap(({ id }) => (id ? [id] : [])))
+    const stored = signRepo.findCurrent(transaction)?.content
+    const listed = new Set(
+      (storedSignListSchema.safeParse(stored).data?.signs ?? []).map(
+        ({ size }) => size
+      )
+    )
+    const removedInUse = current.sizes.find(
+      ({ id }) => listed.has(id) && !kept.has(id)
+    )
+    if (removedInUse) {
+      throw new AppError(
+        `O tamanho ${removedInUse.name} está em placas salvas. Mude o tamanho delas em Placas antes de excluí-lo.`
+      )
+    }
+    const next = saveVersionModel.next(row?.updatedAt)
+    signRepo.writeSettings(
+      transaction,
+      {
+        sizes: assignSignSizeIds(
+          content.sizes.map((size) => ({ ...size, name: size.name.trim() })),
+          current.sizes.map(({ id }) => id)
+        ),
+        colors: content.colors
+      },
+      next
+    )
+    return next
+  })
+  return { settings: findSettings(database), version: updatedAt.getTime() }
+}
+
+// The sizes the saved list prints, which the settings can't remove
+const listUsedSizes = (database: Database) => [
+  ...new Set(findCurrent(database)?.signs.map(({ size }) => size))
+]
 
 export type SignPrice = { priceInCents: number; source: SignPriceSource }
 
@@ -98,6 +173,10 @@ const renderPdf = async (database: Database) => {
 }
 
 export const signModel = {
+  findSettings,
+  findSettingsVersion,
+  saveSettings,
+  listUsedSizes,
   findCurrent,
   findVersion,
   save,

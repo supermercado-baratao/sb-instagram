@@ -16,8 +16,10 @@ import {
   groupSignsBySize,
   isSameSignList,
   type NewSignLook,
-  type SignItem
+  type SignItem,
+  withKnownSizes
 } from './sign-list'
+import { DEFAULT_SIGN_SIZES } from './size'
 
 const product = (id: string): Product => ({
   id,
@@ -32,7 +34,11 @@ const product = (id: string): Product => ({
 })
 
 const sign = (id: string, changes: Partial<SignItem> = {}): SignItem => ({
-  ...createSigns(product(id), getInitialLook(undefined, 'principal'), null)[0],
+  ...createSigns(
+    product(id),
+    getInitialLook(undefined, 'principal', DEFAULT_SIGN_SIZES),
+    null
+  )[0],
   priceInCents: 990,
   ...changes
 })
@@ -64,16 +70,36 @@ test('createSigns makes one sign per size, with one copy, no price and the adder
 })
 
 test('getInitialLook repeats the last sign’s look, or the defaults in the given template', () => {
-  expect(getInitialLook(sign('a', { size: 'faixa' }), 'acougue')).toEqual({
+  expect(
+    getInitialLook(sign('a', { size: 'faixa' }), 'acougue', DEFAULT_SIGN_SIZES)
+  ).toEqual({
     style: 'regular',
     banner: 'PROMOÇÃO',
     sizes: ['faixa'],
     templateId: 'principal'
   })
-  expect(getInitialLook(undefined, 'acougue')).toMatchObject({
-    sizes: ['paisagem-4'],
-    templateId: 'acougue'
-  })
+  expect(
+    getInitialLook(undefined, 'acougue', DEFAULT_SIGN_SIZES)
+  ).toMatchObject({ sizes: ['paisagem-4'], templateId: 'acougue' })
+})
+
+test('getInitialLook takes the first size when the store no longer has the last one', () => {
+  const sizes = DEFAULT_SIGN_SIZES.filter(({ id }) => id !== 'paisagem-4')
+
+  expect(getInitialLook(undefined, 'acougue', sizes).sizes).toEqual([
+    'paisagem-1'
+  ])
+})
+
+test('withKnownSizes moves a sign of a removed size to the first size', () => {
+  const sizes = DEFAULT_SIGN_SIZES.filter(({ id }) => id !== 'faixa')
+
+  expect(
+    withKnownSizes(
+      [sign('a', { size: 'faixa' }), sign('b', { size: 'retrato-2' })],
+      sizes
+    ).map(({ size }) => size)
+  ).toEqual(['paisagem-1', 'retrato-2'])
 })
 
 test('findSignWithoutPrice finds the first sign with no price', () => {
@@ -169,12 +195,15 @@ describe('createOfferSigns', () => {
 
 describe('groupSignsBySize', () => {
   test('groups the signs in the order of the sizes, keeping the list order in each', () => {
-    const groups = groupSignsBySize([
-      sign('a', { size: 'faixa' }),
-      sign('b', { size: 'paisagem-4' }),
-      sign('c', { size: 'faixa' }),
-      sign('d', { size: 'retrato-2' })
-    ])
+    const groups = groupSignsBySize(
+      [
+        sign('a', { size: 'faixa' }),
+        sign('b', { size: 'paisagem-4' }),
+        sign('c', { size: 'faixa' }),
+        sign('d', { size: 'retrato-2' })
+      ],
+      DEFAULT_SIGN_SIZES
+    )
 
     expect(
       groups.map(({ size, signs }) => [

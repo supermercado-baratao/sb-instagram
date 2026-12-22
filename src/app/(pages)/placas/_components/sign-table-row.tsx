@@ -18,17 +18,13 @@ import {
 } from '@/app/components/ui/shadcn/dropdown-menu'
 import { TableCell, TableRow } from '@/app/components/ui/shadcn/table'
 import { getSignText, type Product } from '@/models/product/product'
-import {
-  getSignKind,
-  getSignKindChanges,
-  type SignSizeId,
-  signSizes
-} from '@/models/sign/sign'
+import { getSignKind, getSignKindChanges } from '@/models/sign/sign'
 import type { SignItem, SignPriceSource } from '@/models/sign/sign-list'
+import type { SignSize } from '@/models/sign/size'
 
 import { CopiesField } from './copies-field'
 import { SignPriceField } from './sign-price-field'
-import { kindOptions, SignSelect } from './sign-select'
+import { getSizeOptions, kindOptions, SignSelect } from './sign-select'
 
 // Base UI puts an id on the hidden input, not on the checkbox that takes the focus
 export const getSignCheckboxSelector = (id: string, key: number) =>
@@ -42,16 +38,11 @@ export const getSignName = (sign: SignItem) => {
 export const getSignPriceId = (id: string, key: number) =>
   `${id}-sign-${key}-price`
 
-// The group's title has the measures, which would be cut off in the column
-const sizeOptions = signSizes.map(({ id, name }) => ({
-  value: id,
-  label: id === 'faixa' ? name.split(',', 1)[0] : name
-}))
-
 type SignTableRowProps = {
   id: string
   signKey: number
   sign: SignItem
+  sizes: SignSize[]
   // Left out when the brand has a single template
   templateName?: string
   priceSource: SignPriceSource | undefined
@@ -62,7 +53,7 @@ type SignTableRowProps = {
   onCheckedChange: (checked: boolean) => void
   onPreview: () => void
   onChange: (changes: Partial<SignItem>) => void
-  onDuplicate: (size: SignSizeId) => void
+  onDuplicate: (size: string) => void
   onRemove: () => void
   onProductSaved: (product: Product) => void
 }
@@ -70,6 +61,7 @@ type SignTableRowProps = {
 export const SignTableRow = ({
   id,
   signKey,
+  sizes,
   sign,
   templateName,
   priceSource,
@@ -147,10 +139,11 @@ export const SignTableRow = ({
           label={`Tamanho de ${name}`}
           hideLabel
           value={sign.size}
-          options={sizeOptions}
+          options={getSizeOptions(sizes)}
           onChange={(size) => {
             if (size !== sign.size) onChange({ size })
           }}
+          className="max-w-48 **:data-[slot=select-value]:truncate"
         />
       </TableCell>
       <TableCell>
@@ -201,7 +194,7 @@ export const SignTableRow = ({
                   Duplicar em outro tamanho
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
-                  {signSizes
+                  {sizes
                     .filter((size) => size.id !== sign.size)
                     .map((size) => (
                       <DropdownMenuItem
