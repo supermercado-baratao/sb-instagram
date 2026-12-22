@@ -195,6 +195,8 @@ export const templates = sqliteTable(
     name: text().notNull(),
     primaryColor: text().notNull(),
     accentColor: text().notNull(),
+    // Only the parts the store painted apart from the two colors (#107), null for none
+    partColors: text({ mode: 'json' }).$type<unknown>(),
     position: integer().notNull()
   },
   (table) => [primaryKey({ columns: [table.id] })]

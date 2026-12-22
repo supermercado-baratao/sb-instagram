@@ -64,7 +64,7 @@ export const ProductCard = ({
 
   return (
     <li
-      className="relative flex min-h-0 bg-linear-to-b from-white to-(--poster-primary-tint) shadow-[0_7px_0_var(--poster-shadow)]"
+      className="relative flex min-h-0 bg-linear-to-b from-(--poster-card) to-(--poster-card-tint) shadow-[0_7px_0_var(--poster-shadow)]"
       style={{
         flexDirection: isHorizontal ? 'row' : 'column',
         gap: isHorizontal ? 12 : 8,
@@ -73,7 +73,7 @@ export const ProductCard = ({
       }}
     >
       <div
-        className="relative min-h-0 overflow-hidden bg-(--poster-primary-tint)"
+        className="relative min-h-0 overflow-hidden bg-(--poster-card-tint)"
         style={{
           flex: isHorizontal ? `0 0 ${HORIZONTAL_IMAGE_SHARE * 100}%` : 1,
           borderRadius: 14 * scale
@@ -88,7 +88,7 @@ export const ProductCard = ({
           />
         ) : (
           <div
-            className="flex size-full flex-col items-center justify-center text-(--poster-primary-deep)"
+            className="flex size-full flex-col items-center justify-center text-(--poster-card-text-deep)"
             style={{ gap: 6 * scale }}
           >
             <ImageOff size={40 * scale} strokeWidth={1.5} aria-hidden />
@@ -105,7 +105,7 @@ export const ProductCard = ({
       </div>
       {!isHorizontal && priceTag}
       <div
-        className="flex flex-col items-center justify-center bg-linear-to-b from-(--poster-primary-bright) to-(--poster-primary) text-center leading-none uppercase"
+        className="flex flex-col items-center justify-center bg-linear-to-b from-(--poster-label-bright) to-(--poster-label) text-center leading-none uppercase"
         style={{
           flex: isHorizontal ? 1 : 'none',
           minHeight: isHorizontal ? undefined : 88 * scale,
@@ -117,7 +117,7 @@ export const ProductCard = ({
             past its line box */}
         {labelText && (
           <p
-            className="w-full font-(family-name:--font-poster-heading) text-white"
+            className="w-full font-(family-name:--font-poster-heading) text-(--poster-label-text)"
             style={{ fontSize: labelFontSize, lineHeight: 1.15 }}
           >
             {labelText}

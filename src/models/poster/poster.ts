@@ -1,5 +1,7 @@
 import { POSTER_SIZE } from '@/constants/poster'
 
+import type { PosterPartColorOverrides } from './part-colors'
+
 export type Brand = {
   name: string
   logo: string | null
@@ -16,6 +18,8 @@ export type PosterTemplate = {
     primary: string
     accent: string
   }
+  // The parts the store painted apart from the two colors (#107), absent for none
+  partColors?: PosterPartColorOverrides
 }
 
 // The id is stored with the offer, so never rename one

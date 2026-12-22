@@ -38,7 +38,7 @@ export const PriceTag = ({
     <div
       role="img"
       aria-label={label}
-      className="absolute top-1.5 right-1.5 flex origin-top-right items-center justify-center rounded-full border-2 border-(--poster-accent) bg-white/90 leading-none shadow-[0_4px_10px_var(--poster-shadow)]"
+      className="absolute top-1.5 right-1.5 flex origin-top-right items-center justify-center rounded-full border-2 border-(--poster-accent) bg-(--poster-price-tag)/90 leading-none shadow-[0_4px_10px_var(--poster-shadow)]"
       style={{
         width: BASE_DIAMETER,
         height: BASE_DIAMETER,
@@ -48,23 +48,23 @@ export const PriceTag = ({
       <div className="flex items-center gap-0.5 font-(family-name:--font-poster-heading)">
         <FitText
           text="R$"
-          className="fill-(--poster-accent)"
+          className="fill-(--poster-price-details)"
           {...CURRENCY_BOX}
         />
         <FitText
           text={integer}
-          className="fill-(--poster-primary-deep)"
+          className="fill-(--poster-price)"
           {...INTEGER_BOX}
         />
         <div className="flex flex-col items-center">
           <FitText
             text={`,${decimal}`}
-            className="fill-(--poster-primary-deep)"
+            className="fill-(--poster-price)"
             {...DECIMAL_BOX}
           />
           <FitText
             text={unit || posterPlaceholders.unit}
-            className="fill-(--poster-accent) font-(family-name:--font-poster-body) font-bold"
+            className="fill-(--poster-price-details) font-(family-name:--font-poster-body) font-bold"
             {...UNIT_BOX}
           />
         </div>

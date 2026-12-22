@@ -41,8 +41,8 @@ Na primeira vez que o app é aberto, ele pede a marca do mercado, que aparece em
 
 1. Preencha o **Nome do mercado**, o **Slogan** e o **@ do Instagram** (opcional).
 2. Em **Enviar logo**, escolha a imagem do logo. Um PNG com fundo transparente fica melhor. Sem logo, a arte mostra o nome do mercado.
-3. Em **Modelos**, escolha as cores: a **Cor principal**, escura, vai no fundo da arte, e a **Cor de destaque**, viva, vai no rodapé e no preço. Dá para digitar o código da cor (por exemplo `#1c398e`) do manual da marca. Com **Adicionar modelo**, você cria outras combinações de cores, como uma para o açougue e outra para a mercearia.
-4. A **Pré-visualização**, à direita, mostra como a arte fica. Clique em **Salvar e continuar**.
+3. Em **Modelos**, escolha as cores: a **Cor principal**, escura, vai no fundo da arte, e a **Cor de destaque**, viva, vai no rodapé e no preço. Dá para digitar o código da cor (por exemplo `#1c398e`) do manual da marca. **Usar cores do logo** preenche as duas com as cores mais usadas no logo enviado: a mais escura como principal e a outra como destaque. Com **Adicionar modelo**, você cria outras combinações de cores, como uma para o açougue e outra para a mercearia.
+4. A **Pré-visualização**, à direita, mostra como a arte fica, na **Oferta** ou no **Aviso**. Clique em **Salvar e continuar**.
 
 Tudo isso pode ser mudado depois em **Configurações** → **Marca**.
 
@@ -406,6 +406,8 @@ A lista entra no backup, mas não nas ofertas geradas.
 ### Marca
 
 Em **Configurações** → **Marca**, você muda o nome, o slogan, o Instagram, o logo e os modelos de cores, com a mesma tela da [primeira configuração](#1-primeira-configuração). Clique em **Salvar** no fim. As ofertas já geradas não mudam.
+
+As duas cores do modelo bastam para a maioria das marcas, e o resto da arte sai delas. Quando a marca pede outra combinação (uma cor principal clara, outro amarelo no título), abra **Cores de cada parte** no modelo: ali cada parte da oferta e do aviso tem a sua cor, em **Fundo, destaque e rodapé**, **Logo e Instagram**, **Cartão do produto** e **Etiqueta de preço**. A parte que não for mudada continua seguindo as duas cores do modelo, e a seta ao lado de uma cor mudada a volta ao padrão. Um texto com pouco contraste com o fundo em que fica ganha um aviso, repetido acima de **Cores de cada parte**, porque fica difícil de ler no celular. Os temas de data (Black Friday, Natal e os temas dos avisos) continuam com as cores próprias.
 
 ![Aba Marca nas configurações](./imagens/uso/configuracoes-marca.png)
 

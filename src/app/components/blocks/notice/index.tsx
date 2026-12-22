@@ -112,12 +112,12 @@ export const NoticePoster = ({
             className="block h-auto max-h-[130px] w-65 object-contain"
           />
         ) : (
-          <p className="text-center font-(family-name:--font-poster-heading) text-[48px] leading-none text-white uppercase">
+          <p className="text-center font-(family-name:--font-poster-heading) text-[48px] leading-none text-(--poster-notice-brand-text) uppercase">
             {brand.name}
           </p>
         )}
         {brand.slogan && (
-          <p className="text-center font-(family-name:--font-poster-heading) text-[26px] leading-none tracking-wide text-white uppercase">
+          <p className="text-center font-(family-name:--font-poster-heading) text-[26px] leading-none tracking-wide text-(--poster-notice-brand-text) uppercase">
             {brand.slogan}
           </p>
         )}
@@ -125,7 +125,7 @@ export const NoticePoster = ({
 
       {content.title && (
         <h2
-          className="relative text-center font-(family-name:--font-poster-heading) tracking-wide text-balance text-yellow-400 uppercase [text-shadow:0_5px_0_var(--poster-shadow)]"
+          className="relative text-center font-(family-name:--font-poster-heading) tracking-wide text-balance text-(--poster-highlight-title) uppercase [text-shadow:0_5px_0_var(--poster-shadow)]"
           style={{ fontSize: titleFontSize, lineHeight: 1 }}
         >
           {content.title}
@@ -143,14 +143,14 @@ export const NoticePoster = ({
         <footer className="relative flex flex-col items-center gap-4">
           {content.message && (
             <p
-              className="w-full rounded-[26px] border-[5px] border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-6 py-3 text-center font-(family-name:--font-poster-heading) tracking-wide text-yellow-400 uppercase shadow-[0_8px_0_var(--poster-shadow)] [text-shadow:0_3px_0_var(--poster-accent-shadow)]"
+              className="w-full rounded-[26px] border-[5px] border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-6 py-3 text-center font-(family-name:--font-poster-heading) tracking-wide text-(--poster-highlight-title) uppercase shadow-[0_8px_0_var(--poster-shadow)] [text-shadow:0_3px_0_var(--poster-accent-shadow)]"
               style={{ fontSize: messageFontSize, lineHeight: 1.15 }}
             >
               {content.message}
             </p>
           )}
           {brand.instagram && (
-            <p className="flex items-center gap-2.5 rounded-full bg-white py-2 pr-5 pl-3 font-(family-name:--font-poster-heading) text-[32px] text-(--poster-primary) shadow-[0_6px_0_var(--poster-shadow)]">
+            <p className="flex items-center gap-2.5 rounded-full bg-(--poster-brand-box) py-2 pr-5 pl-3 font-(family-name:--font-poster-heading) text-[32px] text-(--poster-brand-text) shadow-[0_6px_0_var(--poster-shadow)]">
               <InstagramMark />
               {brand.instagram}
             </p>
