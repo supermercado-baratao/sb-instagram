@@ -41,7 +41,7 @@ const summarize = (database: Database) => ({
   noticeTitle:
     database
       .select({
-        title: sql<unknown>`json_extract(${notice.content}, '$.title')`
+        title: sql<unknown>`iif(json_extract(${notice.content}, '$.kind') = 'greeting', json_extract(${notice.content}, '$.greeting.title'), json_extract(${notice.content}, '$.title'))`
       })
       .from(notice)
       .get()?.title ?? null

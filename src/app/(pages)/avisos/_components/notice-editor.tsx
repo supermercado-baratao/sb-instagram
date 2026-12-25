@@ -18,6 +18,7 @@ import {
   SelectValue
 } from '@/app/components/ui/shadcn/select'
 import { Spinner } from '@/app/components/ui/shadcn/spinner'
+import { Textarea } from '@/app/components/ui/shadcn/textarea'
 import {
   ToggleGroup,
   ToggleGroupItem
@@ -26,13 +27,18 @@ import { useSaveConflict } from '@/app/hooks/use-save-conflict'
 import { useUnsavedChangesWarning } from '@/app/hooks/use-unsaved-changes-warning'
 import { toLocalIsoDate } from '@/models/notice/dates'
 import {
+  applyNoticeKind,
   applyNoticeTheme,
   getNextNoticeDay,
+  GREETING_MESSAGE_MAX_LENGTH,
+  isNoticeKind,
   isNoticeTheme,
   isSameNoticeContent,
   NOTICE_MAX_DAYS,
   type NoticeContent,
   type NoticeDay,
+  type NoticeGreeting,
+  noticeKinds,
   noticeThemes
 } from '@/models/notice/notice'
 import {
@@ -93,6 +99,12 @@ export const NoticeEditor = ({
 
   const update = (changes: Partial<NoticeContent>) =>
     setContent((current) => ({ ...current, ...changes }))
+
+  const updateGreeting = (changes: Partial<NoticeGreeting>) =>
+    setContent((current) => ({
+      ...current,
+      greeting: { ...current.greeting, ...changes }
+    }))
 
   const updateDay = (index: number, changes: Partial<NoticeDay>) =>
     setContent((current) => ({
@@ -158,13 +170,38 @@ export const NoticeEditor = ({
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Avisos</h1>
         <p className="text-muted-foreground">
-          Uma arte com os horários da loja em feriados e datas especiais.
+          Uma arte com os horários da loja ou uma mensagem para os clientes, em
+          feriados e datas especiais.
         </p>
       </header>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_min(40vw,calc((100dvh-6rem)*0.8))]">
         <form onSubmit={save} className="flex min-w-0 flex-col gap-8">
           <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+            <div className="flex flex-col gap-2">
+              <p id={`${id}-kind`} className="text-sm font-medium">
+                Tipo
+              </p>
+              <ToggleGroup
+                variant="outline"
+                spacing={0}
+                aria-labelledby={`${id}-kind`}
+                value={[content.kind]}
+                onValueChange={([kind]) => {
+                  if (!isNoticeKind(kind)) return
+                  setContent((current) =>
+                    applyNoticeKind(current, kind, brand.name)
+                  )
+                }}
+              >
+                {noticeKinds.map(({ id: value, name }) => (
+                  <ToggleGroupItem key={value} value={value}>
+                    {name}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
+
             <div className="flex flex-col gap-2">
               <p id={`${id}-format`} className="text-sm font-medium">
                 Formato
@@ -185,7 +222,12 @@ export const NoticeEditor = ({
               onValueChange={(theme) => {
                 if (!isNoticeTheme(theme)) return
                 setContent((current) =>
-                  applyNoticeTheme(current, theme, toLocalIsoDate(new Date()))
+                  applyNoticeTheme(
+                    current,
+                    theme,
+                    toLocalIsoDate(new Date()),
+                    brand.name
+                  )
                 )
               }}
             >
@@ -236,155 +278,214 @@ export const NoticeEditor = ({
             )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor={`${id}-title`}>Título</Label>
-              <Input
-                id={`${id}-title`}
-                value={content.title}
-                maxLength={60}
-                onChange={(event) => update({ title: event.target.value })}
-              />
+          {content.kind === 'greeting' ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={`${id}-greeting-title`}>Título</Label>
+                <Input
+                  id={`${id}-greeting-title`}
+                  value={content.greeting.title}
+                  maxLength={40}
+                  onChange={(event) =>
+                    updateGreeting({ title: event.target.value })
+                  }
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={`${id}-greeting-signature`}>
+                  Assinatura (opcional)
+                </Label>
+                <Input
+                  id={`${id}-greeting-signature`}
+                  value={content.greeting.signature}
+                  maxLength={40}
+                  onChange={(event) =>
+                    updateGreeting({ signature: event.target.value })
+                  }
+                />
+              </div>
+              <div className="flex flex-col gap-2 sm:col-span-2">
+                <Label htmlFor={`${id}-greeting-message`}>Mensagem</Label>
+                <Textarea
+                  id={`${id}-greeting-message`}
+                  aria-describedby={`${id}-greeting-hint`}
+                  value={content.greeting.message}
+                  maxLength={GREETING_MESSAGE_MAX_LENGTH}
+                  onChange={(event) =>
+                    updateGreeting({ message: event.target.value })
+                  }
+                />
+                <p
+                  id={`${id}-greeting-hint`}
+                  className="text-sm text-muted-foreground"
+                >
+                  Até {GREETING_MESSAGE_MAX_LENGTH} caracteres. Para destacar um
+                  trecho, escreva entre asteriscos, como em *clientes e amigos*.
+                  Uma linha em branco separa a mensagem com um traço.
+                </p>
+              </div>
             </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor={`${id}-message`}>Mensagem final (opcional)</Label>
-              <Input
-                id={`${id}-message`}
-                value={content.message}
-                maxLength={40}
-                onChange={(event) => update({ message: event.target.value })}
-              />
-            </div>
-          </div>
+          ) : (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={`${id}-title`}>Título</Label>
+                  <Input
+                    id={`${id}-title`}
+                    value={content.title}
+                    maxLength={60}
+                    onChange={(event) => update({ title: event.target.value })}
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={`${id}-message`}>
+                    Mensagem final (opcional)
+                  </Label>
+                  <Input
+                    id={`${id}-message`}
+                    value={content.message}
+                    maxLength={40}
+                    onChange={(event) =>
+                      update({ message: event.target.value })
+                    }
+                  />
+                </div>
+              </div>
 
-          <section
-            aria-labelledby={`${id}-days`}
-            className="flex flex-col gap-4"
-          >
-            <h2 id={`${id}-days`} className="text-lg font-semibold">
-              Dias
-            </h2>
-            <ol className="flex flex-col gap-3">
-              {content.days.map((day, index) => {
-                const dayId = `${id}-day-${index}`
-                return (
-                  <li
-                    // Days have no id; removing one moves the focus away from the list
-                    key={index}
-                    aria-label={`Dia ${index + 1}`}
-                    className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[auto_minmax(0,1fr)]"
-                  >
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor={`${dayId}-date`}>Data</Label>
-                      <Input
-                        id={`${dayId}-date`}
-                        type="date"
-                        value={day.date}
-                        onChange={(event) =>
-                          updateDay(index, { date: event.target.value })
-                        }
-                      />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor={`${dayId}-name`}>Nome (opcional)</Label>
-                      <Input
-                        id={`${dayId}-name`}
-                        value={day.name}
-                        maxLength={30}
-                        placeholder="Véspera de Natal"
-                        onChange={(event) =>
-                          updateDay(index, { name: event.target.value })
-                        }
-                      />
-                    </div>
-                    <div className="flex flex-wrap items-end gap-4 sm:col-span-2">
-                      <div className="flex flex-col gap-2">
-                        <p
-                          id={`${dayId}-status`}
-                          className="text-sm font-medium"
-                        >
-                          Situação
-                        </p>
-                        <ToggleGroup
-                          variant="outline"
-                          spacing={0}
-                          aria-labelledby={`${dayId}-status`}
-                          value={[day.open ? 'open' : 'closed']}
-                          onValueChange={([status]) => {
-                            if (status) {
-                              updateDay(index, { open: status === 'open' })
-                            }
-                          }}
-                        >
-                          <ToggleGroupItem value="open">Aberto</ToggleGroupItem>
-                          <ToggleGroupItem value="closed">
-                            Fechado
-                          </ToggleGroupItem>
-                        </ToggleGroup>
-                      </div>
-                      {day.open && (
-                        <>
-                          <div className="flex flex-col gap-2">
-                            <Label htmlFor={`${dayId}-opens`}>Das</Label>
-                            <Input
-                              id={`${dayId}-opens`}
-                              type="time"
-                              value={day.opensAt}
-                              onChange={(event) =>
-                                updateDay(index, {
-                                  opensAt: event.target.value
-                                })
-                              }
-                            />
-                          </div>
-                          <div className="flex flex-col gap-2">
-                            <Label htmlFor={`${dayId}-closes`}>Até</Label>
-                            <Input
-                              id={`${dayId}-closes`}
-                              type="time"
-                              value={day.closesAt}
-                              onChange={(event) =>
-                                updateDay(index, {
-                                  closesAt: event.target.value
-                                })
-                              }
-                            />
-                          </div>
-                        </>
-                      )}
-                      <Button
-                        variant="ghost"
-                        className="ml-auto"
-                        disabled={content.days.length === 1}
-                        onClick={() => removeDay(index)}
-                      >
-                        <Trash2 data-icon="inline-start" aria-hidden />
-                        Remover dia
-                        <span className="sr-only"> {index + 1}</span>
-                      </Button>
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                ref={addDayButton}
-                variant="outline"
-                disabled={content.days.length >= NOTICE_MAX_DAYS}
-                onClick={addDay}
+              <section
+                aria-labelledby={`${id}-days`}
+                className="flex flex-col gap-4"
               >
-                <Plus data-icon="inline-start" aria-hidden />
-                Adicionar dia
-              </Button>
-              <p className="text-sm text-muted-foreground">
-                Até {NOTICE_MAX_DAYS} dias por arte.
-              </p>
-              <p aria-live="polite" className="sr-only">
-                {status}
-              </p>
-            </div>
-          </section>
+                <h2 id={`${id}-days`} className="text-lg font-semibold">
+                  Dias
+                </h2>
+                <ol className="flex flex-col gap-3">
+                  {content.days.map((day, index) => {
+                    const dayId = `${id}-day-${index}`
+                    return (
+                      <li
+                        // Days have no id; removing one moves the focus away from the list
+                        key={index}
+                        aria-label={`Dia ${index + 1}`}
+                        className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[auto_minmax(0,1fr)]"
+                      >
+                        <div className="flex flex-col gap-2">
+                          <Label htmlFor={`${dayId}-date`}>Data</Label>
+                          <Input
+                            id={`${dayId}-date`}
+                            type="date"
+                            value={day.date}
+                            onChange={(event) =>
+                              updateDay(index, { date: event.target.value })
+                            }
+                          />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                          <Label htmlFor={`${dayId}-name`}>
+                            Nome (opcional)
+                          </Label>
+                          <Input
+                            id={`${dayId}-name`}
+                            value={day.name}
+                            maxLength={30}
+                            placeholder="Véspera de Natal"
+                            onChange={(event) =>
+                              updateDay(index, { name: event.target.value })
+                            }
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-end gap-4 sm:col-span-2">
+                          <div className="flex flex-col gap-2">
+                            <p
+                              id={`${dayId}-status`}
+                              className="text-sm font-medium"
+                            >
+                              Situação
+                            </p>
+                            <ToggleGroup
+                              variant="outline"
+                              spacing={0}
+                              aria-labelledby={`${dayId}-status`}
+                              value={[day.open ? 'open' : 'closed']}
+                              onValueChange={([status]) => {
+                                if (status) {
+                                  updateDay(index, { open: status === 'open' })
+                                }
+                              }}
+                            >
+                              <ToggleGroupItem value="open">
+                                Aberto
+                              </ToggleGroupItem>
+                              <ToggleGroupItem value="closed">
+                                Fechado
+                              </ToggleGroupItem>
+                            </ToggleGroup>
+                          </div>
+                          {day.open && (
+                            <>
+                              <div className="flex flex-col gap-2">
+                                <Label htmlFor={`${dayId}-opens`}>Das</Label>
+                                <Input
+                                  id={`${dayId}-opens`}
+                                  type="time"
+                                  value={day.opensAt}
+                                  onChange={(event) =>
+                                    updateDay(index, {
+                                      opensAt: event.target.value
+                                    })
+                                  }
+                                />
+                              </div>
+                              <div className="flex flex-col gap-2">
+                                <Label htmlFor={`${dayId}-closes`}>Até</Label>
+                                <Input
+                                  id={`${dayId}-closes`}
+                                  type="time"
+                                  value={day.closesAt}
+                                  onChange={(event) =>
+                                    updateDay(index, {
+                                      closesAt: event.target.value
+                                    })
+                                  }
+                                />
+                              </div>
+                            </>
+                          )}
+                          <Button
+                            variant="ghost"
+                            className="ml-auto"
+                            disabled={content.days.length === 1}
+                            onClick={() => removeDay(index)}
+                          >
+                            <Trash2 data-icon="inline-start" aria-hidden />
+                            Remover dia
+                            <span className="sr-only"> {index + 1}</span>
+                          </Button>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ol>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    ref={addDayButton}
+                    variant="outline"
+                    disabled={content.days.length >= NOTICE_MAX_DAYS}
+                    onClick={addDay}
+                  >
+                    <Plus data-icon="inline-start" aria-hidden />
+                    Adicionar dia
+                  </Button>
+                  <p className="text-sm text-muted-foreground">
+                    Até {NOTICE_MAX_DAYS} dias por arte.
+                  </p>
+                  <p aria-live="polite" className="sr-only">
+                    {status}
+                  </p>
+                </div>
+              </section>
+            </>
+          )}
 
           <div className="flex border-t border-border pt-6">
             <Button

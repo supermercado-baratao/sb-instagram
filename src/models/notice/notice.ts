@@ -95,7 +95,37 @@ export type NoticeDay = {
   closesAt: string
 }
 
+// Stored with the notice, so never rename one: `hours` tells how the store works on the days
+// below, `greeting` is a short text with no days (#198)
+export const noticeKinds = [
+  { id: 'hours', name: 'Funcionamento' },
+  { id: 'greeting', name: 'Mensagem' }
+] as const
+
+export type NoticeKind = (typeof noticeKinds)[number]['id']
+
+export const isNoticeKind = (value: unknown): value is NoticeKind =>
+  noticeKinds.some(({ id }) => id === value)
+
+export type NoticeGreeting = {
+  title: string
+  message: string
+  signature: string
+}
+
+// Blank until the store first picks the greeting, which then fills it in
+export const EMPTY_GREETING: NoticeGreeting = {
+  title: '',
+  message: '',
+  signature: ''
+}
+
+export const GREETING_MESSAGE_MAX_LENGTH = 300
+
+// Both kinds are kept whichever one is shown, so writing a greeting never loses the hours
 export type NoticeContent = {
+  kind: NoticeKind
+  greeting: NoticeGreeting
   format: PosterFormat
   theme: NoticeTheme
   templateId: string
@@ -113,6 +143,66 @@ export const createNoticeDay = (date = ''): NoticeDay => ({
 })
 
 type NoticePreset = Pick<NoticeContent, 'title' | 'message' | 'days'>
+
+const greetingPresets: Record<
+  NoticeTheme,
+  Pick<NoticeGreeting, 'title' | 'message'>
+> = {
+  store: {
+    title: 'Muito obrigado!',
+    message:
+      'É uma alegria receber você e a sua família todos os dias. Conte sempre com a gente!'
+  },
+  holiday: {
+    title: 'Bom feriado!',
+    message:
+      'Aproveite o descanso ao lado de quem você gosta. Obrigado por estar com a gente!'
+  },
+  'new-year': {
+    title: 'Feliz Ano Novo!',
+    message:
+      'Que o novo ano traga saúde, paz e mesa farta para a sua família. Obrigado por mais um ano juntos!'
+  },
+  carnival: {
+    title: 'Bom Carnaval!',
+    message:
+      'Muita alegria, cuidado e diversão para você e a sua família. Aproveite a festa!'
+  },
+  easter: {
+    title: 'Feliz Páscoa!',
+    message:
+      'Que a sua casa se encha de esperança, união e mesa farta. Obrigado por estar com a gente!'
+  },
+  'june-festival': {
+    title: 'Bom São João!',
+    message:
+      'Que não falte forró, comida boa e gente querida em volta da fogueira. Aproveite a festa!'
+  },
+  christmas: {
+    title: 'Feliz Natal!',
+    // Names the store itself, see getGreetingPreset
+    message:
+      'desejamos um Feliz Natal a todos os nossos *colaboradores, clientes e amigos*.\n\nQue a paz, a união e a esperança desta data cheguem a cada lar e a todos os povos do mundo!'
+  }
+}
+
+// "do Supermercado", "da Mercearia": a guess the store may correct in the text
+const getArticle = (brandName: string) =>
+  /^\S*a(?:\s|$)/i.test(brandName.trim()) ? 'da' : 'do'
+
+const getGreetingPreset = (
+  theme: NoticeTheme,
+  brandName: string
+): NoticeGreeting => {
+  const { title, message } = greetingPresets[theme]
+  return theme === 'christmas'
+    ? {
+        title,
+        message: `Nós, da equipe ${getArticle(brandName)} *${brandName}*, ${message}`,
+        signature: ''
+      }
+    : { title, message, signature: `Equipe ${brandName}` }
+}
 
 const openDay = (
   date: string,
@@ -215,6 +305,8 @@ export const getInitialNotice = (today: string): NoticeContent => {
     a.preset.days[0].date.localeCompare(b.preset.days[0].date)
   )
   return {
+    kind: 'hours',
+    greeting: EMPTY_GREETING,
     format: 'feed',
     theme: next.theme,
     templateId: '',
@@ -236,6 +328,10 @@ const isSamePreset = (a: NoticePreset, b: NoticePreset) =>
   a.days.every((day, index) => isSameDay(day, b.days[index]))
 
 export const isSameNoticeContent = (a: NoticeContent, b: NoticeContent) =>
+  a.kind === b.kind &&
+  a.greeting.title === b.greeting.title &&
+  a.greeting.message === b.greeting.message &&
+  a.greeting.signature === b.greeting.signature &&
   a.format === b.format &&
   a.theme === b.theme &&
   a.templateId === b.templateId &&
@@ -249,15 +345,55 @@ export const isNoticePreset = (content: NoticeContent, today: string) =>
     return preset !== undefined && isSamePreset(content, preset)
   })
 
+// The signature is the store's, not the theme's, so one it changed stays and keeps the text a
+// preset
+const applyGreetingTheme = (
+  greeting: NoticeGreeting,
+  theme: NoticeTheme,
+  brandName: string
+): NoticeGreeting => {
+  const current = noticeThemes
+    .map(({ id }) => getGreetingPreset(id, brandName))
+    .find(
+      ({ title, message }) =>
+        title === greeting.title && message === greeting.message
+    )
+  if (theme === 'store' || !current) return greeting
+  const next = getGreetingPreset(theme, brandName)
+  return greeting.signature === current.signature
+    ? next
+    : { ...next, signature: greeting.signature }
+}
+
 export const applyNoticeTheme = (
   content: NoticeContent,
   theme: NoticeTheme,
-  today: string
+  today: string,
+  brandName: string
 ): NoticeContent => {
   const preset = getNoticePreset(theme, today)
-  return preset && isNoticePreset(content, today)
-    ? { ...content, theme, ...preset }
-    : { ...content, theme }
+  return {
+    ...content,
+    theme,
+    ...(preset && isNoticePreset(content, today) && preset),
+    greeting: applyGreetingTheme(content.greeting, theme, brandName)
+  }
+}
+
+export const applyNoticeKind = (
+  content: NoticeContent,
+  kind: NoticeKind,
+  brandName: string
+): NoticeContent => {
+  const { title, message, signature } = content.greeting
+  const blank = [title, message, signature].every((text) => !text.trim())
+  return kind === 'greeting' && blank
+    ? {
+        ...content,
+        kind,
+        greeting: getGreetingPreset(content.theme, brandName)
+      }
+    : { ...content, kind }
 }
 
 // A new day repeats the last one's hours on the next date, as holidays come in a row

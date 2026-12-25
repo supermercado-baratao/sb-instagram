@@ -8,12 +8,19 @@ import { HolidayDecorations } from './holiday-decorations'
 import { JuneFestivalDecorations } from './june-festival-decorations'
 import { NewYearDecorations } from './new-year-decorations'
 
-type ThemeDecorationsProps = ArtSize & { theme: NoticeTheme }
+type ThemeDecorationsProps = ArtSize & {
+  theme: NoticeTheme
+  greeting: boolean
+}
 
-export const ThemeDecorations = ({ theme, ...size }: ThemeDecorationsProps) => {
+export const ThemeDecorations = ({
+  theme,
+  greeting,
+  ...size
+}: ThemeDecorationsProps) => {
   switch (theme) {
     case 'christmas': {
-      return <ChristmasDecorations {...size} />
+      return <ChristmasDecorations {...size} greeting={greeting} />
     }
     case 'carnival': {
       return <CarnivalDecorations {...size} />

@@ -17,6 +17,7 @@ import {
 } from '@/models/poster/poster'
 
 import { DayList } from './_components/day-list'
+import { GreetingBody } from './_components/greeting-body'
 import {
   getThemeBackground,
   ThemeDecorations
@@ -53,6 +54,7 @@ export const NoticePoster = ({
   template,
   content
 }: NoticePosterProps) => {
+  const isGreeting = content.kind === 'greeting'
   const size = getPosterFormatSize(content.format)
   const palette = getPosterPalette(getNoticeTemplate(content.theme, template))
   const innerWidth = size.width - PADDING_X * 2
@@ -81,7 +83,10 @@ export const NoticePoster = ({
 
   return (
     <article
-      aria-label={content.title || `Aviso de ${brand.name}`}
+      aria-label={
+        (isGreeting ? content.greeting.title : content.title) ||
+        `Aviso de ${brand.name}`
+      }
       className={cn(
         posterHeadingFont.variable,
         posterBodyFont.variable,
@@ -99,63 +104,70 @@ export const NoticePoster = ({
     >
       <ThemeDecorations
         theme={content.theme}
+        greeting={isGreeting}
         width={size.width}
         height={size.height}
       />
 
-      <header className="relative mx-auto flex w-105 flex-col items-center justify-center gap-2 rounded-[26px] border-2 border-white/25 bg-(--poster-primary-deep)/60 px-4 pt-4 pb-3.5 shadow-[0_8px_24px_var(--poster-shadow)]">
-        {brand.logo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- next/image lazy loads, so the PNG could be captured before the logo arrives
-          <img
-            src={brand.logo}
-            alt={brand.name}
-            className="block h-auto max-h-[130px] w-65 object-contain"
-          />
-        ) : (
-          <p className="text-center font-(family-name:--font-poster-heading) text-[48px] leading-none text-(--poster-notice-brand-text) uppercase">
-            {brand.name}
-          </p>
-        )}
-        {brand.slogan && (
-          <p className="text-center font-(family-name:--font-poster-heading) text-[26px] leading-none tracking-wide text-(--poster-notice-brand-text) uppercase">
-            {brand.slogan}
-          </p>
-        )}
-      </header>
+      {isGreeting ? (
+        <GreetingBody brand={brand} content={content} width={innerWidth} />
+      ) : (
+        <>
+          <header className="relative mx-auto flex w-105 flex-col items-center justify-center gap-2 rounded-[26px] border-2 border-white/25 bg-(--poster-primary-deep)/60 px-4 pt-4 pb-3.5 shadow-[0_8px_24px_var(--poster-shadow)]">
+            {brand.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element -- next/image lazy loads, so the PNG could be captured before the logo arrives
+              <img
+                src={brand.logo}
+                alt={brand.name}
+                className="block h-auto max-h-[130px] w-65 object-contain"
+              />
+            ) : (
+              <p className="text-center font-(family-name:--font-poster-heading) text-[48px] leading-none text-(--poster-notice-brand-text) uppercase">
+                {brand.name}
+              </p>
+            )}
+            {brand.slogan && (
+              <p className="text-center font-(family-name:--font-poster-heading) text-[26px] leading-none tracking-wide text-(--poster-notice-brand-text) uppercase">
+                {brand.slogan}
+              </p>
+            )}
+          </header>
 
-      {content.title && (
-        <h2
-          className="relative text-center font-(family-name:--font-poster-heading) tracking-wide text-balance text-(--poster-highlight-title) uppercase [text-shadow:0_5px_0_var(--poster-shadow)]"
-          style={{ fontSize: titleFontSize, lineHeight: 1 }}
-        >
-          {content.title}
-        </h2>
-      )}
-
-      <DayList
-        days={content.days}
-        height={bodyHeight}
-        maxRowHeight={layout.maxRowHeight}
-        oneColumnMax={layout.oneColumnMax}
-      />
-
-      {(content.message || brand.instagram) && (
-        <footer className="relative flex flex-col items-center gap-4">
-          {content.message && (
-            <p
-              className="w-full rounded-[26px] border-[5px] border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-6 py-3 text-center font-(family-name:--font-poster-heading) tracking-wide text-(--poster-highlight-title) uppercase shadow-[0_8px_0_var(--poster-shadow)] [text-shadow:0_3px_0_var(--poster-accent-shadow)]"
-              style={{ fontSize: messageFontSize, lineHeight: 1.15 }}
+          {content.title && (
+            <h2
+              className="relative text-center font-(family-name:--font-poster-heading) tracking-wide text-balance text-(--poster-highlight-title) uppercase [text-shadow:0_5px_0_var(--poster-shadow)]"
+              style={{ fontSize: titleFontSize, lineHeight: 1 }}
             >
-              {content.message}
-            </p>
+              {content.title}
+            </h2>
           )}
-          {brand.instagram && (
-            <p className="flex items-center gap-2.5 rounded-full bg-(--poster-brand-box) py-2 pr-5 pl-3 font-(family-name:--font-poster-heading) text-[32px] text-(--poster-brand-text) shadow-[0_6px_0_var(--poster-shadow)]">
-              <InstagramMark />
-              {brand.instagram}
-            </p>
+
+          <DayList
+            days={content.days}
+            height={bodyHeight}
+            maxRowHeight={layout.maxRowHeight}
+            oneColumnMax={layout.oneColumnMax}
+          />
+
+          {(content.message || brand.instagram) && (
+            <footer className="relative flex flex-col items-center gap-4">
+              {content.message && (
+                <p
+                  className="w-full rounded-[26px] border-[5px] border-white bg-linear-to-b from-(--poster-accent) to-(--poster-accent-dark) px-6 py-3 text-center font-(family-name:--font-poster-heading) tracking-wide text-(--poster-highlight-title) uppercase shadow-[0_8px_0_var(--poster-shadow)] [text-shadow:0_3px_0_var(--poster-accent-shadow)]"
+                  style={{ fontSize: messageFontSize, lineHeight: 1.15 }}
+                >
+                  {content.message}
+                </p>
+              )}
+              {brand.instagram && (
+                <p className="flex items-center gap-2.5 rounded-full bg-(--poster-brand-box) py-2 pr-5 pl-3 font-(family-name:--font-poster-heading) text-[32px] text-(--poster-brand-text) shadow-[0_6px_0_var(--poster-shadow)]">
+                  <InstagramMark />
+                  {brand.instagram}
+                </p>
+              )}
+            </footer>
           )}
-        </footer>
+        </>
       )}
     </article>
   )

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import {
+  applyNoticeKind,
   applyNoticeTheme,
   createNoticeDay,
   formatNoticeDate,
@@ -186,7 +187,7 @@ describe('applyNoticeTheme', () => {
   const notice = getInitialNotice(today)
 
   test('fills an untouched notice with the chosen theme', () => {
-    const changed = applyNoticeTheme(notice, 'new-year', today)
+    const changed = applyNoticeTheme(notice, 'new-year', today, 'Mercado Teste')
     expect(changed.theme).toBe('new-year')
     expect(changed.title).toBe('Funcionamento no Ano Novo')
     expect(changed.days.map(({ date }) => date)).toEqual([
@@ -201,7 +202,9 @@ describe('applyNoticeTheme', () => {
       format: 'story',
       templateId: 'principal'
     }
-    expect(applyNoticeTheme(story, 'carnival', today)).toMatchObject({
+    expect(
+      applyNoticeTheme(story, 'carnival', today, 'Mercado Teste')
+    ).toMatchObject({
       format: 'story',
       templateId: 'principal'
     })
@@ -209,24 +212,26 @@ describe('applyNoticeTheme', () => {
 
   test('changes only the look of a notice the store edited', () => {
     const edited = { ...notice, title: 'Horário de fim de ano' }
-    expect(applyNoticeTheme(edited, 'new-year', today)).toEqual({
+    expect(
+      applyNoticeTheme(edited, 'new-year', today, 'Mercado Teste')
+    ).toEqual({
       ...edited,
       theme: 'new-year'
     })
   })
 
   test('changes only the look when the store colors are chosen', () => {
-    expect(applyNoticeTheme(notice, 'store', today)).toEqual({
+    expect(applyNoticeTheme(notice, 'store', today, 'Mercado Teste')).toEqual({
       ...notice,
       theme: 'store'
     })
   })
 
   test('fills again after passing through the store colors', () => {
-    const store = applyNoticeTheme(notice, 'store', today)
-    expect(applyNoticeTheme(store, 'easter', today).title).toBe(
-      'Funcionamento na Páscoa'
-    )
+    const store = applyNoticeTheme(notice, 'store', today, 'Mercado Teste')
+    expect(
+      applyNoticeTheme(store, 'easter', today, 'Mercado Teste').title
+    ).toBe('Funcionamento na Páscoa')
   })
 })
 
@@ -249,5 +254,88 @@ describe('isNoticePreset', () => {
     expect(isNoticePreset(getInitialNotice('2025-12-05'), '2026-12-05')).toBe(
       false
     )
+  })
+})
+
+describe('greeting', () => {
+  const today = '2026-12-01'
+  const hours = getInitialNotice(today)
+  const greeting = applyNoticeKind(hours, 'greeting', 'Mercado Teste')
+
+  test('fills a blank greeting with the text of the theme and keeps the hours', () => {
+    expect(greeting.greeting.title).toBe('Feliz Natal!')
+    expect(greeting.greeting.message).toContain(
+      'Nós, da equipe do *Mercado Teste*, desejamos'
+    )
+    expect(greeting.greeting.signature).toBe('')
+    expect(greeting.days).toEqual(hours.days)
+    expect(isSameNoticeContent(hours, greeting)).toBe(false)
+  })
+
+  test('keeps what the store wrote when the kind goes back and forth', () => {
+    const written = {
+      ...greeting,
+      greeting: { ...greeting.greeting, message: 'Boas festas a todos' }
+    }
+    const back = applyNoticeKind(written, 'hours', 'Mercado Teste')
+    expect(applyNoticeKind(back, 'greeting', 'Mercado Teste')).toEqual(written)
+  })
+
+  test('agrees with the gender of the store name', () => {
+    expect(
+      applyNoticeKind(hours, 'greeting', 'Mercearia Teste').greeting.message
+    ).toContain('da equipe da *Mercearia Teste*')
+  })
+
+  test('signs the themes whose text does not name the store', () => {
+    const easter = applyNoticeTheme(greeting, 'easter', today, 'Mercado Teste')
+    expect(easter.greeting.signature).toBe('Equipe Mercado Teste')
+    expect(
+      applyNoticeTheme(easter, 'christmas', today, 'Mercado Teste').greeting
+    ).toEqual(greeting.greeting)
+  })
+
+  test('follows the theme until its text changes, whatever the signature', () => {
+    const signed = {
+      ...greeting,
+      greeting: { ...greeting.greeting, signature: 'Família Teste' }
+    }
+    expect(
+      applyNoticeTheme(signed, 'easter', today, 'Mercado Teste').greeting
+    ).toMatchObject({
+      title: 'Feliz Páscoa!',
+      signature: 'Família Teste'
+    })
+
+    const written = {
+      ...greeting,
+      greeting: { ...greeting.greeting, title: 'Boas festas!' }
+    }
+    expect(
+      applyNoticeTheme(written, 'easter', today, 'Mercado Teste').greeting
+    ).toEqual(written.greeting)
+  })
+
+  test('only changes the look for the store colors', () => {
+    expect(
+      applyNoticeTheme(greeting, 'store', today, 'Mercado Teste').greeting
+    ).toEqual(greeting.greeting)
+  })
+
+  test('stays blank while the store never picked it', () => {
+    expect(
+      applyNoticeTheme(hours, 'easter', today, 'Mercado Teste').greeting
+    ).toEqual(hours.greeting)
+  })
+
+  test('tells a change in any of its texts', () => {
+    for (const field of ['title', 'message', 'signature'] as const) {
+      expect(
+        isSameNoticeContent(greeting, {
+          ...greeting,
+          greeting: { ...greeting.greeting, [field]: 'Outro' }
+        })
+      ).toBe(false)
+    }
   })
 })
