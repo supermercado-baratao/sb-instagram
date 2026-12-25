@@ -10,6 +10,15 @@ describe('parseNoticeContent', () => {
     expect(parseNoticeContent(JSON.stringify(notice))).toEqual(notice)
   })
 
+  test('reads a notice saved before the greeting as one of hours (#198)', () => {
+    const { kind, greeting, ...old } = notice
+    expect(parseNoticeContent(JSON.stringify(old))).toEqual({
+      ...old,
+      kind,
+      greeting
+    })
+  })
+
   test('ignores a missing or malformed value', () => {
     expect(parseNoticeContent(null)).toBeUndefined()
     expect(parseNoticeContent('')).toBeUndefined()

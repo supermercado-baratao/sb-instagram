@@ -22,7 +22,7 @@ import { relations } from '@/infra/database/relations'
 import { brand, generations, products } from '@/infra/database/schema'
 import { AppError } from '@/infra/errors'
 import { noticeModel } from '@/models/notice/model'
-import { getInitialNotice } from '@/models/notice/notice'
+import { applyNoticeKind, getInitialNotice } from '@/models/notice/notice'
 import { signModel } from '@/models/sign/model'
 
 import { createBackupManifest } from './backup'
@@ -98,6 +98,19 @@ const sortNames = (names: string[]) =>
   names.toSorted((a, b) => a.localeCompare(b))
 
 describe('backup', () => {
+  test('names the notice by the kind the store left on screen', async () => {
+    const { database } = await setup('Mercado Bom Preço')
+    const hours = getInitialNotice('2026-12-01')
+    const { version } = noticeModel.save(database, hours, null)
+    expect(backupModel.summarize(database).noticeTitle).toBe(
+      'Funcionamento no Natal'
+    )
+
+    const greeting = applyNoticeKind(hours, 'greeting', 'Mercado Bom Preço')
+    noticeModel.save(database, greeting, version)
+    expect(backupModel.summarize(database).noticeTitle).toBe('Feliz Natal!')
+  })
+
   test('restores the tables and files of another instance', async () => {
     const source = await setup('Mercado Bom Preço')
     source.database

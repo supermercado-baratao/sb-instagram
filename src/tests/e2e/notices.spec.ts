@@ -28,6 +28,7 @@ test('fills, saves and downloads a notice in both formats', async ({
   await expect(page).toHaveTitle('Avisos · SB Instagram')
 
   // The notice is saved, so a reused server opens the one a previous run left
+  await page.getByRole('button', { name: 'Funcionamento' }).click()
   const title = `Funcionamento no Ano Novo ${Date.now()}`
   await page.getByLabel('Título').fill(title)
   await page.getByLabel('Mensagem final (opcional)').fill('Feliz 2027!')
@@ -89,6 +90,37 @@ test('fills, saves and downloads a notice in both formats', async ({
   await nav.getByRole('link', { name: 'Locução' }).click()
   await expect(page).toHaveURL('/comercial')
   await expect(leave).toBeHidden()
+})
+
+test('writes a greeting without losing the hours', async ({ page }) => {
+  // The PNG is rendered by the poster renderer's Chromium on a cold `next dev` (#35)
+  test.slow()
+  await page.goto('/avisos')
+  await page.getByRole('button', { name: 'Funcionamento' }).click()
+  const hoursTitle = `Horários ${Date.now()}`
+  await page.getByLabel('Título').fill(hoursTitle)
+
+  await page.getByRole('button', { name: 'Mensagem', exact: true }).click()
+  await page.getByRole('button', { name: 'Feed (4:5)' }).click()
+  await expect(page.getByRole('listitem', { name: 'Dia 1' })).toHaveCount(0)
+  const title = `Feliz Natal ${Date.now()}`
+  await page.getByLabel('Título').fill(title)
+  await page
+    .getByRole('textbox', { name: 'Mensagem', exact: true })
+    .fill('Mesa farta e casa cheia!')
+  const art = page
+    .getByRole('complementary', { name: 'Pré-visualização' })
+    .getByRole('article', { name: title })
+  await expect(art.getByText('Mesa farta e casa cheia!')).toBeVisible()
+  const png = await downloadPng(page)
+  expect(png.size).toEqual({ width: 1080, height: 1350 })
+
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await expect(page.getByText('Aviso salvo.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Título')).toHaveValue(title)
+  await page.getByRole('button', { name: 'Funcionamento' }).click()
+  await expect(page.getByLabel('Título')).toHaveValue(hoursTitle)
 })
 
 test('refuses an image of an invalid notice', async ({ request }) => {

@@ -49,7 +49,7 @@ import {
   normalizeInstagram
 } from '@/models/brand/brand'
 import { suggestLogoColors } from '@/models/brand/logo-colors'
-import type { NoticeContent } from '@/models/notice/notice'
+import { EMPTY_GREETING, type NoticeContent } from '@/models/notice/notice'
 import { createOfferContent, createOfferPage } from '@/models/offer/offer'
 import {
   DEFAULT_POSTER_LAYOUT,
@@ -89,6 +89,8 @@ const SAMPLE_PRODUCTS = getPosterProducts(createOfferPage('').slots)
 
 // A fixed date, since the server and the browser may be on different days
 const SAMPLE_NOTICE: NoticeContent = {
+  kind: 'hours',
+  greeting: EMPTY_GREETING,
   format: 'feed',
   theme: 'store',
   templateId: '',

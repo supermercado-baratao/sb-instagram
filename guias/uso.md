@@ -29,7 +29,7 @@ O menu no topo segue a ordem do trabalho da semana:
 - **Ofertas:** a aba **Atual** monta as artes da oferta da semana, e a aba **Geradas** guarda as ofertas já geradas, com as artes, o PDF e os textos.
 - **Placas:** as placas de preço da gôndola, para imprimir em folhas A4.
 - **Locução:** o roteiro do comercial em áudio e como a voz fala cada produto.
-- **Avisos:** uma arte com os horários da loja em feriados e datas especiais.
+- **Avisos:** uma arte com os horários da loja ou uma mensagem para os clientes, em feriados e datas especiais.
 - **Produtos:** o cadastro dos produtos do mercado.
 - **Configurações**, no canto direito: a marca do mercado, o seu perfil, as fontes das placas, a voz da locução, o sistema da loja e o backup.
 
@@ -337,6 +337,7 @@ Em feriados e datas especiais (Natal, Ano Novo, Carnaval, inventário), a tela *
 
 ![Tela de avisos com o formulário à esquerda e a arte de Natal à direita](./imagens/uso/avisos.png)
 
+- **Tipo:** **Funcionamento** faz a arte com os dias e horários. **Mensagem** faz uma arte só com texto, como um Feliz Natal (veja [Mensagem para os clientes](#mensagem-para-os-clientes)).
 - **Formato:** **Feed (4:5)**, para o feed do Instagram, ou **Stories (9:16)**, que ocupa a tela do celular. Nos Stories, a arte deixa livres o topo e o pé, onde o Instagram mostra o perfil e o campo de resposta.
 - **Tema:** **Cores da loja** usa um dos modelos de cores da [marca](#marca) (escolha em **Modelo**, quando houver mais de um). **Feriado**, **Ano Novo**, **Carnaval**, **Páscoa**, **São João** e **Natal** têm cores e enfeites próprios e já preenchem título, mensagem e dias com as próximas datas: o Carnaval e a Páscoa mudam de data a cada ano, e o Feriado traz o próximo feriado nacional. Confira o horário de cada dia antes de baixar. Depois que você muda o aviso, trocar de tema muda só as cores e os enfeites, sem apagar o que você escreveu. Um aviso novo já abre no tema da próxima data.
 - **Título** e **Mensagem final (opcional)**, como "Funcionamento no Natal" e "Boas festas!".
@@ -346,7 +347,19 @@ Clique em **Baixar imagem** para baixar o PNG, pronto para postar. Para ter a ar
 
 ![Arte de aviso nos Stories, com o tema das cores da loja](./imagens/uso/avisos-stories.png)
 
-Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima vez, a tela abre com ele, pronto para mudar as datas do feriado seguinte. **Baixar imagem** não salva, e o app pergunta antes de sair quando há alterações não salvas. O mercado guarda um aviso só, que entra no backup, mas não nas ofertas geradas.
+Clique em **Salvar**, no fim do formulário, para guardar o aviso: na próxima vez, a tela abre com ele, pronto para mudar as datas do feriado seguinte. **Baixar imagem** não salva, e o app pergunta antes de sair quando há alterações não salvas. O mercado guarda um aviso só, com os horários e a mensagem, que entra no backup, mas não nas ofertas geradas.
+
+### Mensagem para os clientes
+
+Para desejar Feliz Natal ou agradecer os clientes, escolha **Mensagem** em **Tipo**. No lugar dos dias, a tela mostra:
+
+- **Título**, como "Feliz Natal!".
+- **Mensagem:** até 300 caracteres. Quanto mais curta, maior a letra. Para destacar um trecho em outra cor, escreva entre asteriscos, como em `*clientes e amigos*`. Uma linha em branco divide a mensagem em duas partes, separadas por um traço.
+- **Assinatura (opcional)**, que começa com "Equipe" e o nome do mercado. No Natal ela começa vazia, porque a mensagem pronta já diz o nome.
+
+Cada tema já traz um título e uma mensagem prontos, que você pode mudar. Depois que você muda o texto, trocar de tema muda só as cores e os enfeites.
+
+Os horários continuam guardados: volte para **Funcionamento** e eles aparecem como estavam. O formato, o tema, **Salvar** e **Baixar imagem** funcionam do mesmo jeito nos dois tipos.
 
 ## 9. Placas de preço
 
