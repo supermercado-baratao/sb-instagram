@@ -38,10 +38,10 @@ test('fills, saves and downloads a notice in both formats', async ({
   while ((await days.getByRole('listitem').count()) > 2) {
     await page.getByRole('button', { name: 'Remover dia 3' }).click()
   }
-  await days
-    .getByRole('listitem', { name: 'Dia 2' })
-    .getByLabel('Data')
-    .fill('2026-12-25')
+  // The day a new instance opens with depends on today's date, and so does its name
+  const second = days.getByRole('listitem', { name: 'Dia 2' })
+  await second.getByLabel('Data').fill('2026-12-25')
+  await second.getByLabel('Nome (opcional)').fill('Natal')
   await page.getByRole('button', { name: 'Adicionar dia' }).click()
   const third = days.getByRole('listitem', { name: 'Dia 3' })
   await expect(third.getByLabel('Data')).toHaveValue('2026-12-26')
